@@ -322,7 +322,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // CARGAR DATOS DESDE API
+        // CARGAR DATOS DESDE API (ORDENADOS POR ID ASCENDENTE)
         // =========================================================
         public async Task CargarDatosAsync()
         {
@@ -333,7 +333,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 var edificios = await _edificioDao.ObtenerTodos();
                 Edificios.Clear();
-                foreach (var edificio in edificios)
+                foreach (var edificio in edificios.OrderBy(e => e.EdificioId))
                     Edificios.Add(new EdificioVisualItem(edificio));
 
                 EdificiosView.Refresh();
@@ -357,7 +357,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 var pisos = await _pisosDao.ObtenerTodos();
                 Pisos.Clear();
-                foreach (var piso in pisos)
+                foreach (var piso in pisos.OrderBy(p => p.PisoId))
                 {
                     string nombreEdificio = Edificios
                         .FirstOrDefault(e => e.EdificioId == piso.EdificioId)?.Nombre
@@ -383,7 +383,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 var areasApi = await _areaDao.ObtenerTodos();
                 Areas.Clear();
-                foreach (var a in areasApi)
+                foreach (var a in areasApi.OrderBy(a => a.AreaId))
                 {
                     var piso = Pisos.FirstOrDefault(p => p.PisoId == a.PisoId);
                     string ubicacion = piso != null
@@ -398,7 +398,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 OnPropertyChanged(nameof(TotalAreasLabel));
                 OnPropertyChanged(nameof(PaginacionTexto));
 
-                Mensaje = "Infraestructura sincronizada correctamente.";
+                Mensaje = "Infraestructura cargada correctamente.";
             }
             catch (Exception ex)
             {
@@ -407,7 +407,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // FILTROS DE TABLAS
+        // FILTROS DE TABLAS (MUESTRA TODO Y FILTRA AL ESCRIBIR)
         // =========================================================
         private bool FiltrarEdificios(object item)
         {
@@ -596,7 +596,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 }
 
                 int.TryParse(CapacidadTexto, out int capacidad);
-                // No permitimos registrar aulas sin capacidad válida.
                 if (capacidad <= 0)
                 {
                     MessageBox.Show(

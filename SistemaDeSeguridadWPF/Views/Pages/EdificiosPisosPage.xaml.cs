@@ -1,6 +1,7 @@
 ﻿using CD.Repositories;
 using SistemaDeSeguridadWPF.ViewModels;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace SistemaDeSeguridadWPF.Views.Pages
 {
@@ -15,5 +16,16 @@ namespace SistemaDeSeguridadWPF.Views.Pages
                 new PisosApiDao(),
                 new AreaApiDao());
         }
+
+        private void DataGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (MainScrollViewer != null)
+            {
+                MainScrollViewer.ScrollToVerticalOffset(MainScrollViewer.VerticalOffset - e.Delta);
+                e.Handled = true;
+            }
+        }
     }
+
+
 }

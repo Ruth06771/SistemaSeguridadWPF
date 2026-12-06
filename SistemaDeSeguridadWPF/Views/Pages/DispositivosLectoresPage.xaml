@@ -15,6 +15,12 @@
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
+        <Style x:Key="RfidWrapTextStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="LineHeight" Value="18"/>
+        </Style>
+
         <Style x:Key="RfidActionButton" TargetType="Button">
             <Setter Property="Width" Value="32"/>
             <Setter Property="Height" Value="30"/>
@@ -65,7 +71,7 @@
             <Setter Property="Foreground" Value="#E1EAF5"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Padding" Value="10,6"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
@@ -96,53 +102,28 @@
 
                 <!-- FILA 0: ENCABEZADO -->
                 <Grid Grid.Row="0" Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    
-
-                        <TextBlock Text="Configuración Técnica"
-                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="17"
-                                   FontWeight="Bold"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                
+                    <TextBlock Text="Configuración Técnica"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
                 </Grid>
 
-                <!-- FILA 1: CAMPOS CON SCROLL INTERNO SI HACE FALTA -->
+                <!-- FILA 1: CAMPOS -->
                 <ScrollViewer Grid.Row="1"
-                              VerticalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Hidden"
                               HorizontalScrollBarVisibility="Disabled"
-                              Padding="0,0,4,0">
+                              Padding="0">
 
                     <StackPanel>
 
-                        <!-- CÓDIGO DEL LECTOR -->
-                        <TextBlock Text="Identificador / Código Lector"
-                                   Style="{StaticResource RfidLabel}"/>
-
-                        <TextBox x:Name="TxtCodigoLector"
-                                 Style="{StaticResource InputTextBox}"
-                                 Text="{Binding CodigoLector, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="36"
-                                 FontSize="13"
-                                 FontFamily="Consolas"
-                                 MaxLength="50"
-                                 Margin="0,0,0,10"
-                                 ToolTip="Código único del lector"/>
-
-                        <!-- UBICACIÓN CON BUSCADOR RÁPIDO -->
+                        <!-- 1. UBICACIÓN CON BUSCADOR RÁPIDO EN CASCADA -->
                         <Border Background="#0D141E"
                                 BorderBrush="#223042"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="10"
-                                Margin="0,0,0,10">
+                                Margin="0,0,0,12">
 
                             <StackPanel>
 
@@ -189,6 +170,7 @@
 
                                         <TextBox x:Name="TxtFiltroUbicacion"
                                                  Grid.Column="1"
+                                                 Style="{x:Null}"
                                                  Text="{Binding FiltroUbicacionTexto, UpdateSourceTrigger=PropertyChanged}"
                                                  Background="Transparent"
                                                  BorderThickness="0"
@@ -200,7 +182,9 @@
                                                 <ControlTemplate TargetType="TextBox">
                                                     <ScrollViewer x:Name="PART_ContentHost"
                                                                   Background="Transparent"
-                                                                  VerticalAlignment="Center"/>
+                                                                  VerticalAlignment="Center"
+                                                                  HorizontalScrollBarVisibility="Hidden"
+                                                                  VerticalScrollBarVisibility="Hidden"/>
                                                 </ControlTemplate>
                                             </TextBox.Template>
                                         </TextBox>
@@ -250,7 +234,21 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- DIRECCIÓN IP Y MAC -->
+                        <!-- 2. CÓDIGO DEL LECTOR (DEBAJO DE LA UBICACIÓN) -->
+                        <TextBlock Text="Identificador / Código Lector"
+                                   Style="{StaticResource RfidLabel}"/>
+
+                        <TextBox x:Name="TxtCodigoLector"
+                                 Style="{StaticResource InputTextBox}"
+                                 Text="{Binding CodigoLector, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="36"
+                                 FontSize="13"
+                                 FontFamily="Consolas"
+                                 MaxLength="50"
+                                 Margin="0,0,0,10"
+                                 ToolTip="Código único del lector"/>
+
+                        <!-- 3. DIRECCIÓN IP Y MAC -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -284,7 +282,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- DIRECCIÓN DE MARCACIÓN Y ESTADO EN DOS COLUMNAS -->
+                        <!-- 4. DIRECCIÓN DE MARCACIÓN Y ESTADO -->
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -376,7 +374,6 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- TOOLBAR -->
@@ -393,31 +390,14 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- TÍTULO Y BADGE -->
-                        <StackPanel Grid.Column="0"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-
-                            <TextBlock Text="Listado de Lectores"
-                                       Foreground="#F4F7FB"
-                                       FontSize="17"
-                                       FontWeight="Bold"
-                                       TextWrapping="NoWrap"
-                                       VerticalAlignment="Center"/>
-
-                            <Border Background="#263242"
-                                    CornerRadius="15"
-                                    Padding="12,6"
-                                    Margin="12,0,0,0"
-                                    VerticalAlignment="Center">
-
-                                <TextBlock x:Name="TxtTotalLectores"
-                                           Text="{Binding TotalLectoresTexto}"
-                                           Foreground="#C1CBD9"
-                                           FontSize="12.5"
-                                           FontWeight="SemiBold"/>
-                            </Border>
-                        </StackPanel>
+                        <!-- TÍTULO LIMPIO SIN ELIPSE VACÍA -->
+                        <TextBlock Grid.Column="0"
+                                   Text="Listado de Lectores"
+                                   Foreground="#F4F7FB"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   TextWrapping="NoWrap"
+                                   VerticalAlignment="Center"/>
 
                         <!-- BUSCADOR CON LUPA (SIN DOBLE RECUADRO) -->
                         <Border Grid.Column="2"
@@ -463,6 +443,7 @@
 
                                 <TextBox x:Name="TxtBuscarLector"
                                          Grid.Column="1"
+                                         Style="{x:Null}"
                                          Text="{Binding BuscarLector, UpdateSourceTrigger=PropertyChanged}"
                                          Background="Transparent"
                                          BorderThickness="0"
@@ -474,7 +455,9 @@
                                         <ControlTemplate TargetType="TextBox">
                                             <ScrollViewer x:Name="PART_ContentHost"
                                                           Background="Transparent"
-                                                          VerticalAlignment="Center"/>
+                                                          VerticalAlignment="Center"
+                                                          HorizontalScrollBarVisibility="Hidden"
+                                                          VerticalScrollBarVisibility="Hidden"/>
                                         </ControlTemplate>
                                     </TextBox.Template>
                                 </TextBox>
@@ -486,6 +469,7 @@
                 <!-- REGISTROS -->
                 <DataGrid x:Name="DgLectores"
                           Grid.Row="1"
+                          PreviewMouseWheel="DgLectores_PreviewMouseWheel"
                           ItemsSource="{Binding LectoresView}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
@@ -509,47 +493,54 @@
                           ColumnHeaderStyle="{StaticResource RfidGridHeader}"
                           RowStyle="{StaticResource RfidGridRow}"
                           CellStyle="{StaticResource RfidGridCell}"
-                          HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Auto">
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.VerticalScrollBarVisibility="Hidden">
 
                     <DataGrid.Columns>
 
                         <DataGridTextColumn Header="ID"
                                             Binding="{Binding LectorId, Mode=OneWay}"
-                                            Width="55"/>
+                                            Width="50"/>
 
                         <DataGridTextColumn Header="CÓDIGO"
                                             Binding="{Binding Codigo, Mode=OneWay}"
-                                            Width="105"/>
+                                            ElementStyle="{StaticResource RfidWrapTextStyle}"
+                                            Width="95"/>
 
                         <DataGridTextColumn Header="EDIFICIO"
                                             Binding="{Binding Edificio, Mode=OneWay}"
-                                            Width="135"/>
+                                            ElementStyle="{StaticResource RfidWrapTextStyle}"
+                                            Width="1.1*"
+                                            MinWidth="130"/>
 
                         <DataGridTextColumn Header="PISO"
                                             Binding="{Binding Piso, Mode=OneWay}"
-                                            Width="105"/>
+                                            ElementStyle="{StaticResource RfidWrapTextStyle}"
+                                            Width="0.9*"
+                                            MinWidth="105"/>
 
                         <DataGridTextColumn Header="AULA ASIGNADA"
                                             Binding="{Binding Aula, Mode=OneWay}"
-                                            Width="1.2*"
-                                            MinWidth="150"/>
+                                            ElementStyle="{StaticResource RfidWrapTextStyle}"
+                                            Width="1.4*"
+                                            MinWidth="155"/>
 
                         <DataGridTextColumn Header="IP"
                                             Binding="{Binding DireccionIP, Mode=OneWay}"
-                                            Width="115"/>
+                                            Width="112"/>
 
                         <DataGridTextColumn Header="MAC"
                                             Binding="{Binding DireccionMAC, Mode=OneWay}"
-                                            Width="135"/>
+                                            Width="132"/>
 
                         <DataGridTextColumn Header="TIPO"
                                             Binding="{Binding TipoAcceso, Mode=OneWay}"
-                                            Width="105"/>
+                                            ElementStyle="{StaticResource RfidWrapTextStyle}"
+                                            Width="95"/>
 
-                        <!-- ESTADO (PÍLDORA COMPACTA IGUAL A LABORATORIOS) -->
+                        <!-- ESTADO (PÍLDORA COMPACTA) -->
                         <DataGridTemplateColumn Header="ESTADO"
-                                                Width="105"
+                                                Width="100"
                                                 MinWidth="95">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -591,12 +582,14 @@
 
                         <!-- ACCIONES -->
                         <DataGridTemplateColumn Header="ACCIONES"
-                                                Width="115"
+                                                Width="110"
                                                 MinWidth="105">
 
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
 
                                         <Button Content="✎"
                                                 Style="{StaticResource RfidActionButton}"
@@ -627,35 +620,6 @@
 
                     </DataGrid.Columns>
                 </DataGrid>
-
-                <!-- PIE DE TABLA -->
-                <Border Grid.Row="2"
-                        Background="#161E2B"
-                        BorderBrush="#29394D"
-                        BorderThickness="0,1,0,0"
-                        Padding="14,10">
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock x:Name="TxtResumenLectores"
-                                   Text="{Binding ResumenLectoresTexto}"
-                                   Foreground="#8498B2"
-                                   FontSize="12.5"
-                                   VerticalAlignment="Center"/>
-
-                        <Button Grid.Column="1"
-                                Content="↻  Actualizar lista"
-                                Command="{Binding ActualizarListaCommand}"
-                                Style="{StaticResource SecondaryButton}"
-                                Height="32"
-                                FontSize="12.5"
-                                Padding="12,0"/>
-                    </Grid>
-                </Border>
 
             </Grid>
         </Border>

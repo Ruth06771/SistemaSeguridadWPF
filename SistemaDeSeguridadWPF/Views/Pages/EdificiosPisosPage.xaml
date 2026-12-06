@@ -34,7 +34,8 @@
 
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="MainScrollViewer"
+                  VerticalScrollBarVisibility="Hidden"
                   HorizontalScrollBarVisibility="Disabled">
 
         <Grid Margin="5,5,10,30">
@@ -229,13 +230,23 @@
 
                                     <TextBox x:Name="TxtBuscarEdificio"
                                              Grid.Column="1"
+                                             Style="{x:Null}"
                                              Text="{Binding BuscarEdificio, UpdateSourceTrigger=PropertyChanged}"
                                              Background="Transparent"
                                              BorderThickness="0"
                                              Foreground="#E8EDF5"
                                              CaretBrush="#00DCE5"
                                              FontSize="12.5"
-                                             VerticalContentAlignment="Center"/>
+                                             VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalScrollBarVisibility="Hidden"
+                                                              VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
                                 </Grid>
                             </Border>
 
@@ -261,9 +272,10 @@
 
                         </Grid>
 
-                        <!-- DATAGRID EDIFICIOS (SIN BARRAS DE SCROLL INTERNAS) -->
+                        <!-- DATAGRID EDIFICIOS (DELEGA RUEDA AL SCROLL PRINCIPAL) -->
                         <DataGrid x:Name="DgEdificios"
                                   Grid.Row="1"
+                                  PreviewMouseWheel="DataGrid_PreviewMouseWheel"
                                   ItemsSource="{Binding EdificiosView}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
@@ -401,13 +413,23 @@
 
                                 <TextBox x:Name="TxtFiltroEdificioPiso"
                                          Grid.Column="1"
+                                         Style="{x:Null}"
                                          Text="{Binding FiltroEdificioPiso, UpdateSourceTrigger=PropertyChanged}"
                                          Background="Transparent"
                                          BorderThickness="0"
                                          Foreground="#E8EDF5"
                                          CaretBrush="#00DCE5"
                                          FontSize="12.5"
-                                         VerticalContentAlignment="Center"/>
+                                         VerticalContentAlignment="Center">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalScrollBarVisibility="Hidden"
+                                                          VerticalScrollBarVisibility="Hidden"/>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
                             </Grid>
                         </Border>
 
@@ -542,13 +564,23 @@
 
                                     <TextBox x:Name="TxtBuscarPiso"
                                              Grid.Column="1"
+                                             Style="{x:Null}"
                                              Text="{Binding BuscarPiso, UpdateSourceTrigger=PropertyChanged}"
                                              Background="Transparent"
                                              BorderThickness="0"
                                              Foreground="#E8EDF5"
                                              CaretBrush="#00DCE5"
                                              FontSize="12.5"
-                                             VerticalContentAlignment="Center"/>
+                                             VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalScrollBarVisibility="Hidden"
+                                                              VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
                                 </Grid>
                             </Border>
 
@@ -572,9 +604,10 @@
 
                         </Grid>
 
-                        <!-- DATAGRID PISOS (SIN BARRAS DE SCROLL INTERNAS) -->
+                        <!-- DATAGRID PISOS (DELEGA RUEDA AL SCROLL PRINCIPAL) -->
                         <DataGrid x:Name="DgPisos"
                                   Grid.Row="1"
+                                  PreviewMouseWheel="DataGrid_PreviewMouseWheel"
                                   ItemsSource="{Binding PisosView}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"

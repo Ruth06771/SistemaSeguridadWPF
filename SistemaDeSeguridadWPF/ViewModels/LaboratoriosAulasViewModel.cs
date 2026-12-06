@@ -148,7 +148,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ICollectionView PisosFiltradosView { get; }
         public ICollectionView AreasView { get; }
 
-        public string TotalAreasLabel => $"Total: {Areas.Count} aulas/labs";
+        public string TotalAreasLabel => $"Total: {Areas.Count} Aulas/labs";
 
         public string PaginacionTexto =>
             $"Mostrando {AreasView.Cast<object>().Count()} de {Areas.Count} registros";
@@ -219,11 +219,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var pisosApi = await _pisosDao.ObtenerTodos();
 
                 Edificios.Clear();
-                foreach (var e in edificiosApi)
+                foreach (var e in edificiosApi.OrderBy(e => e.EdificioId))
                     Edificios.Add(new EdificioItem(e));
 
                 TodosLosPisos.Clear();
-                foreach (var p in pisosApi)
+                foreach (var p in pisosApi.OrderBy(p => p.PisoId))
                     TodosLosPisos.Add(new PisoItem(p));
 
                 EdificiosFiltradosView.Refresh();
@@ -251,13 +251,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
                         ? Edificios.FirstOrDefault(e => e.EdificioId == piso.EdificioId)
                         : null;
 
+                    string codigoPiso = !string.IsNullOrWhiteSpace(piso?.CodigoCorto) ? piso.CodigoCorto : "-";
+
                     string ubicacion = (edificio != null && piso != null)
-                        ? $"{edificio.Nombre} - {piso.Nombre}"
-                        : $"Piso #{a.PisoId}";
+                        ? $"{edificio.Nombre} - {piso.Nombre} ({codigoPiso})"
+                        : (piso != null ? $"{piso.Nombre} ({codigoPiso})" : $"Piso #{a.PisoId}");
 
                     int edId = edificio?.EdificioId ?? 0;
 
-                    Areas.Add(new AreaVisualItem(a, ubicacion, edId));
+                    Areas.Add(new AreaVisualItem(a, ubicacion, edId, codigoPiso));
                 }
 
                 AreasView.Refresh();
@@ -298,6 +300,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             return area.AreaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase)
                 || area.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || area.CodigoAula.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || area.CodigoPiso.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || area.Ubicacion.Contains(q, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -428,8 +431,9 @@ namespace SistemaDeSeguridadWPF.ViewModels
             public int PisoId => Entidad.PisoId;
             public int EdificioId => Entidad.EdificioId;
             public string Nombre => Entidad.Nombre;
+            public string CodigoCorto => Entidad.CodigoCorto;
             public PisoItem(Pisos entidad) => Entidad = entidad;
-            public override string ToString() => Nombre;
+            public override string ToString() => string.IsNullOrWhiteSpace(CodigoCorto) ? Nombre : $"{Nombre} ({CodigoCorto})";
         }
 
         public sealed class AreaVisualItem
@@ -440,15 +444,17 @@ namespace SistemaDeSeguridadWPF.ViewModels
             public int EdificioId { get; }
             public string Nombre => Entidad.Nombre;
             public string CodigoAula => Entidad.CodigoAula;
+            public string CodigoPiso { get; }
             public int CapacidadMaxima => Entidad.CapacidadMaxima;
             public bool Estado => Entidad.Estado;
             public string Ubicacion { get; }
 
-            public AreaVisualItem(Area entidad, string ubicacion, int edificioId)
+            public AreaVisualItem(Area entidad, string ubicacion, int edificioId, string codigoPiso = "-")
             {
                 Entidad = entidad;
                 Ubicacion = ubicacion;
                 EdificioId = edificioId;
+                CodigoPiso = string.IsNullOrWhiteSpace(codigoPiso) ? "-" : codigoPiso;
             }
         }
     }

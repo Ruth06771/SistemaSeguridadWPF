@@ -25,6 +25,17 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         // FORMULARIO: UBICACIÓN EN CASCADA (EDIFICIO -> PISO -> AULA)
         // =========================================================
+        private string _filtroUbicacionTexto = string.Empty;
+        public string FiltroUbicacionTexto
+        {
+            get => _filtroUbicacionTexto;
+            set
+            {
+                if (SetProperty(ref _filtroUbicacionTexto, value))
+                    AplicarFiltroRapidoUbicacion(value);
+            }
+        }
+
         private int? _edificioSeleccionadoId;
         public int? EdificioSeleccionadoId
         {
@@ -33,9 +44,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 if (SetProperty(ref _edificioSeleccionadoId, value))
                 {
-                    PisosFiltradosView.Refresh();
-                    var primerPiso = PisosFiltradosView.Cast<PisoItem>().FirstOrDefault();
-                    PisoSeleccionadoId = primerPiso?.PisoId;
+                    PisosOpciones.Refresh();
+                    OnPropertyChanged(nameof(HayPisosDisponibles));
+
+                    var primerPiso = PisosOpciones.Cast<PisoItem>().FirstOrDefault();
+                    PisoSeleccionadoId = primerPiso?.Id;
                 }
             }
         }
@@ -48,19 +61,28 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 if (SetProperty(ref _pisoSeleccionadoId, value))
                 {
-                    AulasFiltradasView.Refresh();
-                    var primeraAula = AulasFiltradasView.Cast<AulaItem>().FirstOrDefault();
-                    AreaSeleccionadaId = primeraAula?.AreaId;
+                    AulasOpciones.Refresh();
+                    OnPropertyChanged(nameof(HayAulasDisponibles));
+
+                    var primeraAula = AulasOpciones.Cast<AulaItem>().FirstOrDefault();
+                    AulaSeleccionadaId = primeraAula?.Id;
                 }
             }
         }
 
-        private int? _areaSeleccionadaId;
-        public int? AreaSeleccionadaId
+        private int? _aulaSeleccionadaId;
+        public int? AulaSeleccionadaId
         {
-            get => _areaSeleccionadaId;
-            set => SetProperty(ref _areaSeleccionadaId, value);
+            get => _aulaSeleccionadaId;
+            set
+            {
+                if (SetProperty(ref _aulaSeleccionadaId, value))
+                    OnPropertyChanged(nameof(PuedeGuardar));
+            }
         }
+
+        public bool HayPisosDisponibles => PisosOpciones.Cast<object>().Any();
+        public bool HayAulasDisponibles => AulasOpciones.Cast<object>().Any();
 
         // =========================================================
         // FORMULARIO: CONFIGURACIÓN TÉCNICA DEL LECTOR
@@ -69,22 +91,33 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public string CodigoLector
         {
             get => _codigoLector;
-            set => SetProperty(ref _codigoLector, value);
+            set
+            {
+                if (SetProperty(ref _codigoLector, value))
+                    OnPropertyChanged(nameof(PuedeGuardar));
+            }
         }
 
-        private string _direccionIp = string.Empty;
-        public string DireccionIp
+        private string _direccionIP = string.Empty;
+        public string DireccionIP
         {
-            get => _direccionIp;
-            set => SetProperty(ref _direccionIp, value);
+            get => _direccionIP;
+            set => SetProperty(ref _direccionIP, value);
         }
 
-        private string _direccionMac = string.Empty;
-        public string DireccionMac
+        private string _direccionMAC = string.Empty;
+        public string DireccionMAC
         {
-            get => _direccionMac;
-            set => SetProperty(ref _direccionMac, value);
+            get => _direccionMAC;
+            set => SetProperty(ref _direccionMAC, value);
         }
+
+        public ObservableCollection<string> TiposAccesoOpciones { get; } = new()
+        {
+            "Entrada",
+            "Salida",
+            "Entrada / Salida"
+        };
 
         private string _tipoAccesoSeleccionado = "Entrada";
         public string TipoAccesoSeleccionado
@@ -100,8 +133,13 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _estadoLector, value);
         }
 
+        public bool PuedeGuardar =>
+            !string.IsNullOrWhiteSpace(CodigoLector) &&
+            AulaSeleccionadaId.HasValue &&
+            AulaSeleccionadaId.Value > 0;
+
         // =========================================================
-        // BUSCADOR Y CONTADORES
+        // BUSCADOR DE TABLA
         // =========================================================
         private string _buscarLector = string.Empty;
         public string BuscarLector
@@ -110,29 +148,21 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set
             {
                 if (SetProperty(ref _buscarLector, value))
-                {
                     LectoresView.Refresh();
-                    OnPropertyChanged(nameof(PaginacionTexto));
-                }
             }
         }
 
         // =========================================================
-        // COLECCIONES Y VISTAS
+        // COLECCIONES Y VISTAS (SINCRONIZADAS CON EL XAML)
         // =========================================================
-        public ObservableCollection<EdificioItem> Edificios { get; } = new();
+        public ObservableCollection<EdificioItem> EdificiosOpciones { get; } = new();
         public ObservableCollection<PisoItem> TodosLosPisos { get; } = new();
         public ObservableCollection<AulaItem> TodasLasAulas { get; } = new();
         public ObservableCollection<LectorVisualItem> Lectores { get; } = new();
 
-        public ICollectionView PisosFiltradosView { get; }
-        public ICollectionView AulasFiltradasView { get; }
+        public ICollectionView PisosOpciones { get; }
+        public ICollectionView AulasOpciones { get; }
         public ICollectionView LectoresView { get; }
-
-        public string TotalLectoresLabel => $"Total: {Lectores.Count} lectores registrados";
-
-        public string PaginacionTexto =>
-            $"Mostrando {LectoresView.Cast<object>().Count()} de {Lectores.Count} registros";
 
         // =========================================================
         // COMANDOS
@@ -157,16 +187,16 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _edificioDao = edificioDao ?? throw new ArgumentNullException(nameof(edificioDao));
             _pisosDao = pisosDao ?? throw new ArgumentNullException(nameof(pisosDao));
 
-            PisosFiltradosView = new ListCollectionView(TodosLosPisos);
-            PisosFiltradosView.Filter = item =>
+            PisosOpciones = new ListCollectionView(TodosLosPisos);
+            PisosOpciones.Filter = item =>
             {
                 if (item is not PisoItem p) return false;
                 if (!EdificioSeleccionadoId.HasValue) return false;
                 return p.EdificioId == EdificioSeleccionadoId.Value;
             };
 
-            AulasFiltradasView = new ListCollectionView(TodasLasAulas);
-            AulasFiltradasView.Filter = item =>
+            AulasOpciones = new ListCollectionView(TodasLasAulas);
+            AulasOpciones.Filter = item =>
             {
                 if (item is not AulaItem a) return false;
                 if (!PisoSeleccionadoId.HasValue) return false;
@@ -196,23 +226,29 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var pisosApi = await _pisosDao.ObtenerTodos();
                 var areasApi = await _areaDao.ObtenerTodos();
 
-                Edificios.Clear();
-                foreach (var e in edificiosApi)
-                    Edificios.Add(new EdificioItem(e));
+                EdificiosOpciones.Clear();
+                foreach (var e in edificiosApi.OrderBy(e => e.EdificioId))
+                    EdificiosOpciones.Add(new EdificioItem(e));
 
                 TodosLosPisos.Clear();
-                foreach (var p in pisosApi)
+                foreach (var p in pisosApi.OrderBy(p => p.PisoId))
                     TodosLosPisos.Add(new PisoItem(p));
 
                 TodasLasAulas.Clear();
-                foreach (var a in areasApi)
+                foreach (var a in areasApi.OrderBy(a => a.AreaId))
                     TodasLasAulas.Add(new AulaItem(a));
 
-                if (!EdificioSeleccionadoId.HasValue && Edificios.Count > 0)
-                    EdificioSeleccionadoId = Edificios.First().EdificioId;
-
-                PisosFiltradosView.Refresh();
-                AulasFiltradasView.Refresh();
+                if ((!EdificioSeleccionadoId.HasValue || EdificioSeleccionadoId.Value <= 0) && EdificiosOpciones.Count > 0)
+                {
+                    EdificioSeleccionadoId = EdificiosOpciones.First().Id;
+                }
+                else
+                {
+                    PisosOpciones.Refresh();
+                    AulasOpciones.Refresh();
+                    OnPropertyChanged(nameof(HayPisosDisponibles));
+                    OnPropertyChanged(nameof(HayAulasDisponibles));
+                }
             }
             catch (Exception ex)
             {
@@ -226,23 +262,21 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 Lectores.Clear();
                 foreach (var l in lectoresApi.OrderBy(x => x.LectorId))
                 {
-                    var aula = TodasLasAulas.FirstOrDefault(a => a.AreaId == l.AreaId);
-                    var piso = aula != null ? TodosLosPisos.FirstOrDefault(p => p.PisoId == aula.PisoId) : null;
-                    var edificio = piso != null ? Edificios.FirstOrDefault(e => e.EdificioId == piso.EdificioId) : null;
+                    var aula = TodasLasAulas.FirstOrDefault(a => a.Id == l.AreaId);
+                    var piso = aula != null ? TodosLosPisos.FirstOrDefault(p => p.Id == aula.PisoId) : null;
+                    var edificio = piso != null ? EdificiosOpciones.FirstOrDefault(e => e.Id == piso.EdificioId) : null;
 
                     Lectores.Add(new LectorVisualItem(
                         l,
-                        edificio?.Nombre ?? "Sin edificio",
-                        piso?.Nombre ?? "Sin piso",
-                        aula?.Nombre ?? $"Área #{l.AreaId}",
-                        edificio?.EdificioId ?? 0,
-                        piso?.PisoId ?? 0
+                        edificio?.Texto ?? "Sin edificio",
+                        piso?.Texto ?? "Sin piso",
+                        aula?.Texto ?? $"Área #{l.AreaId}",
+                        edificio?.Id ?? 0,
+                        piso?.Id ?? 0
                     ));
                 }
 
                 LectoresView.Refresh();
-                OnPropertyChanged(nameof(TotalLectoresLabel));
-                OnPropertyChanged(nameof(PaginacionTexto));
             }
             catch (Exception ex)
             {
@@ -251,7 +285,54 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // FILTRADO DE TABLA
+        // FILTRO RÁPIDO DE UBICACIÓN (EDIFICIO -> PISO -> AULA)
+        // =========================================================
+        private void AplicarFiltroRapidoUbicacion(string texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return;
+
+            string q = texto.Trim();
+
+            // 1. Buscar coincidencia directa en Aula / Laboratorio
+            var aulaCoincidente = TodasLasAulas.FirstOrDefault(a =>
+                a.Texto.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+            if (aulaCoincidente != null)
+            {
+                var pisoDeAula = TodosLosPisos.FirstOrDefault(p => p.Id == aulaCoincidente.PisoId);
+                if (pisoDeAula != null)
+                {
+                    EdificioSeleccionadoId = pisoDeAula.EdificioId;
+                    PisoSeleccionadoId = pisoDeAula.Id;
+                    AulaSeleccionadaId = aulaCoincidente.Id;
+                    return;
+                }
+            }
+
+            // 2. Buscar coincidencia en Piso / Nivel
+            var pisoCoincidente = TodosLosPisos.FirstOrDefault(p =>
+                p.Texto.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+            if (pisoCoincidente != null)
+            {
+                EdificioSeleccionadoId = pisoCoincidente.EdificioId;
+                PisoSeleccionadoId = pisoCoincidente.Id;
+                return;
+            }
+
+            // 3. Buscar coincidencia en Edificio
+            var edificioCoincidente = EdificiosOpciones.FirstOrDefault(e =>
+                e.Texto.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+            if (edificioCoincidente != null)
+            {
+                EdificioSeleccionadoId = edificioCoincidente.Id;
+            }
+        }
+
+        // =========================================================
+        // FILTRADO DE TABLA DE LECTORES
         // =========================================================
         private bool FiltrarLectores(object item)
         {
@@ -265,9 +346,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
             return lector.LectorId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase)
                 || lector.Codigo.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || lector.Edificio.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || lector.Piso.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || lector.Aula.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || lector.DireccionIP.Contains(q, StringComparison.OrdinalIgnoreCase)
-                || lector.DireccionMAC.Contains(q, StringComparison.OrdinalIgnoreCase);
+                || lector.DireccionMAC.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || lector.TipoAcceso.Contains(q, StringComparison.OrdinalIgnoreCase);
         }
 
         // =========================================================
@@ -283,7 +366,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
-                if (!AreaSeleccionadaId.HasValue || AreaSeleccionadaId.Value <= 0)
+                if (!AulaSeleccionadaId.HasValue || AulaSeleccionadaId.Value <= 0)
                 {
                     MessageBox.Show("Debe seleccionar un Edificio, Piso y Aula asignada.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -291,10 +374,10 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                 var entidad = new Lector(
                     _lectorIdEdicion,
-                    AreaSeleccionadaId.Value,
+                    AulaSeleccionadaId.Value,
                     CodigoLector.Trim().ToUpper(),
-                    DireccionIp.Trim(),
-                    DireccionMac.Trim().ToUpper(),
+                    DireccionIP?.Trim() ?? string.Empty,
+                    DireccionMAC?.Trim().ToUpper() ?? string.Empty,
                     string.IsNullOrWhiteSpace(TipoAccesoSeleccionado) ? "Entrada" : TipoAccesoSeleccionado,
                     EstadoLector,
                     _ultimoPingEdicion ?? DateTime.Now
@@ -333,6 +416,8 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
             _lectorIdEdicion = item.LectorId;
             _ultimoPingEdicion = item.Entidad.UltimoPing;
+            _filtroUbicacionTexto = string.Empty;
+            OnPropertyChanged(nameof(FiltroUbicacionTexto));
 
             if (item.EdificioId > 0)
                 EdificioSeleccionadoId = item.EdificioId;
@@ -340,12 +425,12 @@ namespace SistemaDeSeguridadWPF.ViewModels
             if (item.PisoId > 0)
                 PisoSeleccionadoId = item.PisoId;
 
-            AreaSeleccionadaId = item.AreaId;
+            AulaSeleccionadaId = item.AreaId;
             CodigoLector = item.Codigo;
-            DireccionIp = item.DireccionIP;
-            DireccionMac = item.DireccionMAC;
+            DireccionIP = item.DireccionIP;
+            DireccionMAC = item.DireccionMAC;
             TipoAccesoSeleccionado = string.IsNullOrWhiteSpace(item.TipoAcceso) ? "Entrada" : item.TipoAcceso;
-            EstadoLector = item.EstadoBool;
+            EstadoLector = item.EstadoActivo;
         }
 
         private async Task AlternarEstadoAsync(LectorVisualItem? item)
@@ -408,43 +493,48 @@ namespace SistemaDeSeguridadWPF.ViewModels
         {
             _lectorIdEdicion = 0;
             _ultimoPingEdicion = null;
+            _filtroUbicacionTexto = string.Empty;
+            OnPropertyChanged(nameof(FiltroUbicacionTexto));
+
             CodigoLector = string.Empty;
-            DireccionIp = string.Empty;
-            DireccionMac = string.Empty;
+            DireccionIP = string.Empty;
+            DireccionMAC = string.Empty;
             TipoAccesoSeleccionado = "Entrada";
             EstadoLector = true;
         }
 
         // =========================================================
-        // CLASES AUXILIARES
+        // CLASES AUXILIARES (PROPIEDADES Id / Texto PARA EL XAML)
         // =========================================================
         public sealed class EdificioItem
         {
             public Edificio Entidad { get; }
-            public int EdificioId => Entidad.EdificioId;
-            public string Nombre => Entidad.Nombre;
+            public int Id => Entidad.EdificioId;
+            public string Texto => Entidad.Nombre;
             public EdificioItem(Edificio entidad) => Entidad = entidad;
-            public override string ToString() => Nombre;
+            public override string ToString() => Texto;
         }
 
         public sealed class PisoItem
         {
             public Pisos Entidad { get; }
-            public int PisoId => Entidad.PisoId;
+            public int Id => Entidad.PisoId;
             public int EdificioId => Entidad.EdificioId;
-            public string Nombre => Entidad.Nombre;
+            public string Texto => string.IsNullOrWhiteSpace(Entidad.CodigoCorto)
+                ? Entidad.Nombre
+                : $"{Entidad.Nombre} ({Entidad.CodigoCorto})";
             public PisoItem(Pisos entidad) => Entidad = entidad;
-            public override string ToString() => Nombre;
+            public override string ToString() => Texto;
         }
 
         public sealed class AulaItem
         {
             public Area Entidad { get; }
-            public int AreaId => Entidad.AreaId;
+            public int Id => Entidad.AreaId;
             public int PisoId => Entidad.PisoId;
-            public string Nombre => $"{Entidad.Nombre} ({Entidad.CodigoAula})";
+            public string Texto => $"{Entidad.Nombre} ({Entidad.CodigoAula})";
             public AulaItem(Area entidad) => Entidad = entidad;
-            public override string ToString() => Nombre;
+            public override string ToString() => Texto;
         }
 
         public sealed class LectorVisualItem
@@ -461,7 +551,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             public string DireccionIP => Entidad.Ip ?? string.Empty;
             public string DireccionMAC => Entidad.Mac ?? string.Empty;
             public string TipoAcceso => Entidad.TipoAcceso ?? "Entrada";
-            public bool EstadoBool => Entidad.Estado;
+            public bool EstadoActivo => Entidad.Estado;
 
             public LectorVisualItem(
                 Lector entidad,
