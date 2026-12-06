@@ -1,5 +1,4 @@
-﻿
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -11,12 +10,20 @@ namespace SistemaDeSeguridadWPF.Views.Pages
         {
             InitializeComponent();
 
-            MostrarHorariosClases();
+            MostrarGrupos();
         }
 
         // =====================================
         // CARGAR SUBPÁGINAS
         // =====================================
+
+        private void MostrarGrupos()
+        {
+            HorarioSubPageContent.Content =
+                new GruposPage();
+
+            ActivarBoton(BtnGrupos);
+        }
 
         private void MostrarHorariosClases()
         {
@@ -50,6 +57,7 @@ namespace SistemaDeSeguridadWPF.Views.Pages
         {
             Button[] botones =
             {
+                BtnGrupos,
                 BtnHorariosClases,
                 BtnMaterias,
                 BtnReservas
@@ -73,6 +81,12 @@ namespace SistemaDeSeguridadWPF.Views.Pages
         // =====================================
         // EVENTOS
         // =====================================
+
+        private void BtnGrupos_Click(
+            object sender, RoutedEventArgs e)
+        {
+            MostrarGrupos();
+        }
 
         private void BtnHorariosClases_Click(
             object sender, RoutedEventArgs e)

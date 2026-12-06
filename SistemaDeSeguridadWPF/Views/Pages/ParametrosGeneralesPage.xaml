@@ -3,8 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:SistemaDeSeguridadWPF.Views.Pages"
-             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
              d:DesignHeight="880" 
              d:DesignWidth="1320"
@@ -12,6 +10,9 @@
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
+
+        <!-- NEUTRALIZA ESTILO GLOBAL CONFLICTIVO DE TEXTBLOCK -->
+        <Style TargetType="TextBlock"/>
 
         <!-- ESTILO SUB-PESTAÑAS CON LÍNEA INFERIOR CIAN -->
         <Style x:Key="SubNavUnderlineRadioButton" TargetType="RadioButton">
@@ -79,7 +80,6 @@
                                               VerticalAlignment="Center"
                                               Margin="12,0,8,0"/>
 
-                                <!-- Unidad a la derecha (Tag) -->
                                 <TextBlock Grid.Column="1"
                                            Text="{TemplateBinding Tag}"
                                            Foreground="{StaticResource MutedTextBrush}"
@@ -124,7 +124,7 @@
                                          Margin="2,0"/>
                                 <TextBlock x:Name="CheckGlyph"
                                            Text="✓"
-                                           Foreground="#FFFFFF"
+                                           Foreground="#07131A"
                                            FontSize="10"
                                            FontWeight="Bold"
                                            HorizontalAlignment="Right"
@@ -135,9 +135,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="SwitchTrack" Property="Background" Value="#0E3B43"/>
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{StaticResource AccentBrush}"/>
                                 <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="SwitchThumb" Property="Fill" Value="#2563EB"/>
+                                <Setter TargetName="SwitchThumb" Property="Fill" Value="#07131A"/>
                                 <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
                                 <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
                             </Trigger>
@@ -165,7 +165,31 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-          
+            <!-- ========================================================== -->
+            <!-- 1. SUB-BARRA DE PESTAÑAS DE CONFIGURACIÓN                  -->
+            <!-- ========================================================== -->
+            <Border Grid.Row="0"
+                    Background="#0D131D"
+                    BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="0,0,0,1"
+                    Padding="28,4,28,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="SubMenuConfiguracion"
+                                 Content="Parámetros Generales"
+                                 IsChecked="True"
+                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+
+                    <RadioButton GroupName="SubMenuConfiguracion"
+                                 Content="Notificaciones y Alertas"
+                                 Click="TabNotificaciones_Click"
+                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+
+                    <RadioButton GroupName="SubMenuConfiguracion"
+                                 Content="Respaldos y Sistema"
+                                 Click="TabRespaldos_Click"
+                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                </StackPanel>
+            </Border>
 
             <!-- ========================================================== -->
             <!-- 2. ENCABEZADO: PARÁMETROS GENERALES DEL SISTEMA            -->
@@ -187,12 +211,30 @@
                                Margin="0,5,0,0"/>
                 </StackPanel>
 
-               
-               
+                <!-- Badge de Sincronización con TblConfiguracionSistema -->
+                <Border Grid.Column="1"
+                        Background="#0E262E"
+                        BorderBrush="#1B4D5C"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="12,6"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7"
+                                 Height="7"
+                                 Fill="{StaticResource AccentBrush}"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"/>
+                        <TextBlock FontFamily="Consolas" FontSize="10.5" VerticalAlignment="Center">
+                            <Run Text="dbo.TblConfiguracionSistema  •  " Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/>
+                            <Run Text="{Binding UltimaActualizacionTexto, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
             </Grid>
 
             <!-- ========================================================== -->
-            <!-- 3. TARJETAS AGRUPADAS                                      -->
+            <!-- 3. TARJETAS DE CONFIGURACIÓN                               -->
             <!-- ========================================================== -->
             <StackPanel Grid.Row="2" Margin="28,0,28,0">
 
@@ -246,9 +288,10 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding IntentosFallidosBloqueo, FallbackValue='3', UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Text="{Binding IntentosFallidosBloqueo, UpdateSourceTrigger=PropertyChanged}"
                                          Tag="intentos"
                                          MaxLength="3"
+                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
                                          Style="{StaticResource UnitNumericTextBoxStyle}"/>
                                 <TextBlock Text="Bloquea temporalmente el acceso tras N intentos"
                                            Foreground="{StaticResource MutedTextBrush}"
@@ -263,11 +306,12 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding TiempoInactividadMinutos, FallbackValue='15', UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Text="{Binding TiempoInactividadMinutos, UpdateSourceTrigger=PropertyChanged}"
                                          Tag="min"
                                          MaxLength="4"
+                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
                                          Style="{StaticResource UnitNumericTextBoxStyle}"/>
-                                <TextBlock Text="Cierre automático de sesión en el navegador"
+                                <TextBlock Text="Cierre automático de sesión en el sistema"
                                            Foreground="{StaticResource MutedTextBrush}"
                                            FontSize="10"
                                            Margin="0,6,0,0"/>
@@ -326,9 +370,10 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding ToleranciaMarcajeMinutos, FallbackValue='15', UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Text="{Binding ToleranciaMarcajeMinutos, UpdateSourceTrigger=PropertyChanged}"
                                          Tag="min"
                                          MaxLength="3"
+                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
                                          Style="{StaticResource UnitNumericTextBoxStyle}"/>
                                 <TextBlock Text="Ventana previa y posterior al inicio de clase"
                                            Foreground="{StaticResource MutedTextBrush}"
@@ -343,9 +388,10 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding TiempoAntiPassbackMinutos, FallbackValue='10', UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Text="{Binding TiempoAntiPassbackMinutos, UpdateSourceTrigger=PropertyChanged}"
                                          Tag="min"
                                          MaxLength="3"
+                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
                                          Style="{StaticResource UnitNumericTextBoxStyle}"/>
                                 <TextBlock Text="Impide reingreso inmediato con misma tarjeta"
                                            Foreground="{StaticResource MutedTextBrush}"
@@ -392,14 +438,15 @@
                             </StackPanel>
                         </StackPanel>
 
+                        <!-- Sub-tarjeta de opción con Switch -->
                         <Border Background="#0A0E15"
                                 BorderBrush="{StaticResource BorderBrushDark}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="16,14"
-                                MaxWidth="540"
+                                MaxWidth="560"
                                 HorizontalAlignment="Left">
-                            <Grid MinWidth="500">
+                            <Grid MinWidth="510">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -415,18 +462,7 @@
                                                    Foreground="{StaticResource MutedTextBrush}"
                                                    FontSize="10.5"
                                                    VerticalAlignment="Center"/>
-                                        <Border Background="#102A36"
-                                                BorderBrush="#1E4B5C"
-                                                BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="6,1"
-                                                Margin="2,0">
-                                            <TextBlock Text="dbo.TblCentroAlertas"
-                                                       Foreground="{StaticResource AccentBrush}"
-                                                       FontFamily="Consolas"
-                                                       FontSize="10"
-                                                       FontWeight="SemiBold"/>
-                                        </Border>
+
                                         <TextBlock Text=" inmediatamente."
                                                    Foreground="{StaticResource MutedTextBrush}"
                                                    FontSize="10.5"
@@ -435,7 +471,7 @@
                                 </StackPanel>
 
                                 <CheckBox Grid.Column="1"
-                                          IsChecked="{Binding AlertasAutomaticasActivas, FallbackValue=True, Mode=TwoWay}"
+                                          IsChecked="{Binding AlertasAutomaticasActivas, Mode=TwoWay}"
                                           Style="{StaticResource ConfigToggleSwitchStyle}"/>
                             </Grid>
                         </Border>

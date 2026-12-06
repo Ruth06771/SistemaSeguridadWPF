@@ -11,7 +11,9 @@ namespace SistemaDeSeguridadWPF.Views
             InitializeComponent();
             DataContext = new PersonasViewModel(
                 new PersonasApiDao(),
-                new ContactoEmergenciaApiDao()
+                new ContactoEmergenciaApiDao(),
+                new TiposAccesoApiDao(),
+                new AccesoPersonaDao()
             );
         }
     }

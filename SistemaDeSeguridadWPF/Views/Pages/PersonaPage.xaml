@@ -1038,8 +1038,8 @@
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
 
-                              
-                               
+
+
                             </Grid>
 
                             <!-- CONTENIDO -->
@@ -1282,31 +1282,174 @@
                                             </Border>
                                         </Grid>
 
-                                        <TextBlock Text="MÉTODOS DE CREDENCIAL"
-                                                   Style="{StaticResource MutedCaption}"/>
+                                        <Border Background="#0B111A"
+                                                BorderBrush="#1F2D3D"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="12"
+                                                Margin="0,2,0,14">
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,8">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="MÉTODOS DE CREDENCIAL"
+                                                                   Style="{StaticResource MutedCaption}"
+                                                                   VerticalAlignment="Center"/>
 
-                                        <Grid Margin="0,8,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
+                                                    </StackPanel>
 
-                                            <Button Grid.Column="0"
-                                                    Content="Tarjeta RFID"
-                                                    Style="{StaticResource MethodButtonActive}"
-                                                    Margin="0,0,8,0"/>
+                                                    <Button Content="+ Nuevo Tipo"
+                                                            HorizontalAlignment="Right"
+                                                            Background="Transparent"
+                                                            BorderBrush="#27394D"
+                                                            BorderThickness="1"
+                                                            Foreground="#86F6FF"
+                                                            FontSize="7"
+                                                            FontWeight="SemiBold"
+                                                            Padding="9"
+                                                            Cursor="Hand"
+                                                            Command="{Binding ToggleFormNuevoTipoCommand}">
+                                                        <Button.Resources>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="CornerRadius" Value="6"/>
+                                                            </Style>
+                                                        </Button.Resources>
+                                                    </Button>
+                                                </Grid>
 
-                                            <Button Grid.Column="1"
-                                                    Content="PIN Seguridad"
-                                                    Style="{StaticResource MethodButtonActive}"
-                                                    Margin="0,0,8,0"/>
+                                                <Grid Margin="0,0,0,10"
+      Visibility="{Binding MostrarFormNuevoTipo, Converter={StaticResource BoolToVisibility}}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
 
-                                            <Button Grid.Column="2"
-                                                    Content="Biométrico"
-                                                    Style="{StaticResource MethodButton}"
-                                                    IsEnabled="False"/>
-                                        </Grid>
+                                                    <TextBox Grid.Column="0"
+             Height="42"
+             MinHeight="42"
+             FontSize="13"
+             Padding="12,4"
+             Style="{StaticResource InputBox}"
+             Text="{Binding NuevoTipoAccesoNombre, UpdateSourceTrigger=PropertyChanged}"
+             ToolTip="Nombre del nuevo método (ej. Código QR, Reconocimiento Facial)"/>
+
+                                                    <Button Grid.Column="2"
+            Content="Guardar Tipo"
+            Height="42"
+            Padding="16,0"
+            Style="{StaticResource PrimaryButton}"
+            Command="{Binding CrearTipoAccesoCommand}"/>
+                                                </Grid>
+
+                                                <ItemsControl ItemsSource="{Binding MetodosCredencial}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Rows="1"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button IsEnabled="{Binding IsEnabled}"
+                                                                    Margin="0,0,8,0"
+                                                                    Command="{Binding DataContext.ToggleMetodoCredencialCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <Button.Style>
+                                                                    <Style TargetType="Button" BasedOn="{StaticResource MethodButton}">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                                                                                <Setter Property="Background" Value="#102A36"/>
+                                                                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                                                                <Setter Property="Effect" Value="{StaticResource CyanGlowSoft}"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Button.Style>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding BadgeId, Mode=OneWay}"
+                                                                               Opacity="0.65"
+                                                                               FontFamily="Consolas"
+                                                                               FontSize="9.5"
+                                                                               Margin="0,0,5,0"
+                                                                               VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="{Binding Nombre, Mode=OneWay}"
+                                                                               VerticalAlignment="Center"/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <Border Height="1" Background="#1D2938" Margin="0,12,0,10"/>
+
+                                                <Grid Margin="0,0,0,6">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="ACCESOS VINCULADOS A LA PERSONA"
+                                                                   Style="{StaticResource MutedCaption}"
+                                                                   VerticalAlignment="Center"/>
+
+                                                    </StackPanel>
+
+                                                    <TextBlock HorizontalAlignment="Right"
+                                                               Text="{Binding ContadorAccesosPersonaLabel, Mode=OneWay}"
+                                                               Foreground="#65F18D"
+                                                               FontFamily="Consolas"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Aún no tiene registros en TblAccesoPersona (se crearán al presionar Completar Enrolamiento)."
+                                                           Foreground="#6F839B"
+                                                           FontSize="10.5"
+                                                           FontStyle="Italic"
+                                                           Visibility="{Binding NoTieneAccesosVinculados, Converter={StaticResource BoolToVisibility}}"/>
+
+                                                <ItemsControl ItemsSource="{Binding AccesosPersonaActual}"
+                                                              Visibility="{Binding TieneAccesosVinculados, Converter={StaticResource BoolToVisibility}}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="#102530"
+                                                                    BorderBrush="#1E5263"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="7"
+                                                                    Padding="9,5"
+                                                                    Margin="0,4,8,0">
+                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                    <Ellipse Width="6" Height="6" Fill="#1ED760" Margin="0,0,6,0"/>
+                                                                    <StackPanel Margin="0,0,8,0">
+                                                                        <TextBlock Text="{Binding NombreMetodo, Mode=OneWay}"
+                                                                                   Foreground="#E8F8FA"
+                                                                                   FontSize="11"
+                                                                                   FontWeight="Bold"/>
+                                                                        <TextBlock Text="{Binding DetalleIds, Mode=OneWay}"
+                                                                                   Foreground="#7FA4B8"
+                                                                                   FontFamily="Consolas"
+                                                                                   FontSize="9"/>
+                                                                    </StackPanel>
+                                                                    <Button Content="✕"
+                                                                            ToolTip="Revocar este acceso de TblAccesoPersona"
+                                                                            Background="Transparent"
+                                                                            BorderThickness="0"
+                                                                            Foreground="#FF7B89"
+                                                                            FontSize="11"
+                                                                            FontWeight="Bold"
+                                                                            Cursor="Hand"
+                                                                            Padding="3,0"
+                                                                            Command="{Binding DataContext.EliminarAccesoPersonaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                            CommandParameter="{Binding}"/>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
 
                                         <!-- UID TARJETA (INGRESO MANUAL DIRECTO) -->
                                         <StackPanel Margin="0,0,0,12">
@@ -1314,7 +1457,7 @@
                                                 <TextBlock Text="UID Tarjeta (RFID)"
                                                            Style="{StaticResource FieldLabel}"
                                                            Margin="0"/>
-                                               
+
                                             </Grid>
 
                                             <TextBox Style="{StaticResource InputBox}"

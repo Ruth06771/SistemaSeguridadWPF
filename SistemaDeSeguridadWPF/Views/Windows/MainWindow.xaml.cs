@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using SistemaDeSeguridadWPF.Views;
 using SistemaDeSeguridadWPF.Views.Pages;
 
 namespace SistemaDeSeguridadWPF.Views.Windows
@@ -91,17 +90,46 @@ namespace SistemaDeSeguridadWPF.Views.Windows
 
         private void MostrarSeguridad()
         {
-            ContentArea.Content = new UsuariosBloqueadosPage();
+            ContentArea.Content = new BitacoraAuditoriaPage();
         }
 
+        // ==========================================================
+        // MÓDULO DE REPORTES (3 VISTAS CONECTADAS)
+        // ==========================================================
         private void MostrarReportes()
         {
-            ContentArea.Content = new HistorialAccesosPage();
+            MostrarHistorialAccesos();
+        }
+
+        private void MostrarHistorialAccesos()
+        {
+            var vista = new HistorialAccesosPage();
+            vista.NavegarAsistenciaClase += (s, e) => MostrarAsistenciaPorClase();
+            vista.NavegarReservasEspeciales += (s, e) => MostrarReservasEspeciales();
+            ContentArea.Content = vista;
+        }
+
+        private void MostrarAsistenciaPorClase()
+        {
+            var vista = new AsistenciaPorClasePage();
+            vista.NavegarHistorialAccesos += (s, e) => MostrarHistorialAccesos();
+            vista.NavegarReservasEspeciales += (s, e) => MostrarReservasEspeciales();
+            ContentArea.Content = vista;
+        }
+
+        private void MostrarReservasEspeciales()
+        {
+            var vista = new ReservasEspecialesPage();
+            vista.NavegarHistorialAccesos += (s, e) => MostrarHistorialAccesos();
+            vista.NavegarAsistenciaClase += (s, e) => MostrarAsistenciaPorClase();
+            ContentArea.Content = vista;
         }
 
         private void MostrarConfiguracion()
         {
             ContentArea.Content = new ParametrosGeneralesPage();
         }
+
+
     }
 }

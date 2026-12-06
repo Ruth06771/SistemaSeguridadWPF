@@ -1,64 +1,48 @@
+using CD.Repositories;
+using SistemaDeSeguridadWPF.ViewModels;
+using SistemaDeSeguridadWPF.Views.Windows;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace SistemaDeSeguridadWPF.Views.Pages
 {
     public partial class UsuariosRolesPage : UserControl
     {
+        private readonly UsuariosRolesViewModel _viewModel;
+
         public UsuariosRolesPage()
         {
             InitializeComponent();
-            MostrarCuentasUsuario();
+
+            _viewModel = new UsuariosRolesViewModel(
+                new UsuariosApiDao(),
+                new PersonasApiDao(),
+                new PerfilesApiDao()
+            );
+
+            DataContext = _viewModel;
+            Loaded += UsuariosRolesPage_Loaded;
         }
 
-        // CUENTAS DE USUARIO
-        private void MostrarCuentasUsuario()
+        private async void UsuariosRolesPage_Loaded(object sender, RoutedEventArgs e)
         {
-            SubPageContent.Content = new CuentasUsuarioPage();
-            ActivarBoton(BtnCuentasUsuario);
+            if (!ReferenceEquals(DataContext, _viewModel))
+                DataContext = _viewModel;
+
+            await _viewModel.CargarDatosAsync();
         }
 
-        // PERFILES Y ROLES
-        private void MostrarPerfilesRoles()
+        private void TxtBuscarPersona_GotFocus(object sender, RoutedEventArgs e)
         {
-            SubPageContent.Content = new PerfilesRolesPage();
-            ActivarBoton(BtnPerfilesRoles);
+            _viewModel.FiltrarPersonasLista(abrirDropdown: true);
         }
 
-        // ESTADO VISUAL DE LA SUBPESTAÑA ACTIVA
-        private void ActivarBoton(Button seleccionado)
+        private void TabPerfilesRoles_Click(object sender, RoutedEventArgs e)
         {
-            Button[] botones =
+            if (Window.GetWindow(this) is MainWindow main)
             {
-                BtnCuentasUsuario,
-                BtnPerfilesRoles
-            };
-
-            foreach (Button boton in botones)
-            {
-                boton.Foreground =
-                    (Brush)FindResource("SecondaryTextBrush");
-                boton.BorderBrush = Brushes.Transparent;
+                main.ContentArea.Content = new PerfilesRolesPage();
             }
-
-            seleccionado.Foreground =
-                (Brush)FindResource("AccentBrush");
-            seleccionado.BorderBrush =
-                (Brush)FindResource("AccentBrush");
-        }
-
-        // EVENTOS
-        private void BtnCuentasUsuario_Click(
-            object sender, RoutedEventArgs e)
-        {
-            MostrarCuentasUsuario();
-        }
-
-        private void BtnPerfilesRoles_Click(
-            object sender, RoutedEventArgs e)
-        {
-            MostrarPerfilesRoles();
         }
     }
 }

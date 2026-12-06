@@ -160,7 +160,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ICommand CancelarAreaCommand { get; }
         public ICommand EditarAreaCommand { get; }
         public ICommand AlternarEstadoAreaCommand { get; }
-        public ICommand EliminarAreaCommand { get; }
         public ICommand ExportarAreasCommand { get; }
 
         // =========================================================
@@ -193,18 +192,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 return p.EdificioId == EdificioSeleccionadoId.Value;
             };
 
-            // Filtro y Ordenamiento Ascendente por ID en la Tabla de Áreas
+            // Filtro de la Tabla de Áreas
             AreasView = CollectionViewSource.GetDefaultView(Areas);
             AreasView.Filter = FiltrarAreas;
-            AreasView.SortDescriptions.Clear();
-            AreasView.SortDescriptions.Add(new SortDescription(nameof(AreaVisualItem.AreaId), ListSortDirection.Ascending));
 
             // Comandos
             GuardarAreaCommand = new AsyncRelayCommand(_ => GuardarAreaAsync());
             CancelarAreaCommand = new RelayCommand(_ => LimpiarFormulario());
             EditarAreaCommand = new RelayCommand(p => CargarParaEdicion(p as AreaVisualItem));
             AlternarEstadoAreaCommand = new AsyncRelayCommand(p => AlternarEstadoAsync(p as AreaVisualItem));
-            EliminarAreaCommand = new AsyncRelayCommand(p => EliminarAreaAsync(p as AreaVisualItem));
             ExportarAreasCommand = new RelayCommand(_ =>
                 MessageBox.Show("Exportación de espacios en desarrollo.", "Exportar", MessageBoxButton.OK, MessageBoxImage.Information));
 
@@ -223,11 +219,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var pisosApi = await _pisosDao.ObtenerTodos();
 
                 Edificios.Clear();
-                foreach (var e in edificiosApi.OrderBy(x => x.EdificioId))
+                foreach (var e in edificiosApi)
                     Edificios.Add(new EdificioItem(e));
 
                 TodosLosPisos.Clear();
-                foreach (var p in pisosApi.OrderBy(x => x.PisoId))
+                foreach (var p in pisosApi)
                     TodosLosPisos.Add(new PisoItem(p));
 
                 EdificiosFiltradosView.Refresh();
@@ -248,7 +244,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var areasApi = await _areaDao.ObtenerTodos();
 
                 Areas.Clear();
-                foreach (var a in areasApi.OrderBy(x => x.AreaId))
+                foreach (var a in areasApi.OrderBy(a => a.AreaId))
                 {
                     var piso = TodosLosPisos.FirstOrDefault(p => p.PisoId == a.PisoId);
                     var edificio = piso != null
@@ -299,7 +295,8 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 return true;
 
             string q = BuscarArea.Trim();
-            return area.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase)
+            return area.AreaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase)
+                || area.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || area.CodigoAula.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || area.Ubicacion.Contains(q, StringComparison.OrdinalIgnoreCase);
         }
@@ -400,34 +397,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
             catch (Exception ex)
             {
                 MessageBox.Show($"Error al cambiar el estado: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private async Task EliminarAreaAsync(AreaVisualItem? item)
-        {
-            if (item == null) return;
-
-            var confirmar = MessageBox.Show(
-                $"¿Está seguro de eliminar el espacio \"{item.Nombre}\" (ID: {item.AreaId})?",
-                "Confirmar eliminación",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (confirmar != MessageBoxResult.Yes) return;
-
-            try
-            {
-                await _areaDao.Eliminar(item.AreaId);
-
-                if (_areaIdEdicion == item.AreaId)
-                    LimpiarFormulario();
-
-                await CargarDatosAsync();
-                MessageBox.Show("Espacio eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error al eliminar el espacio: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

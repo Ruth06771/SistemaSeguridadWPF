@@ -1,18 +1,17 @@
-﻿<Page x:Class="SistemaDeSeguridadWPF.Views.Pages.UsuariosBloqueadosPage"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:SistemaDeSeguridadWPF.Views.Pages"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      mc:Ignorable="d" 
-      d:DesignHeight="920" 
-      d:DesignWidth="1320"
-      Background="{StaticResource BackgroundBrush}"
-      FontFamily="Segoe UI"
-      Title="UsuariosBloqueadosPage">
+﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Pages.UsuariosBloqueadosPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:SistemaDeSeguridadWPF.Views.Pages"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d" 
+             d:DesignHeight="920" 
+             d:DesignWidth="1320"
+             Background="{StaticResource BackgroundBrush}"
+             FontFamily="Segoe UI">
 
-    <Page.Resources>
+    <UserControl.Resources>
 
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
@@ -229,7 +228,7 @@
             </Setter>
         </Style>
 
-    </Page.Resources>
+    </UserControl.Resources>
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -258,12 +257,12 @@
                     <StackPanel Orientation="Horizontal">
                         <RadioButton GroupName="SubMenuSeguridad"
                                      Content="Bitácora de Auditoría"
-                                     Command="{Binding NavegarBitacoraCommand}"
+                                     Click="TabBitacora_Click"
                                      Style="{StaticResource SubNavUnderlineRadioButton}"/>
 
                         <RadioButton GroupName="SubMenuSeguridad"
                                      Content="Alertas y Monitoreo"
-                                     Command="{Binding NavegarAlertasCommand}"
+                                     Click="TabAlertasMonitoreo_Click"
                                      Style="{StaticResource SubNavUnderlineRadioButton}"/>
 
                         <RadioButton GroupName="SubMenuSeguridad"
@@ -296,7 +295,7 @@
                                        VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <TextBlock Text="Control preventivo de accesos restringidos y sanciones perimetrales (dbo.TblBloqueados)."
+                        <TextBlock Text="Control preventivo de accesos restringidos y sanciones perimetrales"
                                    Foreground="{StaticResource MutedTextBrush}"
                                    FontSize="11.5"
                                    Margin="0,5,0,0"/>
@@ -304,31 +303,9 @@
 
                     <!-- Indicador de enlace perimetral derecha -->
                     <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Border Background="#111924"
-                                BorderBrush="{StaticResource BorderBrushDark}"
-                                BorderThickness="1"
-                                CornerRadius="7"
-                                Padding="12,7">
-                            <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="6"
-                                         Height="6"
-                                         Fill="{StaticResource AccentBrush}"
-                                         Margin="0,0,8,0"
-                                         VerticalAlignment="Center"/>
-                                <TextBlock Text="dbo.TblBloqueados ➔ dbo.TblPersonas [Enlace Perimetral Activo]"
-                                           Foreground="{StaticResource AccentBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="10.5"
-                                           FontWeight="SemiBold"/>
-                            </StackPanel>
-                        </Border>
 
-                        <TextBlock Text="↻ Sincronización en caliente: SQL Server 2019 [Online]"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontFamily="Consolas"
-                                   FontSize="10"
-                                   HorizontalAlignment="Right"
-                                   Margin="0,5,2,0"/>
+
+
                     </StackPanel>
                 </Grid>
 
@@ -355,7 +332,7 @@
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="BLOQUEOS ACTIVOS" Foreground="{StaticResource MutedTextBrush}" FontSize="9.5" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding BloqueosActivosCount, FallbackValue='7'}" Foreground="{StaticResource DangerBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
+                                <TextBlock Text="{Binding BloqueosActivosCount, FallbackValue='0'}" Foreground="{StaticResource DangerBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
                                 <TextBlock Text="Sanciones perimetrales vigentes" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5"/>
                             </StackPanel>
                         </Grid>
@@ -380,7 +357,7 @@
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="BLOQUEOS TEMPORALES" Foreground="{StaticResource MutedTextBrush}" FontSize="9.5" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding BloqueosTemporalesCount, FallbackValue='4'}" Foreground="{StaticResource WarningBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
+                                <TextBlock Text="{Binding BloqueosTemporalesCount, FallbackValue='0'}" Foreground="{StaticResource WarningBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
                                 <TextBlock Text="Con fecha de finalización programada" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5"/>
                             </StackPanel>
                         </Grid>
@@ -405,7 +382,7 @@
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="BLOQUEOS INDEFINIDOS" Foreground="{StaticResource MutedTextBrush}" FontSize="9.5" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding BloqueosIndefinidosCount, FallbackValue='3'}" Foreground="{StaticResource PrimaryTextBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
+                                <TextBlock Text="{Binding BloqueosIndefinidosCount, FallbackValue='0'}" Foreground="{StaticResource PrimaryTextBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
                                 <TextBlock Text="Baja institucional o sanción severa" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5"/>
                             </StackPanel>
                         </Grid>
@@ -430,7 +407,7 @@
                                     </Border>
                                 </Grid>
                                 <TextBlock Text="SANCIONES LEVANTADAS" Foreground="{StaticResource MutedTextBrush}" FontSize="9.5" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding SancionesLevantadasCount, FallbackValue='18'}" Foreground="{StaticResource SuccessBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
+                                <TextBlock Text="{Binding SancionesLevantadasCount, FallbackValue='0'}" Foreground="{StaticResource SuccessBrush}" FontSize="24" FontWeight="Bold" Margin="0,2"/>
                                 <TextBlock Text="Histórico de accesos reactivados" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5"/>
                             </StackPanel>
                         </Grid>
@@ -450,7 +427,6 @@
 
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -474,11 +450,6 @@
                                                FontSize="16"
                                                FontWeight="Bold"/>
                                 </StackPanel>
-                                <TextBlock Text="Tabla de control: dbo.TblBloqueados (Estado perimetral denegado)"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="10.5"
-                                           Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -519,11 +490,8 @@
                                             <Setter Property="CornerRadius" Value="7"/>
                                         </Style>
                                     </Button.Resources>
-                                    <Button.Effect>
-                                        <DropShadowEffect Color="#FF5C70" BlurRadius="12" ShadowDepth="0" Opacity="0.4"/>
-                                    </Button.Effect>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="⊘  + " FontWeight="Bold"/>
+                                        <TextBlock Text="+  " FontWeight="Bold"/>
                                         <TextBlock Text="Nuevo Bloqueo"/>
                                     </StackPanel>
                                 </Button>
@@ -531,339 +499,87 @@
                         </Grid>
 
                         <!-- BARRA DE BÚSQUEDA Y FILTROS -->
-                        <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <Grid Grid.Row="1" Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="180"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="180"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="210"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="210"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBox Grid.Column="0"
                                      Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
-                                     Tag="Buscar por CI, nombre o motivo de bloqueo..."
+                                     Tag="Buscar por nombre, documento, código o RFID..."
                                      Style="{StaticResource SearchBlacklistTextBoxStyle}"/>
 
                             <ComboBox Grid.Column="2"
-                                      ItemsSource="{Binding ListaEstadosFiltro}"
-                                      SelectedItem="{Binding EstadoFiltroSeleccionado, Mode=TwoWay}"
-                                      Style="{StaticResource DarkComboBox}"
-                                      Height="38"/>
+                                      Height="38"
+                                      ItemsSource="{Binding OpcionesTipoFiltro}"
+                                      SelectedItem="{Binding FiltroTipoBloqueo, Mode=TwoWay}"
+                                      Style="{StaticResource DarkComboBox}"/>
 
                             <ComboBox Grid.Column="4"
-                                      ItemsSource="{Binding ListaRolesFiltro}"
-                                      SelectedItem="{Binding RolFiltroSeleccionado, Mode=TwoWay}"
-                                      Style="{StaticResource DarkComboBox}"
-                                      Height="38"/>
+                                      Height="38"
+                                      ItemsSource="{Binding OpcionesEstadoFiltro}"
+                                      SelectedItem="{Binding FiltroEstadoBloqueo, Mode=TwoWay}"
+                                      Style="{StaticResource DarkComboBox}"/>
                         </Grid>
 
-                        <!-- CHIPS DE FILTROS APLICADOS -->
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,14">
-                            <TextBlock Text="Filtros aplicados: "
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="10.5"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0"/>
+                        <!-- TABLA DATAGRID -->
+                        <DataGrid Grid.Row="2"
+                                  ItemsSource="{Binding ListaBloqueados}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="None"
+                                  Background="Transparent"
+                                  BorderBrush="{StaticResource BorderBrushDark}"
+                                  BorderThickness="1"
+                                  ColumnHeaderStyle="{StaticResource BlacklistGridHeader}"
+                                  RowStyle="{StaticResource BlacklistGridRow}"
+                                  CellStyle="{StaticResource BlacklistGridCell}">
 
-                            <Border Background="#2B161E"
-                                    BorderBrush="#542533"
-                                    BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="10,3"
-                                    Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding ChipFiltroActivoTexto, FallbackValue='▼ Estado: Bloqueos Activos (7)'}"
-                                               Foreground="#FF8290"
-                                               FontSize="10"
-                                               FontWeight="SemiBold"/>
-                                    <Button Content=" ✕"
-                                            Foreground="#FF8290"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            FontSize="9.5"
-                                            Cursor="Hand"
-                                            Command="{Binding LimpiarFiltroEstadoCommand}"/>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Background="#182230"
-                                    BorderBrush="#2A384D"
-                                    BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="10,3">
-                                <TextBlock Text="Módulo: Seguridad Perimetral"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10"/>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- DATAGRID PRINCIPAL -->
-                        <Border Grid.Row="3"
-                                BorderBrush="{StaticResource BorderBrushDark}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                ClipToBounds="True">
-                            <DataGrid ItemsSource="{Binding RegistrosBloqueadosPaginados}"
-                                      SelectedItem="{Binding RegistroSeleccionado, Mode=TwoWay}"
-                                      AutoGenerateColumns="False"
-                                      IsReadOnly="True"
-                                      CanUserAddRows="False"
-                                      CanUserDeleteRows="False"
-                                      CanUserReorderColumns="False"
-                                      CanUserResizeRows="False"
-                                      SelectionMode="Single"
-                                      SelectionUnit="FullRow"
-                                      HeadersVisibility="Column"
-                                      GridLinesVisibility="None"
-                                      Background="{StaticResource PanelBrush}"
-                                      BorderThickness="0"
-                                      RowHeaderWidth="0"
-                                      ColumnHeaderStyle="{StaticResource BlacklistGridHeader}"
-                                      RowStyle="{StaticResource BlacklistGridRow}"
-                                      CellStyle="{StaticResource BlacklistGridCell}">
-
-                                <DataGrid.Columns>
-                                    <!-- ID REGISTRO -->
-                                    <DataGridTemplateColumn Header="ID REGISTRO" Width="100">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Border Background="#18212E"
-                                                        BorderBrush="#2A374A"
-                                                        BorderThickness="1"
-                                                        CornerRadius="5"
-                                                        Padding="8,5"
-                                                        HorizontalAlignment="Left">
-                                                    <TextBlock Text="{Binding IdRegistroFormateado}"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                                               FontFamily="Consolas"
-                                                               FontSize="10.5"
-                                                               FontWeight="Bold"
-                                                               TextAlignment="Center"/>
-                                                </Border>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- PERSONA AFECTADA -->
-                                    <DataGridTemplateColumn Header="PERSONA AFECTADA" Width="1.35*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <!-- Avatar Circular -->
-                                                    <Border Width="32"
-                                                            Height="32"
-                                                            CornerRadius="16"
-                                                            Background="#1B2432"
-                                                            BorderBrush="{Binding AvatarBorderColor, FallbackValue='#543038'}"
-                                                            BorderThickness="1.2"
-                                                            Margin="0,0,10,0">
-                                                        <TextBlock Text="{Binding Iniciales}"
-                                                                   Foreground="{Binding AvatarTextColor, FallbackValue='#FF8290'}"
-                                                                   FontSize="10.5"
-                                                                   FontWeight="Bold"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center"/>
-                                                    </Border>
-
-                                                    <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding NombreCompleto}"
-                                                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                                                   FontSize="12"
-                                                                   FontWeight="Bold"/>
-
-                                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                                            <TextBlock Foreground="{StaticResource MutedTextBrush}"
-                                                                       FontFamily="Consolas"
-                                                                       FontSize="10"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,6,0">
-                                                                <Run Text="CI: "/>
-                                                                <Run Text="{Binding CedulaIdentidad}"/>
-                                                            </TextBlock>
-
-                                                            <!-- Badge Rol / Tipo Persona -->
-                                                            <Border Background="#1D2634"
-                                                                    BorderBrush="#2F3D52"
-                                                                    BorderThickness="1"
-                                                                    CornerRadius="4"
-                                                                    Padding="6,1">
-                                                                <TextBlock Text="{Binding TipoPersona}"
-                                                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                                                           FontSize="9.5"
-                                                                           FontWeight="SemiBold"/>
-                                                            </Border>
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- MOTIVO DE BLOQUEO -->
-                                    <DataGridTemplateColumn Header="MOTIVO DE BLOQUEO" Width="1.45*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding IconoMotivo, FallbackValue='⚠'}"
-                                                               Foreground="{Binding ColorMotivo, FallbackValue='#FF6B7A'}"
-                                                               FontSize="12"
-                                                               Margin="0,0,8,0"
-                                                               VerticalAlignment="Top"/>
-                                                    <TextBlock Text="{Binding MotivoBloqueo}"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                                               FontSize="11.5"
-                                                               TextWrapping="Wrap"
-                                                               MaxWidth="220"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- FECHA INICIO -->
-                                    <DataGridTemplateColumn Header="FECHA INICIO" Width="125">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="📅 "
-                                                               Foreground="{StaticResource MutedTextBrush}"
-                                                               FontSize="10.5"
-                                                               VerticalAlignment="Top"/>
-                                                    <TextBlock Text="{Binding FechaInicioFormateada}"
-                                                               Foreground="{StaticResource MutedTextBrush}"
-                                                               FontFamily="Consolas"
-                                                               FontSize="10.5"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- FECHA FIN -->
-                                    <DataGridTemplateColumn Header="FECHA FIN" Width="135">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Grid>
-                                                    <!-- Caso Con Fecha Programada (Ámbar) -->
-                                                    <StackPanel x:Name="PanelFechaConFin" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock Text="📅 "
-                                                                   Foreground="{StaticResource WarningBrush}"
-                                                                   FontSize="10.5"
-                                                                   VerticalAlignment="Top"/>
-                                                        <TextBlock Text="{Binding FechaFinFormateada}"
-                                                                   Foreground="{StaticResource WarningBrush}"
-                                                                   FontFamily="Consolas"
-                                                                   FontSize="10.5"
-                                                                   FontWeight="SemiBold"/>
-                                                    </StackPanel>
-
-                                                    <!-- Caso Indefinido (Pill gris) -->
-                                                    <Border x:Name="BadgeIndefinido"
-                                                            Visibility="Collapsed"
-                                                            Background="#1B2330"
-                                                            BorderBrush="#2E3B4E"
-                                                            BorderThickness="1"
-                                                            CornerRadius="10"
-                                                            Padding="9,3"
-                                                            HorizontalAlignment="Left">
-                                                        <TextBlock Text="● Indefinido"
-                                                                   Foreground="{StaticResource MutedTextBrush}"
-                                                                   FontSize="10"
-                                                                   FontWeight="SemiBold"/>
-                                                    </Border>
-                                                </Grid>
-                                                <DataTemplate.Triggers>
-                                                    <DataTrigger Binding="{Binding EsIndefinido}" Value="True">
-                                                        <Setter TargetName="PanelFechaConFin" Property="Visibility" Value="Collapsed"/>
-                                                        <Setter TargetName="BadgeIndefinido" Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </DataTemplate.Triggers>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- ESTADO -->
-                                    <DataGridTemplateColumn Header="ESTADO" Width="115">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Border x:Name="EstadoPill"
-                                                        Background="#2B161E"
-                                                        BorderBrush="#592635"
-                                                        BorderThickness="1"
-                                                        CornerRadius="11"
-                                                        Padding="10,4"
-                                                        HorizontalAlignment="Left">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Ellipse x:Name="EstadoDot"
-                                                                 Width="5"
-                                                                 Height="5"
-                                                                 Fill="{StaticResource DangerBrush}"
-                                                                 Margin="0,0,6,0"
-                                                                 VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="EstadoText"
-                                                                   Text="ACTIVO"
-                                                                   Foreground="{StaticResource DangerBrush}"
-                                                                   FontSize="9.5"
-                                                                   FontWeight="Bold"/>
-                                                    </StackPanel>
-                                                </Border>
-                                                <DataTemplate.Triggers>
-                                                    <DataTrigger Binding="{Binding EstaActivo}" Value="False">
-                                                        <Setter TargetName="EstadoPill" Property="Background" Value="#133022"/>
-                                                        <Setter TargetName="EstadoPill" Property="BorderBrush" Value="#225E3D"/>
-                                                        <Setter TargetName="EstadoDot" Property="Fill" Value="{StaticResource SuccessBrush}"/>
-                                                        <Setter TargetName="EstadoText" Property="Text" Value="VENCIDO"/>
-                                                        <Setter TargetName="EstadoText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
-                                                    </DataTrigger>
-                                                </DataTemplate.Triggers>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <!-- ACCIONES -->
-                                    <DataGridTemplateColumn Header="ACCIONES" Width="118">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                    <!-- Levantar / Confirmar Sanción -->
-                                                    <Button Content="{Binding IconoAccionEstado, FallbackValue='🔓'}"
-                                                            ToolTip="Levantar / Cambiar estado de bloqueo"
-                                                            Command="{Binding DataContext.LevantarBloqueoCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                            CommandParameter="{Binding}"
-                                                            Style="{StaticResource RowSquareActionButtonStyle}"/>
-
-                                                    <!-- Editar Sanción -->
-                                                    <Button Content="✎"
-                                                            ToolTip="Editar registro de bloqueo"
-                                                            Command="{Binding DataContext.EditarBloqueoCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                            CommandParameter="{Binding}"
-                                                            Style="{StaticResource RowSquareActionButtonStyle}"/>
-
-                                                    <!-- Ver Historial -->
-                                                    <Button Content="🕒"
-                                                            ToolTip="Ver historial de incidentes"
-                                                            Command="{Binding DataContext.VerHistorialBloqueoCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                            CommandParameter="{Binding}"
-                                                            Style="{StaticResource RowSquareActionButtonStyle}"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="PERSONA / DOCUMENTO" Binding="{Binding NombreCompleto}" Width="2*"/>
+                                <DataGridTextColumn Header="CÓDIGO / RFID" Binding="{Binding CodigoRfid}" Width="1.2*"/>
+                                <DataGridTextColumn Header="MOTIVO DE SANCIÓN" Binding="{Binding Motivo}" Width="2*"/>
+                                <DataGridTextColumn Header="TIPO" Binding="{Binding TipoBloqueo}" Width="1*"/>
+                                <DataGridTextColumn Header="VIGENCIA" Binding="{Binding FechaFinTexto}" Width="1.2*"/>
+                                <DataGridTextColumn Header="ESTADO" Binding="{Binding Estado}" Width="1*"/>
+                                <DataGridTemplateColumn Header="ACCIONES" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="👁"
+                                                        ToolTip="Ver detalle"
+                                                        Command="{Binding DataContext.VerDetalleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource RowSquareActionButtonStyle}"/>
+                                                <Button Content="✓"
+                                                        ToolTip="Levantar o reactivar bloqueo"
+                                                        Command="{Binding DataContext.LevantarBloqueoCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource RowSquareActionButtonStyle}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
 
                         <!-- PAGINACIÓN INFERIOR -->
-                        <Grid Grid.Row="4" Margin="0,14,0,0">
+                        <Grid Grid.Row="3" Margin="0,14,0,0">
                             <TextBlock VerticalAlignment="Center"
                                        Foreground="{StaticResource MutedTextBrush}"
                                        FontFamily="Consolas"
                                        FontSize="11">
-                                <Run Text="Mostrando "/>
-                                <Run Text="{Binding RangoMostrado, FallbackValue='1-5'}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Bold"/>
-                                <Run Text=" de "/>
-                                <Run Text="{Binding TotalRegistros, FallbackValue='25'}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="Bold"/>
-                                <Run Text=" registros en "/>
-                                <Run Text="dbo.TblBloqueados" Foreground="{StaticResource AccentBrush}"/>
+
+
+
                             </TextBlock>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -904,28 +620,9 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="UEB SECURITY v2.4"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   FontFamily="Consolas"
-                                   FontSize="10.5"
-                                   FontWeight="Bold"/>
-                        <TextBlock Text="  •  Módulo: Seguridad Perimetral &amp; Control de Accesos"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontFamily="Consolas"
-                                   FontSize="10.5"/>
-                    </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Ellipse Width="6"
-                                 Height="6"
-                                 Fill="{StaticResource SuccessBrush}"
-                                 Margin="0,0,7,0"/>
-                        <TextBlock Text="{Binding EstadoClusterSql, FallbackValue='Cluster SQL Server 2019 [Latencia: 8ms]'}"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontFamily="Consolas"
-                                   FontSize="10.5"/>
-                    </StackPanel>
+
+
 
                     <TextBlock Grid.Column="2"
                                VerticalAlignment="Center"
@@ -937,46 +634,103 @@
             </Grid>
         </ScrollViewer>
 
+
+
         <!-- ========================================================== -->
-        <!-- NOTIFICACIÓN TOAST FLOTANTE INFERIOR DERECHA               -->
+        <!-- MODAL: + NUEVO BLOQUEO PERIMETRAL                          -->
         <!-- ========================================================== -->
-        <Border HorizontalAlignment="Right"
-                VerticalAlignment="Bottom"
-                Margin="0,0,24,20"
-                Background="#141B26"
-                BorderBrush="#334155"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="14,10"
-                Visibility="{Binding MostrarToastSincronizacion, FallbackValue=Visible, Converter={StaticResource BoolToVis}}">
-            <Border.Effect>
-                <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="4" Opacity="0.6"/>
-            </Border.Effect>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Width="28"
-                        Height="28"
-                        Background="#2B161E"
-                        BorderBrush="#542533"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Margin="0,0,10,0">
-                    <TextBlock Text="🛡"
-                               Foreground="{StaticResource DangerBrush}"
-                               FontSize="13"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Lista Negra Sincronizada"
+        <Grid Background="#B3060A10"
+              Visibility="{Binding MostrarModalNuevoBloqueo, FallbackValue=Collapsed, Converter={StaticResource BoolToVis}}">
+            <Border Width="480"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="🚫 Registrar Nueva Restricción"
                                Foreground="{StaticResource PrimaryTextBrush}"
-                               FontSize="11.5"
+                               FontSize="17"
                                FontWeight="Bold"/>
-                    <TextBlock Text="{Binding MensajeToastSincronizacion, FallbackValue='7 directivas de bloqueo activo aplicadas en torniquetes'}"
+                    <TextBlock Text="Seleccione la persona, duración y motivo de bloqueo en dbo.TblBloqueados."
                                Foreground="{StaticResource MutedTextBrush}"
-                               FontSize="10"
-                               Margin="0,1,0,0"/>
+                               FontSize="11.5"
+                               Margin="0,4,0,16"/>
+
+                    <TextBlock Text="PERSONA A BLOQUEAR"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="10.5"
+                               FontWeight="Bold"
+                               Margin="0,0,0,6"/>
+                    <ComboBox Height="38"
+                              IsEditable="True"
+                              IsTextSearchEnabled="False"
+                              StaysOpenOnEdit="True"
+                              ItemsSource="{Binding PersonasFiltradas}"
+                              SelectedItem="{Binding PersonaModalSeleccionada, Mode=TwoWay}"
+                              Text="{Binding TextoFiltroPersonaModal, UpdateSourceTrigger=PropertyChanged}"
+                              Style="{StaticResource DarkComboBox}"/>
+
+                    <TextBlock Text="TIPO DE SANCIÓN"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="10.5"
+                               FontWeight="Bold"
+                               Margin="0,14,0,6"/>
+                    <ComboBox Height="38"
+                              ItemsSource="{Binding OpcionesTipoModal}"
+                              SelectedItem="{Binding TipoModalSeleccionado, Mode=TwoWay}"
+                              Style="{StaticResource DarkComboBox}"/>
+
+                    <StackPanel Margin="0,14,0,0"
+                                Visibility="{Binding EsBloqueoTemporalModal, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="FECHA DE FINALIZACIÓN"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,6"/>
+                        <DatePicker Height="38"
+                                    SelectedDate="{Binding FechaFinModal, Mode=TwoWay}"
+                                    VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="MOTIVO DE LA SANCIÓN"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="10.5"
+                               FontWeight="Bold"
+                               Margin="0,14,0,6"/>
+                    <TextBox Height="76"
+                             Text="{Binding MotivoModal, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             Padding="10,8"
+                             Background="{StaticResource InputBrush}"
+                             Foreground="{StaticResource PrimaryTextBrush}"
+                             BorderBrush="{StaticResource BorderBrushDark}"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Cancelar"
+                                Height="36"
+                                Padding="16,0"
+                                Margin="0,0,10,0"
+                                Background="{StaticResource SurfaceBrush}"
+                                Foreground="{StaticResource SecondaryTextBrush}"
+                                BorderBrush="{StaticResource BorderBrushDark}"
+                                Cursor="Hand"
+                                Command="{Binding CerrarModalNuevoBloqueoCommand}"/>
+                        <Button Content="Aplicar Bloqueo"
+                                Height="36"
+                                Padding="18,0"
+                                Background="#FF6B7A"
+                                Foreground="#0D1117"
+                                BorderThickness="0"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Command="{Binding GuardarNuevoBloqueoCommand}"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
-</Page>
+</UserControl>

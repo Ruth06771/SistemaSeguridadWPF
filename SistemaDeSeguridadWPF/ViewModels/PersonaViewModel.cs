@@ -2,6 +2,7 @@
 using CN.Interfaces;
 using SistemaDeSeguridadWPF.MVVM;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -16,6 +17,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
     {
         private readonly IPersonasDao _personasDao;
         private readonly IContactoEmergenciaDao _contactoDao;
+        private readonly ITiposAccesoDao _tiposAccesoDao;
+        private readonly IAccesoPersonaDao _accesoPersonaDao;
+
+        private List<AccesoPersona> _accesosPersonaCache = new();
+        private List<TiposAcceso> _tiposAccesoCache = new();
 
         private int _personaIdEdicion = 0;
         private DateTime _fechaRegistroEdicion = DateTime.Now;
@@ -207,6 +213,30 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         // PESTAÑA 2: VINCULAR / REGISTRAR TARJETA (CONECTADO A BACKEND)
         // =========================================================
+        public ObservableCollection<TipoAccesoOpcionItem> MetodosCredencial { get; } =
+            new ObservableCollection<TipoAccesoOpcionItem>();
+
+        public ObservableCollection<AccesoPersonaVisualItem> AccesosPersonaActual { get; } =
+            new ObservableCollection<AccesoPersonaVisualItem>();
+
+        public bool TieneAccesosVinculados => AccesosPersonaActual.Count > 0;
+        public bool NoTieneAccesosVinculados => AccesosPersonaActual.Count == 0;
+        public string ContadorAccesosPersonaLabel => $"{AccesosPersonaActual.Count} activo(s)";
+
+        private bool _mostrarFormNuevoTipo = false;
+        public bool MostrarFormNuevoTipo
+        {
+            get => _mostrarFormNuevoTipo;
+            set => SetProperty(ref _mostrarFormNuevoTipo, value);
+        }
+
+        private string _nuevoTipoAccesoNombre = string.Empty;
+        public string NuevoTipoAccesoNombre
+        {
+            get => _nuevoTipoAccesoNombre;
+            set => SetProperty(ref _nuevoTipoAccesoNombre, value);
+        }
+
         private PersonaVisualItem? _selectedCardPerson;
         public PersonaVisualItem? SelectedCardPerson
         {
@@ -229,6 +259,14 @@ namespace SistemaDeSeguridadWPF.ViewModels
                         UidTarjetaInput = value.Entidad.TarjetaUid ?? string.Empty;
                         PinInput = value.Entidad.TarjetaPin ?? string.Empty;
                         CardEstadoSeleccionado = value.Entidad.TarjetaEstado ? "Activo" : "Inactivo";
+                        SincronizarMetodosPersonaSeleccionada(value.PersonaId);
+                    }
+                    else
+                    {
+                        AccesosPersonaActual.Clear();
+                        OnPropertyChanged(nameof(TieneAccesosVinculados));
+                        OnPropertyChanged(nameof(NoTieneAccesosVinculados));
+                        OnPropertyChanged(nameof(ContadorAccesosPersonaLabel));
                     }
                 }
             }
@@ -272,9 +310,29 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // Fecha y hora limpia sin texto extra
         public string FechaOperacionActual => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
-        public string CardResumenInferior => SelectedCardPerson != null
-            ? $"Se asociará UID: {(string.IsNullOrWhiteSpace(UidTarjetaInput) ? "---" : UidTarjetaInput.Trim().ToUpper())} a {SelectedCardPerson.NombreCompleto} (CI: {SelectedCardPerson.Ci})"
-            : "Seleccione una persona de la lista o búsquela por CI / Nombre.";
+        public string CardResumenInferior
+        {
+            get
+            {
+                if (SelectedCardPerson == null)
+                    return "Seleccione una persona de la lista o búsquela por CI / Nombre.";
+
+                var metodosActivos = MetodosCredencial
+                    .Where(m => m.IsSelected)
+                    .Select(m => m.Nombre)
+                    .ToList();
+
+                string metodosTexto = metodosActivos.Count > 0
+                    ? string.Join(" + ", metodosActivos)
+                    : "Ningún método seleccionado";
+
+                string uidTexto = string.IsNullOrWhiteSpace(UidTarjetaInput)
+                    ? "---"
+                    : UidTarjetaInput.Trim().ToUpper();
+
+                return $"Se asociará [{metodosTexto}] (UID: {uidTexto}) a {SelectedCardPerson.NombreCompleto} (CI: {SelectedCardPerson.Ci})";
+            }
+        }
 
         private string _cardPersonSearch = string.Empty;
         public string CardPersonSearch
@@ -341,14 +399,24 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ICommand SearchCardPersonCommand { get; }
         public ICommand SelectCardPersonCommand { get; }
         public ICommand CancelCardCommand { get; }
+        public ICommand ToggleMetodoCredencialCommand { get; }
+        public ICommand ToggleFormNuevoTipoCommand { get; }
+        public ICommand CrearTipoAccesoCommand { get; }
+        public ICommand EliminarAccesoPersonaCommand { get; }
 
         // =========================================================
         // CONSTRUCTOR CON INYECCIÓN DE DEPENDENCIAS
         // =========================================================
-        public PersonasViewModel(IPersonasDao personasDao, IContactoEmergenciaDao contactoDao)
+        public PersonasViewModel(
+            IPersonasDao personasDao,
+            IContactoEmergenciaDao contactoDao,
+            ITiposAccesoDao tiposAccesoDao,
+            IAccesoPersonaDao accesoPersonaDao)
         {
             _personasDao = personasDao ?? throw new ArgumentNullException(nameof(personasDao));
             _contactoDao = contactoDao ?? throw new ArgumentNullException(nameof(contactoDao));
+            _tiposAccesoDao = tiposAccesoDao ?? throw new ArgumentNullException(nameof(tiposAccesoDao));
+            _accesoPersonaDao = accesoPersonaDao ?? throw new ArgumentNullException(nameof(accesoPersonaDao));
 
             Contactos.Add(new ContactoEmergenciaInput());
 
@@ -394,6 +462,24 @@ namespace SistemaDeSeguridadWPF.ViewModels
             });
             CancelCardCommand = new RelayCommand(_ => LimpiarTarjeta());
 
+            ToggleMetodoCredencialCommand = new RelayCommand(p =>
+            {
+                if (p is TipoAccesoOpcionItem metodo)
+                {
+                    metodo.IsSelected = !metodo.IsSelected;
+                    OnPropertyChanged(nameof(CardResumenInferior));
+                }
+            });
+
+            ToggleFormNuevoTipoCommand = new RelayCommand(_ =>
+            {
+                MostrarFormNuevoTipo = !MostrarFormNuevoTipo;
+                NuevoTipoAccesoNombre = string.Empty;
+            });
+
+            CrearTipoAccesoCommand = new AsyncRelayCommand(_ => CrearNuevoTipoAccesoAsync());
+            EliminarAccesoPersonaCommand = new AsyncRelayCommand(p => EliminarAccesoIndividualAsync(p as AccesoPersonaVisualItem));
+
             // Carga inicial desde la Web API
             _ = CargarPersonasAsync();
         }
@@ -407,6 +493,31 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 FormMessage = "Cargando registros desde el servidor...";
                 var lista = await _personasDao.ObtenerTodos();
+                _tiposAccesoCache = await _tiposAccesoDao.ObtenerTodos() ?? new List<TiposAcceso>();
+                _accesosPersonaCache = await _accesoPersonaDao.ObtenerTodos() ?? new List<AccesoPersona>();
+
+                MetodosCredencial.Clear();
+                if (_tiposAccesoCache.Count > 0)
+                {
+                    foreach (var tipo in _tiposAccesoCache)
+                    {
+                        bool defaultSelected = tipo.Estado &&
+                            (tipo.Nombre.Contains("RFID", StringComparison.OrdinalIgnoreCase) ||
+                             tipo.Nombre.Contains("PIN", StringComparison.OrdinalIgnoreCase));
+
+                        MetodosCredencial.Add(new TipoAccesoOpcionItem(
+                            tipo.TipoRegistroId,
+                            tipo.Nombre,
+                            tipo.Estado,
+                            defaultSelected));
+                    }
+                }
+                else
+                {
+                    MetodosCredencial.Add(new TipoAccesoOpcionItem(1, "Tarjeta RFID", true, true));
+                    MetodosCredencial.Add(new TipoAccesoOpcionItem(2, "PIN Seguridad", true, true));
+                    MetodosCredencial.Add(new TipoAccesoOpcionItem(3, "Biométrico", false, false));
+                }
 
                 Personas.Clear();
                 foreach (var entidad in lista)
@@ -429,11 +540,99 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 OnPropertyChanged(nameof(TotalPersonasLabel));
                 OnPropertyChanged(nameof(TableMessage));
                 OnPropertyChanged(nameof(FechaOperacionActual));
+                OnPropertyChanged(nameof(CardResumenInferior));
                 FormMessage = "Datos sincronizados correctamente.";
             }
             catch (Exception ex)
             {
                 FormMessage = $"Error al cargar personas: {ex.Message}";
+            }
+        }
+
+        private void SincronizarMetodosPersonaSeleccionada(int personaId)
+        {
+            AccesosPersonaActual.Clear();
+
+            var accesosDeEstaPersona = _accesosPersonaCache
+                .Where(a => a.PersonaId == personaId)
+                .ToList();
+
+            foreach (var acc in accesosDeEstaPersona)
+            {
+                var tipo = _tiposAccesoCache.FirstOrDefault(t => t.TipoRegistroId == acc.RegistroId);
+                string nombreTipo = tipo?.Nombre ?? $"Método #{acc.RegistroId}";
+                bool estadoTipo = tipo?.Estado ?? true;
+
+                AccesosPersonaActual.Add(new AccesoPersonaVisualItem(
+                    acc.AccesoId, acc.RegistroId, acc.PersonaId, nombreTipo, estadoTipo));
+            }
+
+            OnPropertyChanged(nameof(TieneAccesosVinculados));
+            OnPropertyChanged(nameof(NoTieneAccesosVinculados));
+            OnPropertyChanged(nameof(ContadorAccesosPersonaLabel));
+
+            var idsVinculados = accesosDeEstaPersona.Select(a => a.RegistroId).ToHashSet();
+            if (idsVinculados.Count > 0)
+            {
+                foreach (var metodo in MetodosCredencial)
+                    metodo.IsSelected = metodo.IsEnabled && idsVinculados.Contains(metodo.TipoRegistroId);
+            }
+            else
+            {
+                foreach (var metodo in MetodosCredencial)
+                {
+                    metodo.IsSelected = metodo.IsEnabled &&
+                        (metodo.Nombre.Contains("RFID", StringComparison.OrdinalIgnoreCase) ||
+                         metodo.Nombre.Contains("PIN", StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
+            OnPropertyChanged(nameof(CardResumenInferior));
+        }
+
+        private async Task CrearNuevoTipoAccesoAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(NuevoTipoAccesoNombre))
+                {
+                    CardMessage = "Escriba el nombre del nuevo método de acceso.";
+                    return;
+                }
+
+                string nombreLimpio = NuevoTipoAccesoNombre.Trim();
+                if (_tiposAccesoCache.Any(t => t.Nombre.Equals(nombreLimpio, StringComparison.OrdinalIgnoreCase)))
+                {
+                    CardMessage = $"El método '{nombreLimpio}' ya existe en dbo.TblTiposAcceso.";
+                    return;
+                }
+
+                await _tiposAccesoDao.Crear(new TiposAcceso(0, nombreLimpio, true));
+
+                MostrarFormNuevoTipo = false;
+                NuevoTipoAccesoNombre = string.Empty;
+                await CargarPersonasAsync();
+                CardMessage = $"Método '{nombreLimpio}' registrado en dbo.TblTiposAcceso.";
+            }
+            catch (Exception ex)
+            {
+                CardMessage = $"Error al registrar tipo de acceso: {ex.Message}";
+            }
+        }
+
+        private async Task EliminarAccesoIndividualAsync(AccesoPersonaVisualItem? item)
+        {
+            if (item == null || SelectedCardPerson == null) return;
+
+            try
+            {
+                await _accesoPersonaDao.Eliminar(item.AccesoId);
+                await CargarPersonasAsync();
+                CardMessage = $"Acceso '{item.NombreMetodo}' revocado de {SelectedCardPerson.NombreCompleto}.";
+            }
+            catch (Exception ex)
+            {
+                CardMessage = $"Error al revocar acceso: {ex.Message}";
             }
         }
 
@@ -673,9 +872,32 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(UidTarjetaInput))
+                var metodosSeleccionados = MetodosCredencial
+                    .Where(m => m.IsSelected)
+                    .ToList();
+
+                if (metodosSeleccionados.Count == 0)
+                {
+                    CardMessage = "Seleccione al menos un método de credencial.";
+                    return;
+                }
+
+                bool requiereRfid = metodosSeleccionados.Any(m =>
+                    m.Nombre.Contains("RFID", StringComparison.OrdinalIgnoreCase) ||
+                    m.Nombre.Contains("Tarjeta", StringComparison.OrdinalIgnoreCase));
+
+                bool requierePin = metodosSeleccionados.Any(m =>
+                    m.Nombre.Contains("PIN", StringComparison.OrdinalIgnoreCase));
+
+                if (requiereRfid && string.IsNullOrWhiteSpace(UidTarjetaInput))
                 {
                     CardMessage = "Ingrese el UID de la tarjeta RFID.";
+                    return;
+                }
+
+                if (requierePin && string.IsNullOrWhiteSpace(PinInput))
+                {
+                    CardMessage = "Ingrese el PIN de seguridad.";
                     return;
                 }
 
@@ -686,14 +908,41 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     p.PersonaId, p.Nombre, p.Apellidos, p.FechaNacimiento,
                     p.Correo, p.Telefono, p.NumeroCarnet, p.Sexo, p.TipoSangre,
                     p.Estado, p.FechaRegistro, p.Direccion, p.TipoPersona,
-                    UidTarjetaInput.Trim().ToUpper(),
+                    UidTarjetaInput?.Trim().ToUpper() ?? string.Empty,
                     PinInput?.Trim() ?? string.Empty,
                     tarjetaActiva);
 
                 await _personasDao.Actualizar(conTarjeta);
+
+                var accesosActuales = (await _accesoPersonaDao.ObtenerTodos())
+                    .Where(a => a.PersonaId == p.PersonaId)
+                    .ToList();
+
+                var idsSeleccionados = metodosSeleccionados
+                    .Where(m => m.TipoRegistroId > 0)
+                    .Select(m => m.TipoRegistroId)
+                    .ToHashSet();
+
+                foreach (int tipoId in idsSeleccionados)
+                {
+                    if (!accesosActuales.Any(a => a.RegistroId == tipoId))
+                    {
+                        await _accesoPersonaDao.Crear(new AccesoPersona(0, tipoId, p.PersonaId));
+                    }
+                }
+
+                foreach (var accesoExistente in accesosActuales)
+                {
+                    if (!idsSeleccionados.Contains(accesoExistente.RegistroId))
+                    {
+                        await _accesoPersonaDao.Eliminar(accesoExistente.AccesoId);
+                    }
+                }
+
                 await CargarPersonasAsync();
 
-                CardMessage = $"Tarjeta {UidTarjetaInput.Trim().ToUpper()} vinculada correctamente a {p.NombreCompleto()}.";
+                string nombresMetodos = string.Join(" + ", metodosSeleccionados.Select(m => m.Nombre));
+                CardMessage = $"Enrolamiento completado ({nombresMetodos}) para {p.NombreCompleto()}.";
             }
             catch (ArgumentException ex)
             {
@@ -711,6 +960,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
             UidTarjetaInput = string.Empty;
             PinInput = string.Empty;
             CardEstadoSeleccionado = "Activo";
+
+            foreach (var metodo in MetodosCredencial)
+            {
+                metodo.IsSelected = metodo.IsEnabled &&
+                    (metodo.Nombre.Contains("RFID", StringComparison.OrdinalIgnoreCase) ||
+                     metodo.Nombre.Contains("PIN", StringComparison.OrdinalIgnoreCase));
+            }
+
+            OnPropertyChanged(nameof(CardResumenInferior));
             CardMessage = "Campos de credencial limpiados.";
         }
 
@@ -742,6 +1000,48 @@ namespace SistemaDeSeguridadWPF.ViewModels
             Contactos.Add(new ContactoEmergenciaInput());
 
             FormMessage = "Formulario listo para nuevo registro.";
+        }
+    }
+
+    public class TipoAccesoOpcionItem : ViewModelBase
+    {
+        public int TipoRegistroId { get; }
+        public string Nombre { get; }
+        public bool IsEnabled { get; }
+        public string BadgeId => $"#{TipoRegistroId}";
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => SetProperty(ref _isSelected, value);
+        }
+
+        public TipoAccesoOpcionItem(int tipoRegistroId, string nombre, bool isEnabled, bool isSelected)
+        {
+            TipoRegistroId = tipoRegistroId;
+            Nombre = nombre;
+            IsEnabled = isEnabled;
+            _isSelected = isSelected;
+        }
+    }
+
+    public sealed class AccesoPersonaVisualItem
+    {
+        public int AccesoId { get; }
+        public int TipoRegistroId { get; }
+        public int PersonaId { get; }
+        public string NombreMetodo { get; }
+        public bool Activo { get; }
+        public string DetalleIds => $"lAcceso_id: {AccesoId}  •  lTRegistro_id: {TipoRegistroId}";
+
+        public AccesoPersonaVisualItem(int accesoId, int tipoRegistroId, int personaId, string nombreMetodo, bool activo)
+        {
+            AccesoId = accesoId;
+            TipoRegistroId = tipoRegistroId;
+            PersonaId = personaId;
+            NombreMetodo = nombreMetodo;
+            Activo = activo;
         }
     }
 

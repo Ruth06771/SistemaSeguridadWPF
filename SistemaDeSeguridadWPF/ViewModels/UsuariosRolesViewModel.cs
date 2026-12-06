@@ -1,6 +1,4 @@
-﻿
-using CD.Repositories;
-using CN.Entidades;
+﻿using CN.Entidades;
 using CN.Interfaces;
 using SistemaDeSeguridadWPF.MVVM;
 using System;
@@ -9,1292 +7,691 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 
 namespace SistemaDeSeguridadWPF.ViewModels
 {
     public class UsuariosRolesViewModel : ViewModelBase
     {
-        // =====================================================
-        // 1. DEPENDENCIAS DE ACCESO A DATOS
-        // =====================================================
-
-        // Estos DAO permiten consultar información del backend.
         private readonly IUsuariosDao _usuariosDao;
         private readonly IPersonasDao _personasDao;
         private readonly IPerfilesDao _perfilesDao;
 
-        // =====================================================
-        // 2. CONFIGURACIÓN GENERAL
-        // =====================================================
+        private List<Persona> _todasLasPersonas = new();
+        private List<Perfil> _todosLosPerfiles = new();
+        private List<UsuarioVisualItem> _todosLosUsuariosVisuales = new();
+        private List<UsuarioVisualItem> _usuariosFiltrados = new();
 
-        // Cantidad de usuarios que se mostrarán por página.
-        private const int TamanoPagina = 5;
+        private int _usuarioIdEdicion = 0;
+        private string _passwordActualEdicion = string.Empty;
+        private bool _actualizandoTextoBusqueda = false;
 
-        private int _paginaActual = 1;
-
-        private bool _cargando;
-
-        private string _textoBusqueda = "";
-
-        private string _rolFiltroSeleccionado = "Todos";
-
-        private string _estadoFiltroSeleccionado = "Todos";
-
-        private UsuarioCuentaItem? _usuarioSeleccionado;
-
-        private string _mensajeEstado =
-            "Esperando conexión con el servidor.";
-
-        // Aquí almacenamos todas las personas recibidas desde la API.
-        private List<Persona> _personasRegistradas = new();
-        // Conservamos los perfiles recibidos desde la API.
-        // Necesitamos esta lista para obtener el ID real
-        // del perfil seleccionado en el formulario.
-        private List<Perfil> _perfilesRegistrados = new();
-
-        // =====================================================
-        // 3. COLECCIONES
-        // =====================================================
-
-        // Contiene todos los usuarios obtenidos del backend.
-        public ObservableCollection<UsuarioCuentaItem> Usuarios
-        { get; } = new();
-
-        // Contiene únicamente los usuarios de la página actual.
-        public ObservableCollection<UsuarioCuentaItem> UsuariosPaginados
-        { get; } = new();
-
-        // Roles que aparecerán en el filtro de la tabla.
-        public ObservableCollection<string> ListaRolesFiltro
-        { get; } = new();
-
-        // Roles disponibles para asignar al registrar una cuenta.
-        public ObservableCollection<string> RolesDisponiblesRegistro
-        { get; } = new();
-
-        // Estados disponibles para filtrar usuarios.
-        public ObservableCollection<string> ListaEstadosFiltro
-        { get; } = new()
+        // =========================================================
+        // FORMULARIO: BUSCADOR FILTRADO DE PERSONA REGISTRADA
+        // =========================================================
+        private string _busquedaPersonaRegistro = string.Empty;
+        public string BusquedaPersonaRegistro
+        {
+            get => _busquedaPersonaRegistro;
+            set
             {
-                "Todos",
-                "Activo",
-                "Inactivo"
-            };
+                if (SetProperty(ref _busquedaPersonaRegistro, value))
+                {
+                    if (!_actualizandoTextoBusqueda)
+                    {
+                        if (_personaSeleccionadaRegistro != null &&
+                            !string.Equals(value, _personaSeleccionadaRegistro.DisplayTexto, StringComparison.Ordinal))
+                        {
+                            _personaSeleccionadaRegistro = null;
+                            OnPropertyChanged(nameof(PersonaSeleccionadaRegistro));
+                            OnPropertyChanged(nameof(PersonaSeleccionadaInfo));
+                            OnPropertyChanged(nameof(TienePersonaSeleccionada));
+                        }
 
-        // =====================================================
-        // 4. PROPIEDADES DE ESTADO
-        // =====================================================
-
-        // Indica si actualmente se están consultando datos.
-        public bool Cargando
-        {
-            get => _cargando;
-            set => SetProperty(ref _cargando, value);
+                        FiltrarPersonasLista(abrirDropdown: true);
+                    }
+                }
+            }
         }
 
-        // Mensaje que informa el estado de conexión con la API.
-        public string MensajeEstado
+        private bool _mostrarResultadosPersona = false;
+        public bool MostrarResultadosPersona
         {
-            get => _mensajeEstado;
-            set => SetProperty(ref _mensajeEstado, value);
+            get => _mostrarResultadosPersona;
+            set => SetProperty(ref _mostrarResultadosPersona, value);
         }
 
-        // =====================================================
-        // 5. BÚSQUEDA GENERAL DE USUARIOS
-        // =====================================================
+        private PersonaComboItem? _personaSeleccionadaRegistro;
+        public PersonaComboItem? PersonaSeleccionadaRegistro
+        {
+            get => _personaSeleccionadaRegistro;
+            set
+            {
+                if (SetProperty(ref _personaSeleccionadaRegistro, value))
+                {
+                    OnPropertyChanged(nameof(PersonaSeleccionadaInfo));
+                    OnPropertyChanged(nameof(TienePersonaSeleccionada));
 
+                    if (value != null)
+                    {
+                        _actualizandoTextoBusqueda = true;
+                        BusquedaPersonaRegistro = value.DisplayTexto;
+                        _actualizandoTextoBusqueda = false;
+
+                        MostrarResultadosPersona = false;
+
+                        if (_usuarioIdEdicion == 0 &&
+                            string.IsNullOrWhiteSpace(CorreoInstitucional) &&
+                            !string.IsNullOrWhiteSpace(value.Correo))
+                        {
+                            CorreoInstitucional = value.Correo;
+                        }
+                    }
+                }
+            }
+        }
+
+        public bool TienePersonaSeleccionada => PersonaSeleccionadaRegistro != null;
+
+        public string PersonaSeleccionadaInfo =>
+            PersonaSeleccionadaRegistro != null
+                ? $"✓ Seleccionada: {PersonaSeleccionadaRegistro.NombreCompleto} (ID: {PersonaSeleccionadaRegistro.PersonaId} | CI: {PersonaSeleccionadaRegistro.NumeroCarnet})"
+                : "Escriba nombre, apellido o carnet para filtrar";
+
+        public ObservableCollection<PersonaComboItem> PersonasDisponiblesRegistro { get; } = new();
+
+        // =========================================================
+        // FORMULARIO: CREDENCIALES, ROL Y ESTADO
+        // =========================================================
+        private string _correoInstitucional = string.Empty;
+        public string CorreoInstitucional
+        {
+            get => _correoInstitucional;
+            set => SetProperty(ref _correoInstitucional, value);
+        }
+
+        private int? _perfilSeleccionadoRegistroId;
+        public int? PerfilSeleccionadoRegistroId
+        {
+            get => _perfilSeleccionadoRegistroId;
+            set => SetProperty(ref _perfilSeleccionadoRegistroId, value);
+        }
+
+        public ObservableCollection<PerfilComboItem> RolesDisponiblesRegistro { get; } = new();
+
+        private string _passwordUsuario = string.Empty;
+        public string PasswordUsuario
+        {
+            get => _passwordUsuario;
+            set
+            {
+                if (SetProperty(ref _passwordUsuario, value))
+                {
+                    OnPropertyChanged(nameof(PasswordEnmascarada));
+                }
+            }
+        }
+
+        private bool _mostrarPasswordPlano = false;
+        public bool MostrarPasswordPlano
+        {
+            get => _mostrarPasswordPlano;
+            set
+            {
+                if (SetProperty(ref _mostrarPasswordPlano, value))
+                {
+                    OnPropertyChanged(nameof(PasswordEnmascarada));
+                }
+            }
+        }
+
+        public string PasswordEnmascarada =>
+            MostrarPasswordPlano || string.IsNullOrEmpty(PasswordUsuario)
+                ? PasswordUsuario
+                : new string('•', PasswordUsuario.Length);
+
+        private bool _nuevoUsuarioActivo = true;
+        public bool NuevoUsuarioActivo
+        {
+            get => _nuevoUsuarioActivo;
+            set => SetProperty(ref _nuevoUsuarioActivo, value);
+        }
+
+        public string TituloFormularioUsuario =>
+            _usuarioIdEdicion == 0
+                ? "Registrar Nuevo Usuario del Sistema"
+                : $"Editando Usuario #USR-{_usuarioIdEdicion:D2}";
+
+        public string TextoBotonGuardarUsuario =>
+            _usuarioIdEdicion == 0
+                ? "Guardar Usuario"
+                : "Actualizar Usuario";
+
+        // =========================================================
+        // FILTROS DE TABLA Y PAGINACIÓN
+        // =========================================================
+        private string _textoBusqueda = string.Empty;
         public string TextoBusqueda
         {
             get => _textoBusqueda;
-
             set
             {
                 if (SetProperty(ref _textoBusqueda, value))
                 {
-                    // Cada vez que cambia el texto,
-                    // volvemos a aplicar los filtros.
-                    AplicarFiltros();
+                    _paginaActual = 1;
+                    AplicarFiltrosYPaginacion();
                 }
             }
         }
 
-        // =====================================================
-        // 6. FILTRO POR ROL
-        // =====================================================
+        public ObservableCollection<string> ListaRolesFiltro { get; } = new() { "Todos los Roles" };
 
+        private string _rolFiltroSeleccionado = "Todos los Roles";
         public string RolFiltroSeleccionado
         {
             get => _rolFiltroSeleccionado;
-
             set
             {
                 if (SetProperty(ref _rolFiltroSeleccionado, value))
                 {
-                    AplicarFiltros();
+                    _paginaActual = 1;
+                    AplicarFiltrosYPaginacion();
                 }
             }
         }
 
-        // =====================================================
-        // 7. FILTRO POR ESTADO
-        // =====================================================
+        public ObservableCollection<string> ListaEstadosFiltro { get; } = new()
+        {
+            "Todos los Estados",
+            "Activos",
+            "Inactivos"
+        };
 
+        private string _estadoFiltroSeleccionado = "Todos los Estados";
         public string EstadoFiltroSeleccionado
         {
             get => _estadoFiltroSeleccionado;
-
             set
             {
                 if (SetProperty(ref _estadoFiltroSeleccionado, value))
                 {
-                    AplicarFiltros();
+                    _paginaActual = 1;
+                    AplicarFiltrosYPaginacion();
                 }
             }
         }
 
-        // =====================================================
-        // 8. USUARIO SELECCIONADO
-        // =====================================================
+        public ObservableCollection<UsuarioVisualItem> UsuariosPaginados { get; } = new();
 
-        public UsuarioCuentaItem? UsuarioSeleccionado
+        private UsuarioVisualItem? _usuarioSeleccionado;
+        public UsuarioVisualItem? UsuarioSeleccionado
         {
             get => _usuarioSeleccionado;
-
-            set
-            {
-                if (!SetProperty(ref _usuarioSeleccionado, value))
-                    return;
-
-                // Actualizamos los textos del formulario
-                // dependiendo de si estamos registrando o editando.
-                OnPropertyChanged(nameof(TituloFormularioUsuario));
-
-                OnPropertyChanged(nameof(TextoBotonGuardarUsuario));
-            }
+            set => SetProperty(ref _usuarioSeleccionado, value);
         }
 
-        // =====================================================
-        // 9. PAGINACIÓN
-        // =====================================================
+        private int _paginaActual = 1;
+        private const int TamanoPagina = 8;
 
-        // Almacena los resultados después de aplicar filtros.
-        private UsuarioCuentaItem[] _filtrados =
-            Array.Empty<UsuarioCuentaItem>();
+        public int TotalUsuarios => _usuariosFiltrados.Count;
 
-        // Cantidad total de usuarios que cumplen los filtros.
-        public int TotalUsuarios => _filtrados.Length;
-
-        // Calcula automáticamente el número total de páginas.
-        public int TotalPaginas =>
-            Math.Max(
-                1,
-                (int)Math.Ceiling(
-                    (double)TotalUsuarios / TamanoPagina));
-
-        // Indica el rango de usuarios que se está mostrando.
         public string RangoMostrado
         {
             get
             {
-                if (TotalUsuarios == 0)
-                    return "0-0";
-
-                int inicio =
-                    ((_paginaActual - 1) * TamanoPagina) + 1;
-
-                int fin = Math.Min(
-                    _paginaActual * TamanoPagina,
-                    TotalUsuarios);
-
+                if (_usuariosFiltrados.Count == 0) return "0-0";
+                int inicio = ((_paginaActual - 1) * TamanoPagina) + 1;
+                int fin = Math.Min(_paginaActual * TamanoPagina, _usuariosFiltrados.Count);
                 return $"{inicio}-{fin}";
             }
         }
 
-        // Texto de la página actual.
-        public string PaginaActualTexto =>
-            $"{_paginaActual} / {TotalPaginas}";
-
-        // =====================================================
-        // 10. PROPIEDADES DEL FORMULARIO
-        // =====================================================
-
-        private bool _mostrarFormularioRegistro;
-
-        public bool MostrarFormularioRegistro
-        {
-            get => _mostrarFormularioRegistro;
-
-            set => SetProperty(
-                ref _mostrarFormularioRegistro,
-                value);
-        }
-
-        // Cambia el título dependiendo de la operación.
-        public string TituloFormularioUsuario =>
-            UsuarioSeleccionado == null
-                ? "Registrar Nuevo Usuario del Sistema"
-                : "Editar Usuario del Sistema";
-
-        // Cambia el texto del botón principal.
-        public string TextoBotonGuardarUsuario =>
-            UsuarioSeleccionado == null
-                ? "Guardar Usuario"
-                : "Actualizar Usuario";
-
-        // =====================================================
-        // 11. SELECTOR DE PERSONAS REGISTRADAS
-        // =====================================================
-
-        // Texto escrito en el buscador de personas.
-        private string _busquedaPersonaRegistro = "";
-
-        public string BusquedaPersonaRegistro
-        {
-            get => _busquedaPersonaRegistro;
-
-            set
-            {
-                if (!SetProperty(
-                    ref _busquedaPersonaRegistro,
-                    value))
-                    return;
-
-                // Si el cambio viene de una selección,
-                // no necesitamos ejecutar otra búsqueda.
-                if (_actualizandoBusqueda)
-                    return;
-
-                // Al modificar manualmente el texto,
-                // anulamos la selección anterior.
-                PersonaSeleccionadaRegistro = null;
-
-                // Buscamos coincidencias en TblPersonas.
-                FiltrarPersonasDisponibles();
-            }
-        }
-
-        // Colección que contiene las personas encontradas.
-        public ObservableCollection<PersonaRegistroItem>
-            PersonasDisponibles
-        { get; } = new();
-
-        // Persona que el usuario seleccionó en el buscador.
-        private PersonaRegistroItem? _personaSeleccionadaRegistro;
-
-        public PersonaRegistroItem? PersonaSeleccionadaRegistro
-        {
-            get => _personaSeleccionadaRegistro;
-
-            set
-            {
-                if (!SetProperty(
-                    ref _personaSeleccionadaRegistro,
-                    value))
-                    return;
-
-                if (value != null)
-                {
-                    // Evitamos que al colocar el nombre
-                    // en el buscador se vuelva a ejecutar el filtro.
-                    _actualizandoBusqueda = true;
-
-                    BusquedaPersonaRegistro =
-                        value.NombreCompleto;
-
-                    _actualizandoBusqueda = false;
-
-                    // Cerramos la lista desplegable.
-                    MostrarResultadosPersonas = false;
-                }
-
-                OnPropertyChanged(
-                    nameof(DatosPersonaSeleccionada));
-            }
-        }
-
-        // Controla la visibilidad del desplegable.
-        private bool _mostrarResultadosPersonas;
-
-        public bool MostrarResultadosPersonas
-        {
-            get => _mostrarResultadosPersonas;
-
-            set => SetProperty(
-                ref _mostrarResultadosPersonas,
-                value);
-        }
-
-        // Bandera para evitar búsquedas innecesarias
-        // cuando seleccionamos una persona.
-        private bool _actualizandoBusqueda;
-
-        // Información adicional debajo del buscador.
-        public string DatosPersonaSeleccionada =>
-            PersonaSeleccionadaRegistro == null
-                ? "Seleccione una persona previamente registrada."
-                : $"CI: {PersonaSeleccionadaRegistro.Carnet} | " +
-                  PersonaSeleccionadaRegistro.TipoPersona;
-
-        // =====================================================
-        // 12. FILTRAR PERSONAS REGISTRADAS
-        // =====================================================
-
-        private void FiltrarPersonasDisponibles()
-        {
-            // Limpiamos los resultados anteriores.
-            PersonasDisponibles.Clear();
-
-            string busqueda =
-                BusquedaPersonaRegistro.Trim();
-
-            // Si el buscador está vacío,
-            // no mostramos resultados.
-            if (string.IsNullOrWhiteSpace(busqueda))
-            {
-                MostrarResultadosPersonas = false;
-                return;
-            }
-
-            // Buscamos únicamente personas que:
-            // 1. Estén registradas en TblPersonas.
-            // 2. Estén activas.
-            // 3. No tengan una cuenta en TblUsuarios.
-            // 4. Coincidan con nombre, apellido o carnet.
-            var resultados = _personasRegistradas
-                .Where(p =>
-                    p.Estado &&
-
-                    !Usuarios.Any(
-                        u => u.PersonaId == p.PersonaId) &&
-
-                    (
-                        p.Nombre.Contains(
-                            busqueda,
-                            StringComparison.OrdinalIgnoreCase)
-
-                        ||
-
-                        p.Apellidos.Contains(
-                            busqueda,
-                            StringComparison.OrdinalIgnoreCase)
-
-                        ||
-
-                        p.NumeroCarnet.Contains(
-                            busqueda,
-                            StringComparison.OrdinalIgnoreCase)
-                    ))
-                .Take(10)
-                .ToList();
-
-            // Convertimos las entidades Persona
-            // en objetos preparados para mostrarse en el XAML.
-            foreach (var persona in resultados)
-            {
-                PersonasDisponibles.Add(
-                    new PersonaRegistroItem(persona));
-            }
-
-            // Abrimos el desplegable solamente
-            // cuando encontramos coincidencias.
-            MostrarResultadosPersonas =
-                PersonasDisponibles.Count > 0;
-        }
-
-        // =====================================================
-        // 13. CORREO INSTITUCIONAL
-        // =====================================================
-
-        private string _correoInstitucional = "";
-
-        public string CorreoInstitucional
-        {
-            get => _correoInstitucional;
-
-            set => SetProperty(
-                ref _correoInstitucional,
-                value);
-        }
-
-        // =====================================================
-        // 14. CONTRASEÑA
-        // =====================================================
-
-        private string _passwordUsuario = "";
-
-        public string PasswordUsuario
-        {
-            get => _passwordUsuario;
-
-            set => SetProperty(
-                ref _passwordUsuario,
-                value);
-        }
-
-        // =====================================================
-        // 15. ROL PARA EL REGISTRO
-        // =====================================================
-
-        private string _rolSeleccionadoRegistro = "";
-
-        public string RolSeleccionadoRegistro
-        {
-            get => _rolSeleccionadoRegistro;
-
-            set => SetProperty(
-                ref _rolSeleccionadoRegistro,
-                value);
-        }
-
-        // =====================================================
-        // 16. ESTADO DEL NUEVO USUARIO
-        // =====================================================
-
-        private bool _nuevoUsuarioActivo = true;
-
-        public bool NuevoUsuarioActivo
-        {
-            get => _nuevoUsuarioActivo;
-
-            set => SetProperty(
-                ref _nuevoUsuarioActivo,
-                value);
-        }
-
-        // =====================================================
-        // 17. COMANDOS
-        // =====================================================
-
-        public RelayCommand ToggleFormularioRegistroCommand { get; }
-
-        public RelayCommand CancelarRegistroCommand { get; }
-
-        public RelayCommand GuardarUsuarioCommand { get; }
-
-        public RelayCommand EditarUsuarioCommand { get; }
-
-        public RelayCommand CambiarEstadoUsuarioCommand { get; }
-
-        public RelayCommand ResetearPasswordCommand { get; }
-
-        public RelayCommand EliminarUsuarioCommand { get; }
-
-        public RelayCommand AlternarVisibilidadPasswordCommand { get; }
-
-        public RelayCommand PaginaAnteriorCommand { get; }
-
-        public RelayCommand PaginaSiguienteCommand { get; }
-
-        public RelayCommand IrPaginaCommand { get; }
-
-        // =====================================================
-        // 18. CONSTRUCTOR
-        // =====================================================
-
+        public string PaginaActualTexto => $"Página {_paginaActual} de {Math.Max(1, (int)Math.Ceiling((double)_usuariosFiltrados.Count / TamanoPagina))}";
+
+        // =========================================================
+        // COMANDOS
+        // =========================================================
+        public ICommand SeleccionarPersonaCommand { get; }
+        public ICommand LimpiarPersonaSeleccionadaCommand { get; }
+        public ICommand GuardarUsuarioCommand { get; }
+        public ICommand CancelarRegistroCommand { get; }
+        public ICommand AlternarVisibilidadPasswordCommand { get; }
+        public ICommand CambiarEstadoUsuarioCommand { get; }
+        public ICommand EditarUsuarioCommand { get; }
+        public ICommand ResetearPasswordCommand { get; }
+        public ICommand EliminarUsuarioCommand { get; }
+        public ICommand PaginaAnteriorCommand { get; }
+        public ICommand PaginaSiguienteCommand { get; }
+
+        // =========================================================
+        // CONSTRUCTOR
+        // =========================================================
         public UsuariosRolesViewModel(
             IUsuariosDao usuariosDao,
             IPersonasDao personasDao,
             IPerfilesDao perfilesDao)
         {
-            // Recibimos las dependencias desde el contenedor
-            // o desde la configuración de la aplicación.
-            _usuariosDao = usuariosDao;
-            _personasDao = personasDao;
-            _perfilesDao = perfilesDao;
+            _usuariosDao = usuariosDao ?? throw new ArgumentNullException(nameof(usuariosDao));
+            _personasDao = personasDao ?? throw new ArgumentNullException(nameof(personasDao));
+            _perfilesDao = perfilesDao ?? throw new ArgumentNullException(nameof(perfilesDao));
 
-            // ---------------------------------------------
-            // ABRIR Y CERRAR FORMULARIO
-            // ---------------------------------------------
+            SeleccionarPersonaCommand = new RelayCommand(p =>
+            {
+                if (p is PersonaComboItem item)
+                    PersonaSeleccionadaRegistro = item;
+            });
 
-            ToggleFormularioRegistroCommand =
-                new RelayCommand(_ =>
+            LimpiarPersonaSeleccionadaCommand = new RelayCommand(_ =>
+            {
+                PersonaSeleccionadaRegistro = null;
+                _actualizandoTextoBusqueda = true;
+                BusquedaPersonaRegistro = string.Empty;
+                _actualizandoTextoBusqueda = false;
+                FiltrarPersonasLista(abrirDropdown: true);
+            });
+
+            GuardarUsuarioCommand = new AsyncRelayCommand(_ => GuardarUsuarioAsync());
+            CancelarRegistroCommand = new RelayCommand(_ => LimpiarFormulario());
+            AlternarVisibilidadPasswordCommand = new RelayCommand(_ => MostrarPasswordPlano = !MostrarPasswordPlano);
+            CambiarEstadoUsuarioCommand = new AsyncRelayCommand(p => CambiarEstadoUsuarioAsync(p as UsuarioVisualItem));
+            EditarUsuarioCommand = new RelayCommand(p => CargarUsuarioParaEdicion(p as UsuarioVisualItem));
+            ResetearPasswordCommand = new AsyncRelayCommand(p => ResetearPasswordAsync(p as UsuarioVisualItem));
+            EliminarUsuarioCommand = new AsyncRelayCommand(p => EliminarUsuarioAsync(p as UsuarioVisualItem));
+
+            PaginaAnteriorCommand = new RelayCommand(_ =>
+            {
+                if (_paginaActual > 1)
                 {
-                    MostrarFormularioRegistro =
-                        !MostrarFormularioRegistro;
+                    _paginaActual--;
+                    AplicarFiltrosYPaginacion();
+                }
+            });
 
-                    if (MostrarFormularioRegistro)
-                    {
-                        UsuarioSeleccionado = null;
-                        LimpiarFormulario();
-                        MostrarFormularioRegistro = true;
-                    }
-                });
-
-            // ---------------------------------------------
-            // CANCELAR REGISTRO
-            // ---------------------------------------------
-
-            CancelarRegistroCommand =
-                new RelayCommand(_ =>
-                    LimpiarFormulario());
-
-            // ---------------------------------------------
-            // GUARDAR USUARIO
-            // ---------------------------------------------
-
-            // Ejecuta el registro de usuario de forma asíncrona.
-            // La interfaz seguirá respondiendo mientras se comunica con la API.
-            GuardarUsuarioCommand =
-                new RelayCommand(async _ =>
-                    await RegistrarUsuarioAsync(),
-                    _ => !Cargando);
-
-            // ---------------------------------------------
-            // EDITAR USUARIO
-            // ---------------------------------------------
-
-            EditarUsuarioCommand =
-                new RelayCommand(p =>
+            PaginaSiguienteCommand = new RelayCommand(_ =>
+            {
+                int totalPaginas = Math.Max(1, (int)Math.Ceiling((double)_usuariosFiltrados.Count / TamanoPagina));
+                if (_paginaActual < totalPaginas)
                 {
-                    if (p is UsuarioCuentaItem usuario)
-                    {
-                        UsuarioSeleccionado = usuario;
+                    _paginaActual++;
+                    AplicarFiltrosYPaginacion();
+                }
+            });
 
-                        MostrarFormularioRegistro = true;
-
-                        // Buscamos la persona vinculada
-                        // a esta cuenta en TblPersonas.
-                        var persona = _personasRegistradas
-                            .FirstOrDefault(
-                                x => x.PersonaId == usuario.PersonaId);
-
-                        if (persona != null)
-                        {
-                            // En edición sí permitimos seleccionar
-                            // a la persona que ya tiene esta cuenta.
-                            PersonaSeleccionadaRegistro =
-                                new PersonaRegistroItem(persona);
-                        }
-                        else
-                        {
-                            PersonaSeleccionadaRegistro = null;
-
-                            BusquedaPersonaRegistro =
-                                usuario.NombreCompleto;
-                        }
-
-                        CorreoInstitucional =
-                            usuario.EmailLogin;
-
-                        RolSeleccionadoRegistro =
-                            usuario.RolAsignado;
-
-                        NuevoUsuarioActivo =
-                            usuario.EsActivo;
-
-                        OnPropertyChanged(
-                            nameof(TituloFormularioUsuario));
-
-                        OnPropertyChanged(
-                            nameof(TextoBotonGuardarUsuario));
-                    }
-                });
-
-            // ---------------------------------------------
-            // CAMBIAR ESTADO
-            // ---------------------------------------------
-
-            CambiarEstadoUsuarioCommand =
-                new RelayCommand(_ =>
-                    InformarPendiente());
-
-            // ---------------------------------------------
-            // RESETEAR CONTRASEÑA
-            // ---------------------------------------------
-
-            ResetearPasswordCommand =
-                new RelayCommand(_ =>
-                    InformarPendiente());
-
-            // ---------------------------------------------
-            // ELIMINAR USUARIO
-            // ---------------------------------------------
-
-            EliminarUsuarioCommand =
-                new RelayCommand(_ =>
-                    InformarPendiente());
-
-            // ---------------------------------------------
-            // VISIBILIDAD DE CONTRASEÑA
-            // ---------------------------------------------
-
-            AlternarVisibilidadPasswordCommand =
-                new RelayCommand(_ => { });
-
-            // =================================================
-            // COMANDOS DE PAGINACIÓN
-            // =================================================
-
-            // Página anterior.
-            PaginaAnteriorCommand =
-                new RelayCommand(_ =>
-                {
-                    if (_paginaActual > 1)
-                    {
-                        _paginaActual--;
-                        ActualizarPagina();
-                    }
-                });
-
-            // Página siguiente.
-            PaginaSiguienteCommand =
-                new RelayCommand(_ =>
-                {
-                    if (_paginaActual < TotalPaginas)
-                    {
-                        _paginaActual++;
-                        ActualizarPagina();
-                    }
-                });
-
-            // Ir directamente a una página.
-            IrPaginaCommand =
-                new RelayCommand(p =>
-                {
-                    if (int.TryParse(
-                        p?.ToString(),
-                        out int pagina) &&
-
-                        pagina >= 1 &&
-                        pagina <= TotalPaginas)
-                    {
-                        _paginaActual = pagina;
-                        ActualizarPagina();
-                    }
-                });
-
-            // Iniciamos la carga de información del backend.
             _ = CargarDatosAsync();
         }
 
-        // =====================================================
-        // 19. CARGAR DATOS DESDE EL BACKEND
-        // =====================================================
-
+        // =========================================================
+        // CARGA DE DATOS DESDE API
+        // =========================================================
         public async Task CargarDatosAsync()
         {
-            // Evitamos ejecutar dos cargas simultáneas.
-            if (Cargando)
-                return;
-
-            Cargando = true;
-
-            MensajeEstado =
-                "Consultando usuarios, personas y perfiles...";
-
             try
             {
-                // Consultamos las tres tablas en paralelo.
-                var usuariosTask =
-                    _usuariosDao.ObtenerTodos();
+                _todasLasPersonas = await _personasDao.ObtenerTodos();
+                _todosLosPerfiles = await _perfilesDao.ObtenerTodos();
+                var usuariosApi = await _usuariosDao.ObtenerTodos();
 
-                var personasTask =
-                    _personasDao.ObtenerTodos();
-
-                var perfilesTask =
-                    _perfilesDao.ObtenerTodos();
-
-                // Esperamos que las tres consultas terminen.
-                await Task.WhenAll(
-                    usuariosTask,
-                    personasTask,
-                    perfilesTask);
-
-                // Recuperamos los resultados.
-                var usuarios = await usuariosTask;
-
-                var personas = await personasTask;
-
-                var perfiles = await perfilesTask;
-
-                // Guardamos las personas y perfiles originales.
-                // Así podemos recuperar sus identificadores reales
-                // cuando se registre una cuenta.
-                _perfilesRegistrados = perfiles.ToList();
-
-                // Guardamos todas las personas recibidas.
-                // Esta lista será utilizada por el buscador.
-                _personasRegistradas = personas.ToList();
-
-                // Creamos diccionarios para relacionar
-                // usuarios con personas y perfiles.
-                var personasPorId = personas.ToDictionary(
-                    p => p.PersonaId);
-
-                var perfilesPorId = perfiles.ToDictionary(
-                    p => p.PerfilId);
-
-                // Limpiamos la tabla anterior.
-                Usuarios.Clear();
-
-                // Construimos la lista visual de usuarios.
-                foreach (var usuario in usuarios)
-                {
-                    // Buscamos la persona relacionada.
-                    personasPorId.TryGetValue(
-                        usuario.PersonaId,
-                        out var persona);
-
-                    // Buscamos el perfil relacionado.
-                    perfilesPorId.TryGetValue(
-                        usuario.PerfilId,
-                        out var perfil);
-
-                    // Creamos el elemento que aparecerá
-                    // en la tabla de cuentas de usuario.
-                    Usuarios.Add(new UsuarioCuentaItem
-                    {
-                        UsuarioId = usuario.UsuarioId,
-
-                        PersonaId = usuario.PersonaId,
-
-                        PerfilId = usuario.PerfilId,
-
-                        NombreCompleto = persona == null
-                            ? "Persona no encontrada"
-                            : $"{persona.Nombre} {persona.Apellidos}",
-
-                        CedulaIdentidad =
-                            persona?.NumeroCarnet ?? "---",
-
-                        EmailLogin = usuario.Correo,
-
-                        RolAsignado =
-                            perfil?.Nombre ?? "Sin perfil",
-
-                        EsActivo = usuario.Estado
-                    });
-                }
-
-                // Actualizamos los filtros de roles.
-                ListaRolesFiltro.Clear();
-
+                int? rolPrevio = PerfilSeleccionadoRegistroId;
                 RolesDisponiblesRegistro.Clear();
+                ListaRolesFiltro.Clear();
+                ListaRolesFiltro.Add("Todos los Roles");
 
-                ListaRolesFiltro.Add("Todos");
-
-                // Solo mostramos perfiles activos.
-                foreach (var perfil in perfiles.Where(
-                    p => p.Estado))
+                foreach (var perfil in _todosLosPerfiles.OrderBy(p => p.PerfilId))
                 {
+                    RolesDisponiblesRegistro.Add(new PerfilComboItem(perfil));
                     ListaRolesFiltro.Add(perfil.Nombre);
-
-                    RolesDisponiblesRegistro.Add(
-                        perfil.Nombre);
                 }
 
-                // Seleccionamos el primer rol disponible.
-                RolSeleccionadoRegistro =
-                    RolesDisponiblesRegistro.FirstOrDefault() ?? "";
+                if (rolPrevio.HasValue && RolesDisponiblesRegistro.Any(r => r.PerfilId == rolPrevio.Value))
+                    PerfilSeleccionadoRegistroId = rolPrevio.Value;
+                else if (RolesDisponiblesRegistro.Count > 0)
+                    PerfilSeleccionadoRegistroId = RolesDisponiblesRegistro.First().PerfilId;
 
-                // Aplicamos filtros y paginación.
-                AplicarFiltros();
+                if (!ListaRolesFiltro.Contains(RolFiltroSeleccionado))
+                    RolFiltroSeleccionado = "Todos los Roles";
 
-                // Actualizamos el buscador de personas
-                // si ya existe un texto de búsqueda.
-                FiltrarPersonasDisponibles();
+                FiltrarPersonasLista(abrirDropdown: false);
 
-                MensajeEstado =
-                    $"Conexión correcta. {Usuarios.Count} " +
-                    "usuarios obtenidos desde la API.";
+                _todosLosUsuariosVisuales.Clear();
+                foreach (var u in usuariosApi.OrderBy(x => x.UsuarioId))
+                {
+                    var persona = _todasLasPersonas.FirstOrDefault(p => p.PersonaId == u.PersonaId);
+                    var perfil = _todosLosPerfiles.FirstOrDefault(r => r.PerfilId == u.PerfilId);
+
+                    _todosLosUsuariosVisuales.Add(new UsuarioVisualItem(u, persona, perfil));
+                }
+
+                AplicarFiltrosYPaginacion();
             }
             catch (Exception ex)
             {
-                MensajeEstado =
-                    "Error al consultar el servidor.";
-
-                MessageBox.Show(
-                    ex.Message,
-                    "Error de conexión con UEB SECURITY",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-            finally
-            {
-                // Finalizamos el indicador de carga.
-                Cargando = false;
+                MessageBox.Show($"Error al cargar usuarios, personas y roles: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        // =====================================================
-        // 20. APLICAR FILTROS A LOS USUARIOS
-        // =====================================================
-
-        private void AplicarFiltros()
+        public void FiltrarPersonasLista(bool abrirDropdown)
         {
-            string busqueda = TextoBusqueda.Trim();
+            string q = BusquedaPersonaRegistro?.Trim() ?? string.Empty;
 
-            // Filtramos por nombre, CI, correo,
-            // rol y estado de la cuenta.
-            _filtrados = Usuarios.Where(usuario =>
-            {
-                // Coincidencia con el texto de búsqueda.
-                bool coincideBusqueda =
-                    string.IsNullOrWhiteSpace(busqueda) ||
+            var filtradas = string.IsNullOrWhiteSpace(q)
+                ? _todasLasPersonas.Take(15)
+                : _todasLasPersonas.Where(p =>
+                    $"{p.Nombre} {p.Apellidos}".Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    (p.NumeroCarnet ?? string.Empty).Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    p.PersonaId.ToString() == q).Take(15);
 
-                    usuario.NombreCompleto.Contains(
-                        busqueda,
-                        StringComparison.OrdinalIgnoreCase) ||
+            PersonasDisponiblesRegistro.Clear();
+            foreach (var p in filtradas.OrderBy(x => x.Nombre))
+                PersonasDisponiblesRegistro.Add(new PersonaComboItem(p));
 
-                    usuario.CedulaIdentidad.Contains(
-                        busqueda,
-                        StringComparison.OrdinalIgnoreCase) ||
-
-                    usuario.EmailLogin.Contains(
-                        busqueda,
-                        StringComparison.OrdinalIgnoreCase);
-
-                // Coincidencia con el rol seleccionado.
-                bool coincideRol =
-                    RolFiltroSeleccionado == "Todos" ||
-
-                    usuario.RolAsignado ==
-                    RolFiltroSeleccionado;
-
-                // Coincidencia con el estado seleccionado.
-                bool coincideEstado =
-                    EstadoFiltroSeleccionado == "Todos" ||
-
-                    (
-                        EstadoFiltroSeleccionado == "Activo" &&
-                        usuario.EsActivo
-                    ) ||
-
-                    (
-                        EstadoFiltroSeleccionado == "Inactivo" &&
-                        !usuario.EsActivo
-                    );
-
-                return coincideBusqueda &&
-                       coincideRol &&
-                       coincideEstado;
-
-            }).ToArray();
-
-            // Cuando cambia un filtro,
-            // regresamos a la primera página.
-            _paginaActual = 1;
-
-            OnPropertyChanged(nameof(TotalUsuarios));
-
-            OnPropertyChanged(nameof(TotalPaginas));
-
-            ActualizarPagina();
+            if (abrirDropdown)
+                MostrarResultadosPersona = PersonasDisponiblesRegistro.Count > 0;
         }
 
-        // =====================================================
-        // 21. ACTUALIZAR LA PÁGINA ACTUAL
-        // =====================================================
-
-        private void ActualizarPagina()
+        private void AplicarFiltrosYPaginacion()
         {
-            // Limpiamos los elementos anteriores.
-            UsuariosPaginados.Clear();
+            IEnumerable<UsuarioVisualItem> query = _todosLosUsuariosVisuales;
 
-            // Obtenemos solamente los usuarios
-            // correspondientes a la página actual.
-            foreach (var usuario in _filtrados
+            if (!string.IsNullOrWhiteSpace(TextoBusqueda))
+            {
+                string q = TextoBusqueda.Trim();
+                query = query.Where(u =>
+                    u.IdUsuarioFormateado.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    u.NombreCompleto.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    u.CedulaIdentidad.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    u.EmailLogin.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(RolFiltroSeleccionado) && RolFiltroSeleccionado != "Todos los Roles")
+            {
+                query = query.Where(u => u.RolAsignado.Equals(RolFiltroSeleccionado, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (EstadoFiltroSeleccionado == "Activos")
+                query = query.Where(u => u.EsActivo);
+            else if (EstadoFiltroSeleccionado == "Inactivos")
+                query = query.Where(u => !u.EsActivo);
+
+            _usuariosFiltrados = query.ToList();
+
+            int totalPaginas = Math.Max(1, (int)Math.Ceiling((double)_usuariosFiltrados.Count / TamanoPagina));
+            if (_paginaActual > totalPaginas)
+                _paginaActual = totalPaginas;
+
+            var pagina = _usuariosFiltrados
                 .Skip((_paginaActual - 1) * TamanoPagina)
-                .Take(TamanoPagina))
-            {
-                UsuariosPaginados.Add(usuario);
-            }
+                .Take(TamanoPagina)
+                .ToList();
 
-            // Actualizamos los textos de paginación.
-            OnPropertyChanged(nameof(RangoMostrado));
-
-            OnPropertyChanged(nameof(PaginaActualTexto));
+            UsuariosPaginados.Clear();
+            foreach (var item in pagina)
+                UsuariosPaginados.Add(item);
 
             OnPropertyChanged(nameof(TotalUsuarios));
-
-            OnPropertyChanged(nameof(TotalPaginas));
+            OnPropertyChanged(nameof(RangoMostrado));
+            OnPropertyChanged(nameof(PaginaActualTexto));
         }
 
-
-        // =====================================================
-        // REGISTRAR UNA NUEVA CUENTA DE USUARIO
-        // =====================================================
-
-        private async Task RegistrarUsuarioAsync()
+        // =========================================================
+        // CRUD USUARIOS
+        // =========================================================
+        private async Task GuardarUsuarioAsync()
         {
-            // -------------------------------------------------
-            // 1. VALIDAR PERSONA SELECCIONADA
-            // -------------------------------------------------
-
-            if (PersonaSeleccionadaRegistro == null)
-            {
-                MessageBox.Show(
-                    "Debe seleccionar una persona registrada en el sistema.",
-                    "Persona requerida",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 2. VALIDAR CORREO ELECTRÓNICO
-            // -------------------------------------------------
-
-            string correo = CorreoInstitucional.Trim();
-
-            if (string.IsNullOrWhiteSpace(correo) ||
-                !correo.Contains("@") ||
-                correo.EndsWith("@") ||
-                correo.Contains(" "))
-            {
-                MessageBox.Show(
-                    "Ingrese un correo electrónico válido.",
-                    "Correo incorrecto",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 3. VALIDAR CONTRASEÑA
-            // -------------------------------------------------
-
-            if (string.IsNullOrWhiteSpace(PasswordUsuario))
-            {
-                MessageBox.Show(
-                    "Debe ingresar una contraseña.",
-                    "Contraseña requerida",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 4. RECUPERAR PERFIL SELECCIONADO
-            // -------------------------------------------------
-
-            var perfilSeleccionado = _perfilesRegistrados
-                .FirstOrDefault(p =>
-                    p.Nombre == RolSeleccionadoRegistro &&
-                    p.Estado);
-
-            if (perfilSeleccionado == null)
-            {
-                MessageBox.Show(
-                    "Seleccione un perfil válido y activo.",
-                    "Perfil requerido",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 5. RECUPERAR PERSONA SELECCIONADA
-            // -------------------------------------------------
-
-            int personaId = PersonaSeleccionadaRegistro.PersonaId;
-
-            var persona = _personasRegistradas
-                .FirstOrDefault(p =>
-                    p.PersonaId == personaId &&
-                    p.Estado);
-
-            if (persona == null)
-            {
-                MessageBox.Show(
-                    "La persona seleccionada no existe o está inactiva.",
-                    "Persona no válida",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 6. EVITAR CUENTAS DUPLICADAS
-            // -------------------------------------------------
-
-            bool yaTieneCuenta = Usuarios.Any(u =>
-                u.PersonaId == personaId);
-
-            if (yaTieneCuenta)
-            {
-                MessageBox.Show(
-                    "Esta persona ya tiene una cuenta de usuario registrada.",
-                    "Cuenta duplicada",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 7. EVITAR CORREOS DUPLICADOS
-            // -------------------------------------------------
-
-            bool correoExiste = Usuarios.Any(u =>
-                string.Equals(
-                    u.EmailLogin.Trim(),
-                    correo,
-                    StringComparison.OrdinalIgnoreCase));
-
-            if (correoExiste)
-            {
-                MessageBox.Show(
-                    "Este correo ya está asociado a otra cuenta.",
-                    "Correo duplicado",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // 8. CONSTRUIR ENTIDAD USUARIO
-            // -------------------------------------------------
-
-            Usuarios nuevoUsuario;
-
             try
             {
-                nuevoUsuario = new Usuarios(
-                    usuarioId: 0,
-                    personaId: personaId,
-                    perfilId: perfilSeleccionado.PerfilId,
-                    correo: correo,
-                    password: PasswordUsuario,
-                    estado: NuevoUsuarioActivo
+                if (PersonaSeleccionadaRegistro == null || PersonaSeleccionadaRegistro.PersonaId <= 0)
+                {
+                    MessageBox.Show("Busque y seleccione una Persona Registrada de la lista desplegable.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(CorreoInstitucional))
+                {
+                    MessageBox.Show("El Correo Institucional es obligatorio.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!PerfilSeleccionadoRegistroId.HasValue || PerfilSeleccionadoRegistroId.Value <= 0)
+                {
+                    MessageBox.Show("Debe seleccionar un Rol / Perfil Asignado.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string passwordFinal = string.IsNullOrWhiteSpace(PasswordUsuario) && _usuarioIdEdicion > 0
+                    ? _passwordActualEdicion
+                    : PasswordUsuario.Trim();
+
+                if (string.IsNullOrWhiteSpace(passwordFinal))
+                {
+                    MessageBox.Show("Debe ingresar una contraseña para el usuario.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var entidad = new Usuarios(
+                    _usuarioIdEdicion,
+                    PersonaSeleccionadaRegistro.PersonaId,
+                    PerfilSeleccionadoRegistroId.Value,
+                    CorreoInstitucional.Trim(),
+                    passwordFinal,
+                    NuevoUsuarioActivo
                 );
+
+                if (_usuarioIdEdicion == 0)
+                {
+                    await _usuariosDao.Crear(entidad);
+                    MessageBox.Show("Usuario creado y vinculado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    await _usuariosDao.Actualizar(entidad);
+                    MessageBox.Show("Usuario actualizado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+
+                LimpiarFormulario();
+                await CargarDatosAsync();
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "Datos incorrectos",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            // Esta variable indica si el registro terminó correctamente.
-            bool registroExitoso = false;
-
-            // -------------------------------------------------
-            // 9. ENVIAR REGISTRO AL BACKEND
-            // -------------------------------------------------
-
-            try
-            {
-                Cargando = true;
-
-                MensajeEstado = "Registrando cuenta de usuario...";
-
-                // Enviamos el usuario mediante el DAO.
-                int resultado = await _usuariosDao.Crear(nuevoUsuario);
-
-                if (resultado <= 0)
-                {
-                    throw new Exception(
-                        "La API no confirmó la creación del usuario.");
-                }
-
-                // -------------------------------------------------
-                // 10. CONFIRMAR REGISTRO
-                // -------------------------------------------------
-
-                MessageBox.Show(
-                    "La cuenta de usuario se registró correctamente.",
-                    "Registro exitoso",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
-                // Limpiamos el formulario.
-                LimpiarFormulario();
-
-                // Indicamos que el registro fue exitoso.
-                registroExitoso = true;
+                MessageBox.Show(ex.Message, "Validación de Dominio", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
-                MensajeEstado = "No se pudo registrar el usuario.";
-
-                MessageBox.Show(
-                    "Ocurrió un problema al registrar la cuenta.\n\n" +
-                    ex.Message,
-                    "Error de registro",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show($"Error al guardar el usuario: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            finally
+        }
+
+        private void CargarUsuarioParaEdicion(UsuarioVisualItem? item)
+        {
+            if (item == null) return;
+
+            _usuarioIdEdicion = item.UsuarioId;
+            _passwordActualEdicion = item.Entidad.Password;
+
+            var persona = _todasLasPersonas.FirstOrDefault(p => p.PersonaId == item.PersonaId);
+            PersonaSeleccionadaRegistro = persona != null ? new PersonaComboItem(persona) : null;
+
+            CorreoInstitucional = item.EmailLogin;
+            PerfilSeleccionadoRegistroId = item.PerfilId;
+            PasswordUsuario = string.Empty;
+            NuevoUsuarioActivo = item.EsActivo;
+
+            OnPropertyChanged(nameof(TituloFormularioUsuario));
+            OnPropertyChanged(nameof(TextoBotonGuardarUsuario));
+        }
+
+        private async Task CambiarEstadoUsuarioAsync(UsuarioVisualItem? item)
+        {
+            if (item == null) return;
+
+            try
             {
-                // Liberamos el indicador de carga.
-                Cargando = false;
+                var u = item.Entidad;
+                var actualizado = new Usuarios(
+                    u.UsuarioId,
+                    u.PersonaId,
+                    u.PerfilId,
+                    u.Correo,
+                    u.Password,
+                    item.EsActivo
+                );
+
+                await _usuariosDao.Actualizar(actualizado);
+                await CargarDatosAsync();
             }
-
-            // -------------------------------------------------
-            // 11. ACTUALIZAR DATOS DESDE LA API
-            // -------------------------------------------------
-
-            // IMPORTANTE:
-            // Esta consulta se ejecuta después del finally.
-            // Así Cargando ya está en false y la consulta
-            // puede ejecutarse correctamente.
-
-            if (registroExitoso)
+            catch (Exception ex)
             {
-                MensajeEstado = "Actualizando información...";
-
+                MessageBox.Show($"Error al actualizar el estado del usuario: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 await CargarDatosAsync();
             }
         }
 
-        // =====================================================
-        // 22. LIMPIAR FORMULARIO
-        // =====================================================
-
-        private void LimpiarFormulario()
+        private async Task ResetearPasswordAsync(UsuarioVisualItem? item)
         {
-            // Quitamos el usuario seleccionado.
-            UsuarioSeleccionado = null;
+            if (item == null) return;
 
-            // Limpiamos la persona seleccionada.
-            PersonaSeleccionadaRegistro = null;
+            string nuevaClaveTemporal = $"Ueb{DateTime.Now:yyyy}!";
+            var confirm = MessageBox.Show(
+                $"¿Restablecer la contraseña de '{item.NombreCompleto}' ({item.EmailLogin}) a '{nuevaClaveTemporal}'?",
+                "Restablecer Contraseña",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
-            // Limpiamos el texto de búsqueda.
-            BusquedaPersonaRegistro = "";
+            if (confirm != MessageBoxResult.Yes) return;
 
-            // Limpiamos los resultados del buscador.
-            PersonasDisponibles.Clear();
-
-            MostrarResultadosPersonas = false;
-
-            // Limpiamos los demás campos.
-            CorreoInstitucional = "";
-
-            PasswordUsuario = "";
-
-            NuevoUsuarioActivo = true;
-
-            // Seleccionamos el primer rol disponible.
-            RolSeleccionadoRegistro =
-                RolesDisponiblesRegistro.FirstOrDefault() ?? "";
-
-            // Cerramos el formulario.
-            MostrarFormularioRegistro = false;
-
-            // Actualizamos los textos.
-            OnPropertyChanged(nameof(TituloFormularioUsuario));
-
-            OnPropertyChanged(nameof(TextoBotonGuardarUsuario));
-
-            OnPropertyChanged(nameof(DatosPersonaSeleccionada));
-        }
-
-        // =====================================================
-        // 23. OPERACIONES PENDIENTES DEL BACKEND
-        // =====================================================
-
-        private static void InformarPendiente()
-        {
-            MessageBox.Show(
-                "Esta operación se habilitará después de " +
-                "implementar el almacenamiento seguro de " +
-                "contraseñas y validar los contratos de " +
-                "escritura del backend.",
-
-                "Operación pendiente",
-
-                MessageBoxButton.OK,
-
-                MessageBoxImage.Information);
-        }
-    }
-
-    // =========================================================
-    // 24. MODELO VISUAL DE LA PERSONA SELECCIONABLE
-    // =========================================================
-
-    // Esta clase NO representa una nueva tabla.
-    // Es únicamente un objeto que facilita mostrar
-    // la información de Persona en el buscador XAML.
-
-    public class PersonaRegistroItem
-    {
-        // Conservamos la entidad original.
-        public Persona Entidad { get; }
-
-        // Identificador de la persona en TblPersonas.
-        public int PersonaId => Entidad.PersonaId;
-
-        // Nombre y apellidos completos.
-        public string NombreCompleto =>
-            $"{Entidad.Nombre} {Entidad.Apellidos}".Trim();
-
-        // Número de carnet de identidad.
-        public string Carnet =>
-            Entidad.NumeroCarnet;
-
-        // Tipo de persona: estudiante, docente, etc.
-        public string TipoPersona =>
-            Entidad.TipoPersona;
-
-        // Constructor: recibe una persona existente.
-        public PersonaRegistroItem(Persona persona)
-        {
-            Entidad = persona;
-        }
-    }
-
-    // =========================================================
-    // 25. MODELO VISUAL DE LA TABLA DE USUARIOS
-    // =========================================================
-
-    public class UsuarioCuentaItem
-    {
-        public int UsuarioId { get; set; }
-
-        public int PersonaId { get; set; }
-
-        public int PerfilId { get; set; }
-
-        // Formato visual del identificador.
-        public string IdUsuarioFormateado =>
-            $"USR-{UsuarioId:D4}";
-
-        public string NombreCompleto { get; set; } = "";
-
-        public string CedulaIdentidad { get; set; } = "";
-
-        public string EmailLogin { get; set; } = "";
-
-        public string RolAsignado { get; set; } = "";
-
-        public bool EsActivo { get; set; }
-
-        // Por ahora no tenemos el registro de último acceso.
-        public string UltimoAccesoTexto =>
-            "Sin registro disponible";
-
-        // Generamos las iniciales para el avatar.
-        public string Iniciales
-        {
-            get
+            try
             {
-                var partes = NombreCompleto.Split(
-                    ' ',
-                    StringSplitOptions.RemoveEmptyEntries);
+                var u = item.Entidad;
+                var actualizado = new Usuarios(
+                    u.UsuarioId,
+                    u.PersonaId,
+                    u.PerfilId,
+                    u.Correo,
+                    nuevaClaveTemporal,
+                    u.Estado
+                );
 
-                return string.Concat(
-                    partes.Take(2).Select(p => p[0]))
-                    .ToUpper();
+                await _usuariosDao.Actualizar(actualizado);
+                MessageBox.Show($"Contraseña actualizada a: {nuevaClaveTemporal}", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                await CargarDatosAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al restablecer la contraseña: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        // Colores utilizados en el avatar de la tabla.
-        public string AvatarBackground => "#133844";
+        private async Task EliminarUsuarioAsync(UsuarioVisualItem? item)
+        {
+            if (item == null) return;
 
-        public string AvatarBorder => "#1E5B6E";
+            var confirm = MessageBox.Show(
+                $"¿Está seguro de eliminar la cuenta de usuario '{item.EmailLogin}' ({item.NombreCompleto})?",
+                "Confirmar Eliminación",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
-        public string AvatarForeground => "#00DCE5";
+            if (confirm != MessageBoxResult.Yes) return;
+
+            try
+            {
+                await _usuariosDao.Eliminar(item.UsuarioId);
+                if (_usuarioIdEdicion == item.UsuarioId) LimpiarFormulario();
+                MessageBox.Show("Usuario eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                await CargarDatosAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al eliminar el usuario: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LimpiarFormulario()
+        {
+            _usuarioIdEdicion = 0;
+            _passwordActualEdicion = string.Empty;
+            PersonaSeleccionadaRegistro = null;
+
+            _actualizandoTextoBusqueda = true;
+            BusquedaPersonaRegistro = string.Empty;
+            _actualizandoTextoBusqueda = false;
+
+            MostrarResultadosPersona = false;
+            CorreoInstitucional = string.Empty;
+            PasswordUsuario = string.Empty;
+            MostrarPasswordPlano = false;
+            NuevoUsuarioActivo = true;
+
+            if (RolesDisponiblesRegistro.Count > 0)
+                PerfilSeleccionadoRegistroId = RolesDisponiblesRegistro.First().PerfilId;
+
+            OnPropertyChanged(nameof(TituloFormularioUsuario));
+            OnPropertyChanged(nameof(TextoBotonGuardarUsuario));
+        }
+
+        // =========================================================
+        // CLASES AUXILIARES
+        // =========================================================
+        public sealed class PersonaComboItem
+        {
+            public Persona Entidad { get; }
+            public int PersonaId => Entidad.PersonaId;
+            public string NombreCompleto => $"{Entidad.Nombre} {Entidad.Apellidos}".Trim();
+            public string NumeroCarnet => string.IsNullOrWhiteSpace(Entidad.NumeroCarnet) ? "S/N" : Entidad.NumeroCarnet;
+            public string TipoPersona => Entidad.TipoPersona ?? string.Empty;
+            public string Correo => Entidad.Correo ?? string.Empty;
+            public string DisplayTexto => $"{NombreCompleto} — CI: {NumeroCarnet}";
+            public PersonaComboItem(Persona entidad) => Entidad = entidad;
+            public override string ToString() => DisplayTexto;
+        }
+
+        public sealed class PerfilComboItem
+        {
+            public Perfil Entidad { get; }
+            public int PerfilId => Entidad.PerfilId;
+            public string Nombre => Entidad.Nombre;
+            public PerfilComboItem(Perfil entidad) => Entidad = entidad;
+            public override string ToString() => Nombre;
+        }
+
+        public sealed class UsuarioVisualItem
+        {
+            public Usuarios Entidad { get; }
+            public int UsuarioId => Entidad.UsuarioId;
+            public int PersonaId => Entidad.PersonaId;
+            public int PerfilId => Entidad.PerfilId;
+
+            public string IdUsuarioFormateado => $"USR-{Entidad.UsuarioId:D2}";
+            public string NombreCompleto { get; }
+            public string CedulaIdentidad { get; }
+            public string Iniciales { get; }
+            public string EmailLogin => Entidad.Correo ?? string.Empty;
+            public string RolAsignado { get; }
+            public string UltimoAccesoTexto => "Sincronizado";
+            public bool EsActivo { get; set; }
+
+            public UsuarioVisualItem(Usuarios usuario, Persona? persona, Perfil? perfil)
+            {
+                Entidad = usuario;
+                EsActivo = usuario.Estado;
+
+                if (persona != null)
+                {
+                    NombreCompleto = $"{persona.Nombre} {persona.Apellidos}".Trim();
+                    CedulaIdentidad = string.IsNullOrWhiteSpace(persona.NumeroCarnet) ? "S/N" : persona.NumeroCarnet;
+
+                    char c1 = !string.IsNullOrWhiteSpace(persona.Nombre) ? char.ToUpper(persona.Nombre[0]) : 'U';
+                    char c2 = !string.IsNullOrWhiteSpace(persona.Apellidos) ? char.ToUpper(persona.Apellidos[0]) : 'S';
+                    Iniciales = $"{c1}{c2}";
+                }
+                else
+                {
+                    NombreCompleto = $"Persona #{usuario.PersonaId}";
+                    CedulaIdentidad = "N/A";
+                    Iniciales = "US";
+                }
+
+                RolAsignado = perfil?.Nombre ?? $"Perfil #{usuario.PerfilId}";
+            }
+        }
     }
 }
