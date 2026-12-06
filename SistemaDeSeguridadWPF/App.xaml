@@ -1,0 +1,33 @@
+﻿<Application x:Class="SistemaDeSeguridadWPF.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             StartupUri="Views/Windows/LoginWindow.xaml">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+
+                <!-- WPF-UI -->
+                <ui:ThemesDictionary Theme="Dark"/>
+                <ui:ControlsDictionary/>
+
+                <!-- COLORES -->
+                <ResourceDictionary Source="Resources/Colors/Colors.xaml"/>
+
+                <!-- ESTILOS -->
+                <ResourceDictionary Source="Resources/Styles/Buttons.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/TextBoxes.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/ComboBoxes.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/Cards.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/DataGrids.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/CheckBoxes.xaml"/>
+
+                <!-- PLANTILLAS -->
+                <ResourceDictionary Source="Resources/Templates/DataTemplates.xaml"/>
+
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+</Application>

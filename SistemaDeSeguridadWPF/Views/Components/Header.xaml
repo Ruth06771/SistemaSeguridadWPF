@@ -1,0 +1,114 @@
+﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Components.Header"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Height="58"
+             Background="#111722">
+
+    <Border Background="#111722"
+            BorderBrush="{StaticResource BorderBrushDark}"
+            BorderThickness="0,0,0,1"
+            Padding="20,0">
+
+        <Grid>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- IDENTIDAD -->
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center">
+
+                <ui:SymbolIcon Symbol="ShieldLock24"
+                               FontSize="27"
+                               Foreground="{StaticResource AccentBrush}"
+                               Margin="0,0,10,0"/>
+
+                <StackPanel VerticalAlignment="Center">
+
+                    <TextBlock Text="UEB SECURITY"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="14"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="SISTEMA DE GESTIÓN DE SEGURIDAD"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="8"
+                               FontWeight="SemiBold"/>
+
+                </StackPanel>
+
+            </StackPanel>
+
+            <!-- ACCIONES DE USUARIO -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+
+                <!-- NOTIFICACIONES -->
+                <Button Background="Transparent"
+                        BorderThickness="0"
+                        Padding="10"
+                        Cursor="Hand"
+                        ToolTip="Notificaciones">
+
+                    <ui:SymbolIcon Symbol="Alert24"
+                                   FontSize="20"
+                                   Foreground="{StaticResource SecondaryTextBrush}"/>
+
+                </Button>
+
+                <!-- PERFIL -->
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="10,0">
+
+                    <Border Width="34"
+                            Height="34"
+                            CornerRadius="17"
+                            Background="#17323D"
+                            BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1">
+
+                        <ui:SymbolIcon Symbol="Person24"
+                                       FontSize="19"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+
+                    </Border>
+
+                    <StackPanel Margin="9,0,0,0"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="Administrador"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Text="Usuario del sistema"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="9"/>
+
+                    </StackPanel>
+
+                </StackPanel>
+
+                <!-- CERRAR SESIÓN -->
+                <Button Content="Salir"
+                        Style="{StaticResource DangerButton}"
+                        MinWidth="65"
+                        Height="32"
+                        FontSize="11"
+                        Padding="10,4"
+                        Margin="12,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+
+    </Border>
+
+</UserControl>

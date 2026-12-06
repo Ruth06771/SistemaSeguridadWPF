@@ -1,0 +1,319 @@
+﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Pages.DashboardPage"
+             xmlns:components="clr-namespace:SistemaDeSeguridadWPF.Views.Components"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackgroundBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
+        <Grid Margin="10,10,10,20">
+            <!-- Agranda proporcionalmente las tarjetas StatisticCard, AlertCard, tablas y fuentes -->
+            <Grid.LayoutTransform>
+                <ScaleTransform ScaleX="1.15" ScaleY="1.15"/>
+            </Grid.LayoutTransform>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ================================= -->
+            <!-- BIENVENIDA -->
+            <!-- ================================= -->
+            <StackPanel Grid.Row="0"
+                        Margin="0,0,0,22">
+
+                <TextBlock Text="Bienvenido, Administrador"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Panel general de gestión y supervisión."
+                           Foreground="{StaticResource AccentBrush}"
+                           FontSize="13"
+                           Margin="0,5,0,0"/>
+
+            </StackPanel>
+
+            <!-- ================================= -->
+            <!-- TARJETAS ESTADÍSTICAS -->
+            <!-- ================================= -->
+            <Grid Grid.Row="1"
+                  Margin="0,0,0,20">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <components:StatisticCard
+                    Grid.Column="0"
+                    Margin="0,0,8,0"
+                    Title="ALERTAS ACTIVAS DEL DÍA"
+                    Value="{Binding AlertasActivas}"
+                    Description="Requieren atención"
+                    AccentColor="#FF5C70"/>
+
+                <components:StatisticCard
+                    Grid.Column="1"
+                    Margin="4,0"
+                    Title="ACCESOS DENEGADOS"
+                    Value="{Binding AccesosDenegados}"
+                    Description="Intentos registrados"
+                    AccentColor="#FFB547"/>
+
+                <components:StatisticCard
+                    Grid.Column="2"
+                    Margin="4,0"
+                    Title="ACCESOS TOTALES DEL DÍA"
+                    Value="{Binding AccesosTotales}"
+                    Description="Registros de acceso"
+                    AccentColor="#00DCE5"/>
+
+                <components:StatisticCard
+                    Grid.Column="3"
+                    Margin="8,0,0,0"
+                    Title="LABORATORIOS OCUPADOS"
+                    Value="{Binding LaboratoriosOcupados}"
+                    Description="Laboratorios en uso"
+                    AccentColor="#FFB547"/>
+
+            </Grid>
+
+            <!-- ================================= -->
+            <!-- ESTADO DE AULAS Y LABORATORIOS -->
+            <!-- ================================= -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource CardContainer}"
+                    Margin="0,0,0,20">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ENCABEZADO -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,15">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Estado de Aulas y Laboratorios"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+
+                            <TextBlock Text="● Disponible"
+                                       Foreground="#00D68F"
+                                       FontSize="11"
+                                       Margin="6,0"/>
+
+                            <TextBlock Text="● En Clase"
+                                       Foreground="#38BDF8"
+                                       FontSize="11"
+                                       Margin="6,0"/>
+
+                            <TextBlock Text="● Ocupado / Reservado"
+                                       Foreground="#FFB547"
+                                       FontSize="11"
+                                       Margin="6,0"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                    <!-- TABLA -->
+                    <DataGrid Grid.Row="1"
+                              Style="{StaticResource AdminDataGrid}"
+                              ColumnHeaderStyle="{StaticResource AdminDataGridHeader}"
+                              RowStyle="{StaticResource AdminDataGridRow}"
+                              CellStyle="{StaticResource AdminDataGridCell}"
+                              Height="210"
+                              ItemsSource="{Binding Laboratorios}"
+                              IsReadOnly="True"
+                              CanUserSortColumns="True">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="ÁREA / UBICACIÓN"
+                                                Binding="{Binding Area}"
+                                                Width="1.2*"/>
+
+                            <DataGridTextColumn Header="ESTADO ACTUAL"
+                                                Binding="{Binding Estado}"
+                                                Width="1.1*"/>
+
+                            <DataGridTextColumn Header="MATERIA / EVENTO"
+                                                Binding="{Binding Materia}"
+                                                Width="1.2*"/>
+
+                            <DataGridTextColumn Header="DOCENTE / RESPONSABLE"
+                                                Binding="{Binding Docente}"
+                                                Width="1.2*"/>
+
+                            <DataGridTextColumn Header="AFORO / CAPACIDAD"
+                                                Binding="{Binding Capacidad}"
+                                                Width="1*"/>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                </Grid>
+
+            </Border>
+
+            <!-- ================================= -->
+            <!-- PANEL INFERIOR -->
+            <!-- ================================= -->
+            <Grid Grid.Row="3">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.8*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ÚLTIMOS ACCESOS -->
+                <Border Grid.Column="0"
+                        Style="{StaticResource CardContainer}"
+                        Margin="0,0,10,0">
+
+                    <Grid>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Últimos Accesos"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,15"/>
+
+                        <DataGrid Grid.Row="1"
+                                  Style="{StaticResource AdminDataGrid}"
+                                  ColumnHeaderStyle="{StaticResource AdminDataGridHeader}"
+                                  RowStyle="{StaticResource AdminDataGridRow}"
+                                  CellStyle="{StaticResource AdminDataGridCell}"
+                                  Height="195"
+                                  ItemsSource="{Binding UltimosAccesos}"
+                                  IsReadOnly="True">
+
+                            <DataGrid.Columns>
+
+                                <DataGridTextColumn Header="USUARIO"
+                                                    Binding="{Binding Usuario}"
+                                                    Width="*"/>
+
+                                <DataGridTextColumn Header="FECHA / HORA"
+                                                    Binding="{Binding FechaHora}"
+                                                    Width="120"/>
+
+                                <DataGridTextColumn Header="AULA"
+                                                    Binding="{Binding Aula}"
+                                                    Width="*"/>
+
+                                <DataGridTextColumn Header="RESULTADO"
+                                                    Binding="{Binding Resultado}"
+                                                    Width="110"/>
+
+                            </DataGrid.Columns>
+
+                        </DataGrid>
+
+                    </Grid>
+
+                </Border>
+
+                <!-- PANEL DERECHO -->
+                <Grid Grid.Column="1">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ACCIONES RÁPIDAS -->
+                    <Border Grid.Row="0"
+                            Style="{StaticResource CardContainer}"
+                            Margin="0,0,0,10">
+
+                        <StackPanel>
+
+                            <TextBlock Text="Acciones Rápidas"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,12"/>
+
+                            <Button Content="Registrar Nueva Persona"
+                                    Style="{StaticResource SecondaryButton}"
+                                    HorizontalAlignment="Stretch"
+                                    Height="38"
+                                    Margin="0,4"/>
+
+                            <Button Content="Registrar Nuevo Acceso"
+                                    Style="{StaticResource SecondaryButton}"
+                                    HorizontalAlignment="Stretch"
+                                    Height="38"
+                                    Margin="0,4"/>
+
+                            <Button Content="Bloqueo de Emergencia"
+                                    Style="{StaticResource DangerButton}"
+                                    HorizontalAlignment="Stretch"
+                                    Height="38"
+                                    Margin="0,4"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- ALERTAS -->
+                    <Border Grid.Row="1"
+                            Style="{StaticResource CardContainer}">
+
+                        <StackPanel>
+
+                            <components:AlertCard
+                                Title="Ingreso Denegado"
+                                Description="LAB-HARDWARE · Intento de acceso rechazado"
+                                Time="Hace 2 minutos"
+                                AlertColor="#FF5C70"
+                                Margin="0,4"/>
+
+                            <components:AlertCard
+                                Title="Usuario Inhabilitado"
+                                Description="Acceso Principal · Usuario sin autorización"
+                                Time="Hace 15 minutos"
+                                AlertColor="#FFB547"
+                                Margin="0,4"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </Grid>
+
+            </Grid>
+
+        </Grid>
+
+    </ScrollViewer>
+
+</UserControl>

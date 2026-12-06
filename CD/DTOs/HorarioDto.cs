@@ -1,0 +1,14 @@
+﻿using System;
+
+namespace CD.DTOs
+{
+    public class HorarioDto
+    {
+        public int lhorario_id { get; set; }
+        public int lArea_id { get; set; }
+        public DateTime sHorario_fecha_inicio { get; set; }
+        public DateTime sHorario_fecha_fin { get; set; }
+
+        public HorarioDto() { }
+    }
+}
