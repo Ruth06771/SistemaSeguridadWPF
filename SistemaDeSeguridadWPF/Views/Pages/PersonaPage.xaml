@@ -427,7 +427,8 @@
     </UserControl.Resources>
 
     <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden"
+                      HorizontalScrollBarVisibility="Disabled">
 
             <StackPanel Margin="22">
 
@@ -767,7 +768,13 @@
                                             <TextBox Grid.Column="1"
                                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                                      Background="Transparent" BorderThickness="0" Foreground="#E8EDF5"
-                                                     CaretBrush="#00DCE5" FontSize="12" VerticalContentAlignment="Center"/>
+                                                     CaretBrush="#00DCE5" FontSize="12" VerticalContentAlignment="Center">
+                                                <TextBox.Template>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                                                    </ControlTemplate>
+                                                </TextBox.Template>
+                                            </TextBox>
                                         </Grid>
                                     </Border>
 
@@ -779,10 +786,7 @@
                                               Margin="10,0,0,0"
                                               ToolTip="Filtrar por Tipo de Persona"/>
 
-                                    <Button Content="⤓  Exportar CSV / Excel"
-                                            Style="{StaticResource SecondaryButton}"
-                                            Height="38" Padding="14,0" Margin="10,0,0,0"
-                                            Command="{Binding ExportCommand}"/>
+                                   
                                 </StackPanel>
 
                                 <!-- TABLA ESTILIZADA -->
@@ -1037,9 +1041,6 @@
                                                Margin="0,5,0,0"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
-
-
-
                             </Grid>
 
                             <!-- CONTENIDO -->
@@ -1068,7 +1069,7 @@
                                                        Margin="10,0,0,0"/>
                                         </StackPanel>
 
-                                        <TextBlock Text="Búsqueda rápida de Usuario (CI o Nombre)"
+                                        <TextBlock Text="Búsqueda rápida de Nombre"
                                                    Style="{StaticResource FieldLabel}"/>
 
                                         <Grid Margin="0,0,0,14">
@@ -1294,7 +1295,6 @@
                                                         <TextBlock Text="MÉTODOS DE CREDENCIAL"
                                                                    Style="{StaticResource MutedCaption}"
                                                                    VerticalAlignment="Center"/>
-
                                                     </StackPanel>
 
                                                     <Button Content="+ Nuevo Tipo"
@@ -1303,9 +1303,9 @@
                                                             BorderBrush="#27394D"
                                                             BorderThickness="1"
                                                             Foreground="#86F6FF"
-                                                            FontSize="7"
+                                                            FontSize="9"
                                                             FontWeight="SemiBold"
-                                                            Padding="9"
+                                                            Padding="9,5"
                                                             Cursor="Hand"
                                                             Command="{Binding ToggleFormNuevoTipoCommand}">
                                                         <Button.Resources>
@@ -1317,7 +1317,7 @@
                                                 </Grid>
 
                                                 <Grid Margin="0,0,0,10"
-      Visibility="{Binding MostrarFormNuevoTipo, Converter={StaticResource BoolToVisibility}}">
+                                                      Visibility="{Binding MostrarFormNuevoTipo, Converter={StaticResource BoolToVisibility}}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="10"/>
@@ -1325,20 +1325,20 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <TextBox Grid.Column="0"
-             Height="42"
-             MinHeight="42"
-             FontSize="13"
-             Padding="12,4"
-             Style="{StaticResource InputBox}"
-             Text="{Binding NuevoTipoAccesoNombre, UpdateSourceTrigger=PropertyChanged}"
-             ToolTip="Nombre del nuevo método (ej. Código QR, Reconocimiento Facial)"/>
+                                                             Height="42"
+                                                             MinHeight="42"
+                                                             FontSize="13"
+                                                             Padding="12,4"
+                                                             Style="{StaticResource InputBox}"
+                                                             Text="{Binding NuevoTipoAccesoNombre, UpdateSourceTrigger=PropertyChanged}"
+                                                             ToolTip="Nombre del nuevo método (ej. Código QR, Reconocimiento Facial)"/>
 
                                                     <Button Grid.Column="2"
-            Content="Guardar Tipo"
-            Height="42"
-            Padding="16,0"
-            Style="{StaticResource PrimaryButton}"
-            Command="{Binding CrearTipoAccesoCommand}"/>
+                                                            Content="Guardar Tipo"
+                                                            Height="42"
+                                                            Padding="16,0"
+                                                            Style="{StaticResource PrimaryButton}"
+                                                            Command="{Binding CrearTipoAccesoCommand}"/>
                                                 </Grid>
 
                                                 <ItemsControl ItemsSource="{Binding MetodosCredencial}">
@@ -1387,7 +1387,6 @@
                                                         <TextBlock Text="ACCESOS VINCULADOS A LA PERSONA"
                                                                    Style="{StaticResource MutedCaption}"
                                                                    VerticalAlignment="Center"/>
-
                                                     </StackPanel>
 
                                                     <TextBlock HorizontalAlignment="Right"
@@ -1433,7 +1432,7 @@
                                                                                    FontSize="9"/>
                                                                     </StackPanel>
                                                                     <Button Content="✕"
-                                                                            ToolTip="Revocar este acceso de TblAccesoPersona"
+                                                                            ToolTip="Revocar este acceso"
                                                                             Background="Transparent"
                                                                             BorderThickness="0"
                                                                             Foreground="#FF7B89"
@@ -1457,7 +1456,6 @@
                                                 <TextBlock Text="UID Tarjeta (RFID)"
                                                            Style="{StaticResource FieldLabel}"
                                                            Margin="0"/>
-
                                             </Grid>
 
                                             <TextBox Style="{StaticResource InputBox}"
@@ -1515,8 +1513,8 @@
                             <!-- FOOTER -->
                             <Border Background="#0C121A"
                                     BorderBrush="#202D3A"
-                                    BorderThickness="1,1,1,0"
-                                    CornerRadius="0"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
                                     Margin="0,18,0,0"
                                     Padding="14">
                                 <Grid>
@@ -1527,7 +1525,6 @@
 
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                          
                                             <TextBlock Text="  LISTO PARA VINCULAR"
                                                        Foreground="#F5F7FB"
                                                        FontWeight="Bold"
@@ -1564,6 +1561,249 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
+
+                            <!-- ========================================================= -->
+                            <!-- TABLA CONSOLIDADA DE ACCESOS VINCULADOS                   -->
+                            <!-- (Igual a la tabla de Personas Registradas)                -->
+                            <!-- ========================================================= -->
+                            <Border Height="1"
+                                    Background="#223042"
+                                    Margin="0,22,0,18"/>
+
+                            <StackPanel Margin="0,4,0,0">
+                                <!-- Cabecera + Contador -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,14">
+                                    <Border Background="#102A36" BorderBrush="#00DCE5" BorderThickness="1"
+                                            CornerRadius="8" Width="32" Height="32" Margin="0,0,12,0">
+                                        <TextBlock Text="▤" Foreground="#00DCE5" FontSize="15"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <TextBlock Text="Registros de Credenciales Vinculadas"
+                                               Foreground="#F4F7FB" FontSize="18" FontWeight="Bold"
+                                               VerticalAlignment="Center"/>
+
+                                    <Border Background="#102A36" BorderBrush="#00DCE5" BorderThickness="1"
+                                            CornerRadius="12" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ContadorRegistrosTablaLabel}"
+                                                   Foreground="#00DCE5" FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Barra de Búsqueda -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                    <Border Background="#0E141D" BorderBrush="#223042" BorderThickness="1"
+                                            CornerRadius="8" Width="300" Height="38" Padding="10,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0" Text="🔍" Foreground="#6F839B" FontSize="12"
+                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                                            <TextBox x:Name="TxtFiltroTablaAccesos"
+                                                     Grid.Column="1"
+                                                     Text="{Binding FiltroTablaAccesos, UpdateSourceTrigger=PropertyChanged}"
+                                                     Background="Transparent" BorderThickness="0" Foreground="#E8EDF5"
+                                                     CaretBrush="#00DCE5" FontSize="12" VerticalContentAlignment="Center">
+                                                <TextBox.Template>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                                                    </ControlTemplate>
+                                                </TextBox.Template>
+                                            </TextBox>
+
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Buscar por nombre, CI, UID o tipo..."
+                                                       Foreground="#54667D"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Text, ElementName=TxtFiltroTablaAccesos}" Value="">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Tabla expandida sin barra interna (igual que Personas Registradas) -->
+                                <Border Background="#111823" BorderBrush="#223042" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                                    <DataGrid ItemsSource="{Binding TodosLosRegistrosAcceso}"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              CanUserDeleteRows="False"
+                                              IsReadOnly="True"
+                                              HeadersVisibility="Column"
+                                              GridLinesVisibility="Horizontal"
+                                              HorizontalGridLinesBrush="#1B2533"
+                                              Background="Transparent"
+                                              RowBackground="#111823"
+                                              AlternatingRowBackground="#131B27"
+                                              Foreground="#E8EDF5"
+                                              BorderThickness="0"
+                                              RowHeight="60"
+                                              ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                              ColumnHeaderStyle="{StaticResource GridHeader}">
+
+                                        <DataGrid.CellStyle>
+                                            <Style TargetType="DataGridCell">
+                                                <Setter Property="BorderThickness" Value="0"/>
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="DataGridCell">
+                                                            <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                                                <ContentPresenter VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </DataGrid.CellStyle>
+
+                                        <DataGrid.Columns>
+                                            <!-- 1. ID ACCESO -->
+                                            <DataGridTextColumn Header="ID ACCESO"
+                                                                Binding="{Binding AccesoId}"
+                                                                Width="95"
+                                                                FontFamily="Consolas"/>
+
+                                            <!-- 2. PERSONA -->
+                                            <DataGridTextColumn Header="PERSONA"
+                                                                Binding="{Binding NombreCompleto}"
+                                                                Width="1.7*"
+                                                                FontWeight="SemiBold"/>
+
+                                            <!-- 3. CI -->
+                                            <DataGridTextColumn Header="CI"
+                                                                Binding="{Binding Ci}"
+                                                                Width="115"
+                                                                FontFamily="Consolas"/>
+
+                                            <!-- 4. ROL -->
+                                            <DataGridTextColumn Header="ROL"
+                                                                Binding="{Binding TipoPersona}"
+                                                                Width="120"/>
+
+                                            <!-- 5. TIPO DE ACCESO -->
+                                            <DataGridTemplateColumn Header="TIPO DE ACCESO" Width="155">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="#102A36"
+                                                                BorderBrush="#00DCE5"
+                                                                BorderThickness="1"
+                                                                CornerRadius="6"
+                                                                Padding="10,4"
+                                                                HorizontalAlignment="Left">
+                                                            <TextBlock Text="{Binding TipoAccesoNombre}"
+                                                                       Foreground="#00DCE5"
+                                                                       FontFamily="Consolas"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"/>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+
+                                            <!-- 6. UID TARJETA -->
+                                            <DataGridTextColumn Header="UID TARJETA"
+                                                                Binding="{Binding UidTarjeta}"
+                                                                Width="125"
+                                                                FontFamily="Consolas"/>
+
+                                            <!-- 7. ESTADO -->
+                                            <DataGridTemplateColumn Header="ESTADO" Width="115">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Border CornerRadius="12"
+                                                                Padding="10,4"
+                                                                HorizontalAlignment="Left"
+                                                                BorderThickness="1">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="#102D21"/>
+                                                                    <Setter Property="BorderBrush" Value="#1E6B47"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EstadoCredencial}" Value="Inactivo">
+                                                                            <Setter Property="Background" Value="#2E1319"/>
+                                                                            <Setter Property="BorderBrush" Value="#7A2433"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Ellipse Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                                    <Ellipse.Style>
+                                                                        <Style TargetType="Ellipse">
+                                                                            <Setter Property="Fill" Value="#1ED760"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding EstadoCredencial}" Value="Inactivo">
+                                                                                    <Setter Property="Fill" Value="#FF5C70"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Ellipse.Style>
+                                                                </Ellipse>
+                                                                <TextBlock Text="{Binding EstadoCredencial}"
+                                                                           FontSize="11"
+                                                                           FontWeight="SemiBold">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Foreground" Value="#1ED760"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding EstadoCredencial}" Value="Inactivo">
+                                                                                    <Setter Property="Foreground" Value="#FF5C70"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+
+                                            <!-- 8. ACCIÓN -->
+                                            <DataGridTemplateColumn Header="ACCIÓN" Width="105">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="Quitar"
+                                                                Height="28"
+                                                                Padding="12,0"
+                                                                Background="#2E1319"
+                                                                Foreground="#FF7B89"
+                                                                BorderBrush="#7A2433"
+                                                                BorderThickness="1"
+                                                                FontSize="11"
+                                                                FontWeight="SemiBold"
+                                                                Cursor="Hand"
+                                                                Command="{Binding DataContext.EliminarAccesoPersonaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Button.Resources>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="CornerRadius" Value="6"/>
+                                                                </Style>
+                                                            </Button.Resources>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </StackPanel>
 
                         </StackPanel>
 

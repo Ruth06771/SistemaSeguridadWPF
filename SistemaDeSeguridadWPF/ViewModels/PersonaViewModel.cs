@@ -219,6 +219,25 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ObservableCollection<AccesoPersonaVisualItem> AccesosPersonaActual { get; } =
             new ObservableCollection<AccesoPersonaVisualItem>();
 
+        // TABLA CONSOLIDADA DE REGISTROS (TblAccesoPersona + Persona + TblTiposAcceso)
+        public ObservableCollection<RegistroAccesoConsolidadoItem> TodosLosRegistrosAcceso { get; } =
+            new ObservableCollection<RegistroAccesoConsolidadoItem>();
+
+        private string _filtroTablaAccesos = string.Empty;
+        public string FiltroTablaAccesos
+        {
+            get => _filtroTablaAccesos;
+            set
+            {
+                if (SetProperty(ref _filtroTablaAccesos, value))
+                {
+                    ActualizarTablaRegistrosAcceso();
+                }
+            }
+        }
+
+        public string ContadorRegistrosTablaLabel => $"{TodosLosRegistrosAcceso.Count} vínculo(s) registrado(s)";
+
         public bool TieneAccesosVinculados => AccesosPersonaActual.Count > 0;
         public bool NoTieneAccesosVinculados => AccesosPersonaActual.Count == 0;
         public string ContadorAccesosPersonaLabel => $"{AccesosPersonaActual.Count} activo(s)";
@@ -368,7 +387,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _pinInput, value);
         }
 
-        private string _cardMessage = "Seleccione una persona y complete los datos.";
+        private string _cardMessage = "Busque y seleccione una persona para comenzar.";
         public string CardMessage
         {
             get => _cardMessage;
@@ -478,7 +497,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             });
 
             CrearTipoAccesoCommand = new AsyncRelayCommand(_ => CrearNuevoTipoAccesoAsync());
-            EliminarAccesoPersonaCommand = new AsyncRelayCommand(p => EliminarAccesoIndividualAsync(p as AccesoPersonaVisualItem));
+            EliminarAccesoPersonaCommand = new AsyncRelayCommand(p => EliminarAccesoIndividualAsync(p));
 
             // Carga inicial desde la Web API
             _ = CargarPersonasAsync();
@@ -527,12 +546,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                 PersonasView.Refresh();
                 ActualizarListaBusquedaTarjeta();
+                ActualizarTablaRegistrosAcceso();
 
-                if (SelectedCardPerson == null && Personas.Count > 0)
-                {
-                    SelectedCardPerson = PersonasPendientesTarjeta.FirstOrDefault() ?? Personas.First();
-                }
-                else if (SelectedCardPerson != null)
+                // Solo refresca si el usuario ya había buscado/seleccionado a alguien;
+                // al entrar por primera vez permanece vacío hasta que busque o seleccione.
+                if (SelectedCardPerson != null)
                 {
                     SelectedCardPerson = Personas.FirstOrDefault(x => x.PersonaId == SelectedCardPerson.PersonaId);
                 }
@@ -547,6 +565,45 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 FormMessage = $"Error al cargar personas: {ex.Message}";
             }
+        }
+
+        private void ActualizarTablaRegistrosAcceso()
+        {
+            TodosLosRegistrosAcceso.Clear();
+
+            string filtro = FiltroTablaAccesos?.Trim() ?? string.Empty;
+
+            var consulta = from acc in _accesosPersonaCache
+                           join per in Personas on acc.PersonaId equals per.PersonaId
+                           join tip in _tiposAccesoCache on acc.RegistroId equals tip.TipoRegistroId into tipJoin
+                           from tipo in tipJoin.DefaultIfEmpty()
+                           orderby acc.AccesoId ascending
+                           select new RegistroAccesoConsolidadoItem(
+                               acc.AccesoId,
+                               acc.PersonaId,
+                               per.NombreCompleto,
+                               per.Ci,
+                               per.TipoPersona,
+                               acc.RegistroId,
+                               tipo?.Nombre ?? $"Tipo #{acc.RegistroId}",
+                               !string.IsNullOrWhiteSpace(per.UidTarjeta) ? per.UidTarjeta : "Sin UID",
+                               per.Entidad.TarjetaEstado ? "Activo" : "Inactivo");
+
+            if (!string.IsNullOrEmpty(filtro))
+            {
+                consulta = consulta.Where(x =>
+                    x.NombreCompleto.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                    x.Ci.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                    x.TipoAccesoNombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                    x.UidTarjeta.Contains(filtro, StringComparison.OrdinalIgnoreCase));
+            }
+
+            foreach (var fila in consulta)
+            {
+                TodosLosRegistrosAcceso.Add(fila);
+            }
+
+            OnPropertyChanged(nameof(ContadorRegistrosTablaLabel));
         }
 
         private void SincronizarMetodosPersonaSeleccionada(int personaId)
@@ -620,15 +677,29 @@ namespace SistemaDeSeguridadWPF.ViewModels
             }
         }
 
-        private async Task EliminarAccesoIndividualAsync(AccesoPersonaVisualItem? item)
+        private async Task EliminarAccesoIndividualAsync(object? param)
         {
-            if (item == null || SelectedCardPerson == null) return;
+            int accesoId = 0;
+            string detalle = string.Empty;
+
+            if (param is AccesoPersonaVisualItem itemChip)
+            {
+                accesoId = itemChip.AccesoId;
+                detalle = $"{itemChip.NombreMetodo} de {SelectedCardPerson?.NombreCompleto}";
+            }
+            else if (param is RegistroAccesoConsolidadoItem itemTabla)
+            {
+                accesoId = itemTabla.AccesoId;
+                detalle = $"{itemTabla.TipoAccesoNombre} de {itemTabla.NombreCompleto} (CI: {itemTabla.Ci})";
+            }
+
+            if (accesoId <= 0) return;
 
             try
             {
-                await _accesoPersonaDao.Eliminar(item.AccesoId);
+                await _accesoPersonaDao.Eliminar(accesoId);
                 await CargarPersonasAsync();
-                CardMessage = $"Acceso '{item.NombreMetodo}' revocado de {SelectedCardPerson.NombreCompleto}.";
+                CardMessage = $"Acceso '{detalle}' eliminado correctamente.";
             }
             catch (Exception ex)
             {
@@ -956,6 +1027,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
         private void LimpiarTarjeta()
         {
+            SelectedCardPerson = null;
             CardPersonSearch = string.Empty;
             UidTarjetaInput = string.Empty;
             PinInput = string.Empty;
@@ -969,7 +1041,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             }
 
             OnPropertyChanged(nameof(CardResumenInferior));
-            CardMessage = "Campos de credencial limpiados.";
+            CardMessage = "Busque y seleccione una persona para comenzar.";
         }
 
         // =========================================================
@@ -1042,6 +1114,41 @@ namespace SistemaDeSeguridadWPF.ViewModels
             PersonaId = personaId;
             NombreMetodo = nombreMetodo;
             Activo = activo;
+        }
+    }
+
+    public sealed class RegistroAccesoConsolidadoItem
+    {
+        public int AccesoId { get; }
+        public int PersonaId { get; }
+        public string NombreCompleto { get; }
+        public string Ci { get; }
+        public string TipoPersona { get; }
+        public int TipoRegistroId { get; }
+        public string TipoAccesoNombre { get; }
+        public string UidTarjeta { get; }
+        public string EstadoCredencial { get; }
+
+        public RegistroAccesoConsolidadoItem(
+            int accesoId,
+            int personaId,
+            string nombreCompleto,
+            string ci,
+            string tipoPersona,
+            int tipoRegistroId,
+            string tipoAccesoNombre,
+            string uidTarjeta,
+            string estadoCredencial)
+        {
+            AccesoId = accesoId;
+            PersonaId = personaId;
+            NombreCompleto = nombreCompleto;
+            Ci = ci;
+            TipoPersona = tipoPersona;
+            TipoRegistroId = tipoRegistroId;
+            TipoAccesoNombre = tipoAccesoNombre;
+            UidTarjeta = uidTarjeta;
+            EstadoCredencial = estadoCredencial;
         }
     }
 
