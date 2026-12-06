@@ -320,7 +320,7 @@
                                         Margin="0,0,10,0"/>
 
                                 <Button x:Name="BtnGuardarArea"
-                                        Content="Registrar"
+                                        Content="Guardar"
                                         Style="{StaticResource PrimaryButton}"
                                         Command="{Binding GuardarAreaCommand}"
                                         Height="35"

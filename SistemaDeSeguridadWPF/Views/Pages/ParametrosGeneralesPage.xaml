@@ -1,536 +1,553 @@
 ﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Pages.ParametrosGeneralesPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" 
-             d:DesignHeight="880" 
-             d:DesignWidth="1320"
-             Background="{StaticResource BackgroundBrush}"
-             FontFamily="Segoe UI">
+             Background="#0B1018"
+             FontFamily="Segoe UI"
+             MinWidth="850">
 
     <UserControl.Resources>
+        <Style x:Key="CfgCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="20"/>
+        </Style>
 
-        <!-- NEUTRALIZA ESTILO GLOBAL CONFLICTIVO DE TEXTBLOCK -->
-        <Style TargetType="TextBlock"/>
+        <Style x:Key="CfgLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
 
-        <!-- ESTILO SUB-PESTAÑAS CON LÍNEA INFERIOR CIAN -->
-        <Style x:Key="SubNavUnderlineRadioButton" TargetType="RadioButton">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0,0,0,2.5"/>
-            <Setter Property="Padding" Value="4,10"/>
-            <Setter Property="Margin" Value="0,0,24,0"/>
+        <Style x:Key="CfgDescStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#8498B2"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <Style x:Key="CfgNumberBoxStyle" TargetType="TextBox">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="#0B1018"/>
+            <Setter Property="Foreground" Value="#00DCE5"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="CaretBrush" Value="#00DCE5"/>
+        </Style>
+
+        <Style x:Key="CfgActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="TabBorder"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.38"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
-        <!-- ESTILO INPUT NUMÉRICO CON SUFIJO DE UNIDAD (intentos / min) -->
-        <Style x:Key="UnitNumericTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Background" Value="#090D14"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontFamily" Value="Consolas"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="InputBorder"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <ScrollViewer x:Name="PART_ContentHost"
-                                              Grid.Column="0"
-                                              VerticalAlignment="Center"
-                                              Margin="12,0,8,0"/>
-
-                                <TextBlock Grid.Column="1"
-                                           Text="{TemplateBinding Tag}"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="11"
-                                           FontWeight="Normal"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,12,0"
-                                           IsHitTestVisible="False"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsFocused" Value="True">
-                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ESTILO SWITCH TOGGLE PARA ALERTAS AUTOMÁTICAS -->
-        <Style x:Key="ConfigToggleSwitchStyle" TargetType="CheckBox">
+        <!-- Estilo de cada fila del desplegable de usuarios -->
+        <Style x:Key="UserDropdownItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="SwitchTrack"
-                                Width="42"
-                                Height="22"
-                                CornerRadius="11"
-                                Background="#1E2736"
-                                BorderBrush="#334155"
-                                BorderThickness="1">
-                            <Grid>
-                                <Ellipse x:Name="SwitchThumb"
-                                         Width="16"
-                                         Height="16"
-                                         Fill="#8498B2"
-                                         HorizontalAlignment="Left"
-                                         Margin="2,0"/>
-                                <TextBlock x:Name="CheckGlyph"
-                                           Text="✓"
-                                           Foreground="#07131A"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           HorizontalAlignment="Right"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,5,0"
-                                           Visibility="Collapsed"/>
-                            </Grid>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="#1E2938"
+                                BorderThickness="0,0,0,1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="SwitchTrack" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="SwitchThumb" Property="Fill" Value="#07131A"/>
-                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#162836"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#12343B"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid>
+        <Grid Margin="28,22,28,26">
             <Grid.RowDefinitions>
-                <!-- 0: SUB-BARRA DE NAVEGACIÓN -->
                 <RowDefinition Height="Auto"/>
-                <!-- 1: ENCABEZADO DE PÁGINA -->
                 <RowDefinition Height="Auto"/>
-                <!-- 2: TARJETAS AGRUPADAS DE CONFIGURACIÓN -->
                 <RowDefinition Height="Auto"/>
-                <!-- 3: BOTONERA INFERIOR -->
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- ========================================================== -->
-            <!-- 1. SUB-BARRA DE PESTAÑAS DE CONFIGURACIÓN                  -->
-            <!-- ========================================================== -->
-            <Border Grid.Row="0"
-                    Background="#0D131D"
-                    BorderBrush="{StaticResource BorderBrushDark}"
-                    BorderThickness="0,0,0,1"
-                    Padding="28,4,28,0">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="SubMenuConfiguracion"
-                                 Content="Parámetros Generales"
-                                 IsChecked="True"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
-
-                    <RadioButton GroupName="SubMenuConfiguracion"
-                                 Content="Notificaciones y Alertas"
-                                 Click="TabNotificaciones_Click"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
-
-                    <RadioButton GroupName="SubMenuConfiguracion"
-                                 Content="Respaldos y Sistema"
-                                 Click="TabRespaldos_Click"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- ========================================================== -->
-            <!-- 2. ENCABEZADO: PARÁMETROS GENERALES DEL SISTEMA            -->
-            <!-- ========================================================== -->
-            <Grid Grid.Row="1" Margin="28,22,28,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Parámetros Generales del Sistema"
-                               Foreground="{StaticResource PrimaryTextBrush}"
+            <!-- 1. TÍTULO -->
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="Configuración del Sistema por Usuario"
+                               Foreground="#F4F7FB"
                                FontSize="22"
                                FontWeight="Bold"/>
-                    <TextBlock Text="Configuración global de políticas de seguridad, tolerancia biométrica/RFID y sincronización con torniquetes."
-                               Foreground="{StaticResource MutedTextBrush}"
+                    <TextBlock Text="Busque y seleccione un usuario para consultar, crear o actualizar sus políticas de seguridad y control de acceso."
+                               Foreground="#8498B2"
                                FontSize="12"
                                Margin="0,5,0,0"/>
                 </StackPanel>
 
-                <!-- Badge de Sincronización con TblConfiguracionSistema -->
-                <Border Grid.Column="1"
-                        Background="#0E262E"
-                        BorderBrush="#1B4D5C"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        Padding="12,6"
-                        VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7"
-                                 Height="7"
-                                 Fill="{StaticResource AccentBrush}"
-                                 Margin="0,0,8,0"
-                                 VerticalAlignment="Center"/>
-                        <TextBlock FontFamily="Consolas" FontSize="10.5" VerticalAlignment="Center">
-                            <Run Text="dbo.TblConfiguracionSistema  •  " Foreground="{StaticResource AccentBrush}" FontWeight="Bold"/>
-                            <Run Text="{Binding UltimaActualizacionTexto, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/>
-                        </TextBlock>
+               
+            </Grid>
+
+            <!-- 2. BUSCADOR DESPLEGABLE ÚNICO Y FICHA RESUMEN -->
+            <Border Grid.Row="1" Style="{StaticResource CfgCardStyle}" Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.45*"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- CONTROL ÚNICO: BUSCAR + DESPLEGAR LISTA -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Buscar y Seleccionar Usuario a Configurar"
+                                   Foreground="#AAB8CA"
+                                   FontSize="11.5"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,7"/>
+
+                        <Border x:Name="UnifiedSearchBox"
+                                Background="#0B1018"
+                                BorderBrush="#29394D"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Height="42">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource Self}}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#00DCE5"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding EsListaAbierta}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#00DCE5"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Icono lupa -->
+                                <TextBlock Text="🔍"
+                                           Foreground="#00DCE5"
+                                           FontSize="13"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,8,0"/>
+
+                                <!-- Caja de texto plana sin bordes duplicados -->
+                                <TextBox x:Name="TxtBuscarUsuario"
+                                         Grid.Column="1"
+                                         Text="{Binding TextoBusquedaUsuario, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent"
+                                         Foreground="#F4F7FB"
+                                         BorderThickness="0"
+                                         FontSize="12.5"
+                                         VerticalContentAlignment="Center"
+                                         CaretBrush="#00DCE5">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                          Background="Transparent"
+                                                          VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
+
+                                <!-- Placeholder -->
+                                <TextBlock Grid.Column="1"
+                                           Text="Escriba nombre o correo para filtrar y seleccionar..."
+                                           Foreground="#54667D"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtBuscarUsuario}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!-- Botón Limpiar -->
+                                <Button Grid.Column="2"
+                                        Content="✕"
+                                        Width="30"
+                                        Foreground="#8498B2"
+                                        FontSize="11.5"
+                                        Cursor="Hand"
+                                        ToolTip="Limpiar y buscar otro usuario"
+                                        Command="{Binding LimpiarBusquedaCommand}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <!-- Botón Desplegar Lista -->
+                                <Button Grid.Column="3"
+                                        Content="⌄"
+                                        Width="34"
+                                        Foreground="#00DCE5"
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        Cursor="Hand"
+                                        ToolTip="Mostrar lista de usuarios"
+                                        Command="{Binding AlternarListaCommand}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent" BorderBrush="#202D3D" BorderThickness="1,0,0,0">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- LISTA DESPLEGABLE DE COINCIDENCIAS -->
+                        <Popup IsOpen="{Binding EsListaAbierta, Mode=TwoWay}"
+                               PlacementTarget="{Binding ElementName=UnifiedSearchBox}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True"
+                               PopupAnimation="Fade"
+                               Width="{Binding ActualWidth, ElementName=UnifiedSearchBox}">
+                            <Border Background="#111823"
+                                    BorderBrush="#00DCE5"
+                                    BorderThickness="1"
+                                    CornerRadius="0,0,8,8"
+                                    Margin="0,2,0,0"
+                                    MaxHeight="230">
+                                <Grid>
+                                    <ListBox ItemsSource="{Binding UsuariosFiltrados}"
+                                             SelectedItem="{Binding UsuarioSeleccionado, Mode=TwoWay}"
+                                             ItemContainerStyle="{StaticResource UserDropdownItemStyle}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding NombreCompleto}"
+                                                                   Foreground="#F4F7FB"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Correo}"
+                                                                   Foreground="#8498B2"
+                                                                   FontSize="11"
+                                                                   Margin="0,2,0,0"/>
+                                                    </StackPanel>
+
+                                                    <Border Grid.Column="1"
+                                                            Background="#1A2636"
+                                                            BorderBrush="#29394D"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="7,3"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding RolNombre}"
+                                                                   Foreground="#00DCE5"
+                                                                   FontFamily="Consolas"
+                                                                   FontSize="10"
+                                                                   FontWeight="Bold"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+
+                                    <!-- Mensaje si no hay coincidencias -->
+                                    <TextBlock Text="No se encontraron usuarios con ese nombre o correo."
+                                               Foreground="#8498B2"
+                                               FontSize="11.5"
+                                               Padding="14,12"
+                                               HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding UsuariosFiltrados.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </Popup>
+
+                        <TextBlock Text="{Binding EstadoRegistroTexto}"
+                                   Foreground="#00DCE5"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- Ficha del Usuario Seleccionado -->
+                    <Border Grid.Column="2"
+                            Background="#161E2B"
+                            BorderBrush="#29394D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="👤 " Foreground="#00DCE5" FontSize="13"/>
+                                <TextBlock Text="{Binding UsuarioSeleccionado.NombreCompleto, FallbackValue='Sin usuario seleccionado'}"
+                                           Foreground="#F4F7FB"
+                                           FontSize="13.5"
+                                           FontWeight="Bold"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="1"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       Foreground="#AAB8CA"
+                                       Margin="0,0,0,4">
+                                <Run Text="Rol: "/>
+                                <Run Text="{Binding UsuarioSeleccionado.RolNombre, FallbackValue='-'}" Foreground="#00DCE5" FontWeight="Bold"/>
+                                <Run Text="  |  Estado: "/>
+                                <Run Text="{Binding UsuarioSeleccionado.EstadoTexto, FallbackValue='-'}" Foreground="#62D99A" FontWeight="Bold"/>
+                            </TextBlock>
+
+                            <TextBlock Grid.Row="2"
+                                       FontFamily="Consolas"
+                                       FontSize="10.5"
+                                       Foreground="#8498B2">
+                                <Run Text="Última actualización: "/>
+                                <Run Text="{Binding UltimaActualizacionTexto}" Foreground="#E1EAF5"/>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 3. PARÁMETROS CONFIGURABLES (2 COLUMNAS) -->
+            <Grid Grid.Row="2" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- COLUMNA IZQUIERDA: SEGURIDAD DE SESIÓN -->
+                <Border Grid.Column="0" Style="{StaticResource CfgCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="🔐  Seguridad de Sesión y Bloqueo"
+                                   Foreground="#00DCE5"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,14"/>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,16"/>
+
+                        <!-- Campo 1: Intentos Fallidos de Bloqueo -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Intentos Fallidos para Bloqueo" Style="{StaticResource CfgLabelStyle}"/>
+                                <TextBlock Text="Cantidad máxima de intentos fallidos antes de bloquear la cuenta."
+                                           Style="{StaticResource CfgDescStyle}"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding IntentosFallidosBloqueo, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CfgNumberBoxStyle}"/>
+                        </Grid>
+
+                        <!-- Campo 2: Tiempo de Inactividad de Sesión -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Inactividad de Sesión (minutos)" Style="{StaticResource CfgLabelStyle}"/>
+                                <TextBlock Text="Minutos de inactividad permitidos antes del cierre automático de sesión."
+                                           Style="{StaticResource CfgDescStyle}"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding InactividadSesion, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CfgNumberBoxStyle}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- COLUMNA DERECHA: CONTROL DE ACCESO Y LECTORES -->
+                <Border Grid.Column="2" Style="{StaticResource CfgCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="📡  Control de Acceso y Alertas RFID"
+                                   Foreground="#00DCE5"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,14"/>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,16"/>
+
+                        <!-- Campo 3: Tolerancia de Marcaje -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Tolerancia de Marcaje (minutos)" Style="{StaticResource CfgLabelStyle}"/>
+                                <TextBlock Text="Margen de tolerancia respecto al inicio de clase."
+                                           Style="{StaticResource CfgDescStyle}"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding ToleranciaMarcajeMinutos, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CfgNumberBoxStyle}"/>
+                        </Grid>
+
+                        <!-- Campo 4: Tiempo Antipassback -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Tiempo Antipassback (segundos)" Style="{StaticResource CfgLabelStyle}"/>
+                                <TextBlock Text="Espera mínima entre lecturas consecutivas de la misma tarjeta."
+                                           Style="{StaticResource CfgDescStyle}"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding TiempoAntipassback, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CfgNumberBoxStyle}"/>
+                        </Grid>
+
+                        <!-- Campo 5: Umbral Alertas Intentos Denegados -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Alertas Intentos Denegados" Style="{StaticResource CfgLabelStyle}"/>
+                                <TextBlock Text="Número de rechazos consecutivos que disparan alerta de seguridad."
+                                           Style="{StaticResource CfgDescStyle}"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding AlertasIntentosDenegados, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CfgNumberBoxStyle}"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- 3. TARJETAS DE CONFIGURACIÓN                               -->
-            <!-- ========================================================== -->
-            <StackPanel Grid.Row="2" Margin="28,0,28,0">
+            <!-- 4. BARRA INFERIOR: CANCELAR, ACTUALIZAR Y GUARDAR CONFIGURACIÓN -->
+            <Border Grid.Row="3"
+                    Background="#111823"
+                    BorderBrush="#29394D"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="18,14">
+                <Grid>
+                    <TextBlock Text="{Binding MensajeEstado}"
+                               Foreground="#8498B2"
+                               FontFamily="Consolas"
+                               FontSize="11.5"
+                               VerticalAlignment="Center"/>
 
-                <!-- TARJETA 1: SEGURIDAD Y SESIONES WEB -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        Padding="22"
-                        Margin="0,0,0,18">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                            <Border Width="34"
-                                    Height="34"
-                                    Background="#102A36"
-                                    BorderBrush="#1E4B5C"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Margin="0,0,14,0">
-                                <TextBlock Text="🛡"
-                                           Foreground="{StaticResource AccentBrush}"
-                                           FontSize="15"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Seguridad y Sesiones Web"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                           FontSize="14.5"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Políticas de autenticación de operadores y persistencia de credenciales web."
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="11"
-                                           Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="330"/>
-                                <ColumnDefinition Width="28"/>
-                                <ColumnDefinition Width="330"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Campo 1: Intentos Fallidos -->
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="INTENTOS FALLIDOS ANTES DE BLOQUEO"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding IntentosFallidosBloqueo, UpdateSourceTrigger=PropertyChanged}"
-                                         Tag="intentos"
-                                         MaxLength="3"
-                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
-                                         Style="{StaticResource UnitNumericTextBoxStyle}"/>
-                                <TextBlock Text="Bloquea temporalmente el acceso tras N intentos"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10"
-                                           Margin="0,6,0,0"/>
-                            </StackPanel>
-
-                            <!-- Campo 2: Tiempo de Inactividad -->
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="TIEMPO DE INACTIVIDAD DE SESIÓN"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding TiempoInactividadMinutos, UpdateSourceTrigger=PropertyChanged}"
-                                         Tag="min"
-                                         MaxLength="4"
-                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
-                                         Style="{StaticResource UnitNumericTextBoxStyle}"/>
-                                <TextBlock Text="Cierre automático de sesión en el sistema"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10"
-                                           Margin="0,6,0,0"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!-- TARJETA 2: DISPOSITIVOS RFID -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        Padding="22"
-                        Margin="0,0,0,18">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                            <Border Width="34"
-                                    Height="34"
-                                    Background="#102A36"
-                                    BorderBrush="#1E4B5C"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Margin="0,0,14,0">
-                                <TextBlock Text="📡"
-                                           Foreground="{StaticResource AccentBrush}"
-                                           FontSize="14"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Dispositivos RFID"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                           FontSize="14.5"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Parámetros de control de acceso físico perimetral y lectores en red."
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="11"
-                                           Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="330"/>
-                                <ColumnDefinition Width="28"/>
-                                <ColumnDefinition Width="330"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Campo 1: Tolerancia de Marcaje Académico -->
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="TOLERANCIA DE MARCAJE ACADÉMICO"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding ToleranciaMarcajeMinutos, UpdateSourceTrigger=PropertyChanged}"
-                                         Tag="min"
-                                         MaxLength="3"
-                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
-                                         Style="{StaticResource UnitNumericTextBoxStyle}"/>
-                                <TextBlock Text="Ventana previa y posterior al inicio de clase"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10"
-                                           Margin="0,6,0,0"/>
-                            </StackPanel>
-
-                            <!-- Campo 2: Tiempo Anti-Passback -->
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="TIEMPO ANTI-PASSBACK"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,7"/>
-                                <TextBox Text="{Binding TiempoAntiPassbackMinutos, UpdateSourceTrigger=PropertyChanged}"
-                                         Tag="min"
-                                         MaxLength="3"
-                                         PreviewTextInput="SoloNumeros_PreviewTextInput"
-                                         Style="{StaticResource UnitNumericTextBoxStyle}"/>
-                                <TextBlock Text="Impide reingreso inmediato con misma tarjeta"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10"
-                                           Margin="0,6,0,0"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!-- TARJETA 3: SINCRONIZACIÓN Y ALERTAS -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        Padding="22"
-                        Margin="0,0,0,22">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                            <Border Width="34"
-                                    Height="34"
-                                    Background="#102A36"
-                                    BorderBrush="#1E4B5C"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Margin="0,0,14,0">
-                                <TextBlock Text="↻"
-                                           Foreground="{StaticResource AccentBrush}"
-                                           FontSize="16"
-                                           FontWeight="Bold"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Sincronización y Alertas"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                           FontSize="14.5"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Transmisión de directivas y notificaciones automatizadas de eventos de riesgo."
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="11"
-                                           Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- Sub-tarjeta de opción con Switch -->
-                        <Border Background="#0A0E15"
-                                BorderBrush="{StaticResource BorderBrushDark}"
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- CANCELAR -->
+                        <Button Content="Cancelar"
+                                Padding="16,0"
+                                Margin="0,0,10,0"
+                                Background="#161E2B"
+                                Foreground="#AAB8CA"
+                                BorderBrush="#29394D"
                                 BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="16,14"
-                                MaxWidth="560"
-                                HorizontalAlignment="Left">
-                            <Grid MinWidth="510">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
+                                Style="{StaticResource CfgActionButtonStyle}"
+                                Command="{Binding CancelarCommand}"/>
 
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="Alertas Automáticas por Intentos No Autorizados"
-                                               Foreground="{StaticResource PrimaryTextBrush}"
-                                               FontSize="12"
-                                               FontWeight="Bold"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <TextBlock Text="Generar evento crítico en "
-                                                   Foreground="{StaticResource MutedTextBrush}"
-                                                   FontSize="10.5"
-                                                   VerticalAlignment="Center"/>
+                        <!-- ACTUALIZAR (Activo si el usuario ya tiene registro en BD) -->
+                        <Button Content="↻  Actualizar"
+                                Padding="16,0"
+                                Margin="0,0,10,0"
+                                Background="#12343B"
+                                Foreground="#00DCE5"
+                                BorderBrush="#00AEBB"
+                                BorderThickness="1"
+                                IsEnabled="{Binding TieneConfiguracionExistente}"
+                                Style="{StaticResource CfgActionButtonStyle}"
+                                Command="{Binding ActualizarConfiguracionCommand}"/>
 
-                                        <TextBlock Text=" inmediatamente."
-                                                   Foreground="{StaticResource MutedTextBrush}"
-                                                   FontSize="10.5"
-                                                   VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <CheckBox Grid.Column="1"
-                                          IsChecked="{Binding AlertasAutomaticasActivas, Mode=TwoWay}"
-                                          Style="{StaticResource ConfigToggleSwitchStyle}"/>
-                            </Grid>
-                        </Border>
+                        <!-- GUARDAR CONFIGURACIÓN (Activo si es un registro nuevo) -->
+                        <Button Content="💾  Guardar Configuración"
+                                Padding="18,0"
+                                Background="#00DCE5"
+                                Foreground="#07131A"
+                                BorderThickness="0"
+                                IsEnabled="{Binding EsConfiguracionNueva}"
+                                Style="{StaticResource CfgActionButtonStyle}"
+                                Command="{Binding GuardarConfiguracionCommand}"/>
                     </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <!-- ========================================================== -->
-            <!-- 4. BOTONES DE ACCIÓN INFERIORES                            -->
-            <!-- ========================================================== -->
-            <StackPanel Grid.Row="3"
-                        Orientation="Horizontal"
-                        Margin="28,0,28,28">
-
-                <Button Content="RESTABLECER VALORES POR DEFECTO"
-                        Height="38"
-                        Padding="18,0"
-                        Margin="0,0,12,0"
-                        Background="Transparent"
-                        Foreground="{StaticResource SecondaryTextBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        FontFamily="Consolas"
-                        FontSize="11"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Command="{Binding RestablecerValoresCommand}">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="6"/>
-                        </Style>
-                    </Button.Resources>
-                </Button>
-
-                <Button Content="GUARDAR PARÁMETROS GENERALES"
-                        Height="38"
-                        Padding="22,0"
-                        Background="{StaticResource AccentBrush}"
-                        Foreground="#07131A"
-                        BorderBrush="{StaticResource AccentBrush}"
-                        BorderThickness="1"
-                        FontFamily="Consolas"
-                        FontSize="11.5"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Command="{Binding GuardarParametrosCommand}">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="6"/>
-                        </Style>
-                    </Button.Resources>
-                    <Button.Effect>
-                        <DropShadowEffect Color="#00DCE5"
-                                          BlurRadius="12"
-                                          ShadowDepth="0"
-                                          Opacity="0.45"/>
-                    </Button.Effect>
-                </Button>
-            </StackPanel>
+                </Grid>
+            </Border>
         </Grid>
     </ScrollViewer>
 </UserControl>

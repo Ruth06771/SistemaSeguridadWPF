@@ -1399,7 +1399,7 @@
                                                                VerticalAlignment="Center"/>
                                                 </Grid>
 
-                                                <TextBlock Text="Aún no tiene registros en TblAccesoPersona (se crearán al presionar Completar Enrolamiento)."
+                                                <TextBlock Text="Aún no tiene registros (se crearán al presionar Completar Enrolamiento)."
                                                            Foreground="#6F839B"
                                                            FontSize="10.5"
                                                            FontStyle="Italic"
@@ -1527,7 +1527,7 @@
 
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="16" Height="16" Fill="#0F2D20" Stroke="#1ED760" StrokeThickness="1.2"/>
+                                          
                                             <TextBlock Text="  LISTO PARA VINCULAR"
                                                        Foreground="#F5F7FB"
                                                        FontWeight="Bold"
@@ -1558,7 +1558,7 @@
                                                 Command="{Binding CancelCardCommand}"
                                                 Margin="0,0,10,0"/>
 
-                                        <Button Content="⚡ COMPLETAR ENROLAMIENTO"
+                                        <Button Content=" COMPLETAR ENROLAMIENTO"
                                                 Style="{StaticResource EnrollButton}"
                                                 Command="{Binding EnrollCardCommand}"/>
                                     </StackPanel>
