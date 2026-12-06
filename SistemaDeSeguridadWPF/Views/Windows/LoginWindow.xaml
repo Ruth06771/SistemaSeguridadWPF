@@ -270,18 +270,6 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <CheckBox x:Name="RecordarSesionCheckBox"
-                                      Content="Recordar sesión"
-                                      Style="{StaticResource AdminCheckBox}"
-                                      VerticalAlignment="Center"/>
-
-                            <Button Grid.Column="1"
-                                    Content="¿Olvidaste tu contraseña?"
-                                    Style="{StaticResource GhostButton}"
-                                    Click="OlvidasteContrasena_Click"
-                                    MinWidth="0"
-                                    Height="30"
-                                    Padding="3"/>
 
                         </Grid>
 
