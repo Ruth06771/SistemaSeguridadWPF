@@ -322,7 +322,7 @@
                                 </Grid>
                                 <TextBlock Text="ALERTAS ACTIVAS" Foreground="{StaticResource MutedTextBrush}" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="{Binding AlertasActivasCount, FallbackValue='0'}" Foreground="{StaticResource DangerBrush}" FontSize="30" FontWeight="Bold" Margin="0,4"/>
-                                <TextBlock Text="Eventos sin resolver en dbo.TblCentroAlertas" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5"/>
+                             
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -347,7 +347,6 @@
                                 </Grid>
                                 <TextBlock Text="LECTORES EN LÍNEA" Foreground="{StaticResource MutedTextBrush}" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="{Binding LectoresEnLineaTexto, FallbackValue='0 / 0'}" Foreground="{StaticResource SuccessBrush}" FontSize="30" FontWeight="Bold" Margin="0,4"/>
-                                <TextBlock Text="{Binding LectoresOperatividadTexto, FallbackValue='100% operatividad (dbo.TblLectores: sLector_estado = 1)'}" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -372,7 +371,7 @@
                                 </Grid>
                                 <TextBlock Text="INTENTOS DENEGADOS (HOY)" Foreground="{StaticResource MutedTextBrush}" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="{Binding IntentosDenegadosHoyCount, FallbackValue='0'}" Foreground="{StaticResource AccentBrush}" FontSize="30" FontWeight="Bold" Margin="0,4"/>
-                                <TextBlock Text="Marcaciones fallidas (dbo.TblRegistroAccesos: sRegistro_Autorizado = 0)" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5"/>
+                           
                             </StackPanel>
                         </Grid>
                     </Border>

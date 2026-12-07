@@ -14,26 +14,26 @@ namespace CD.Repositories
         public async Task<int> Crear(LogSistemas log)
         {
             var dto = MapearADto(log);
-            await _api.PostAsync<LogsSistemaDto, object>("api/TblLogsSistemas/Crear", dto);
+            await _api.PostAsync<LogsSistemaDto, object>("api/TblLogsSistema/Crear", dto);
             return 1;
         }
 
         public async Task<int> Actualizar(LogSistemas log)
         {
             var dto = MapearADto(log);
-            await _api.PutAsync<LogsSistemaDto, object>("api/TblLogsSistemas/Actualizar", dto);
+            await _api.PutAsync<LogsSistemaDto, object>("api/TblLogsSistema/Actualizar", dto);
             return 1;
         }
 
         public async Task<int> Eliminar(int idLog)
         {
-            bool eliminado = await _api.DeleteWithBodyAsync("api/TblLogsSistemas/Eliminar", new { lLog_id = idLog });
+            bool eliminado = await _api.DeleteWithBodyAsync("api/TblLogsSistema/Eliminar", new { lLog_id = idLog });
             return eliminado ? 1 : 0;
         }
 
         public async Task<List<LogSistemas>> ObtenerTodos()
         {
-            var dtos = await _api.GetAsync<List<LogsSistemaDto>>("api/TblLogsSistemas/ObtenerTodos");
+            var dtos = await _api.GetAsync<List<LogsSistemaDto>>("api/TblLogsSistema/ObtenerTodos");
             if (dtos == null) return new List<LogSistemas>();
 
             return dtos.Select(MapearAEntidad).ToList();
@@ -41,7 +41,7 @@ namespace CD.Repositories
 
         public async Task<LogSistemas?> ObtenerPorId(int idLog)
         {
-            var dto = await _api.GetAsync<LogsSistemaDto>($"api/TblLogsSistemas/ObtenerPorId/{idLog}");
+            var dto = await _api.GetAsync<LogsSistemaDto>($"api/TblLogsSistema/ObtenerPorId/{idLog}");
             return dto == null ? null : MapearAEntidad(dto);
         }
 

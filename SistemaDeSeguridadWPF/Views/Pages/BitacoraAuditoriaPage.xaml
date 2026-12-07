@@ -558,13 +558,7 @@
                             BorderThickness="0,1,0,0"
                             Padding="18,12">
                         <Grid>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" Margin="0,0,8,0"/>
-                                <TextBlock Text="Auditoría en tiempo real activa"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="11"/>
-                            </StackPanel>
+                           
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock VerticalAlignment="Center"
