@@ -18,12 +18,54 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private readonly IPermisosDao _permisosDao;
 
         private List<Permiso> _todosLosPermisos = new();
+        private List<RolItem> _todosLosRoles = new();
+        private List<ModuloItem> _todosLosModulos = new();
+        private List<PermisoMatrizItem> _todaLaMatriz = new();
+
+        private List<RolItem> _rolesFiltrados = new();
+        private List<ModuloItem> _modulosFiltrados = new();
+        private List<PermisoMatrizItem> _matrizFiltrada = new();
+
+        private const int PageSize = 6;
+        private int _paginaRoles = 1;
+        private int _paginaModulos = 1;
+        private int _paginaPermisos = 1;
+
+        // =========================================================
+        // 0. NAVEGACIÓN POR PESTAÑAS (1=Roles, 2=Módulos, 3=Permisos)
+        // =========================================================
+        private int _seccionActiva = 1;
+        public int SeccionActiva
+        {
+            get => _seccionActiva;
+            set
+            {
+                if (SetProperty(ref _seccionActiva, value))
+                {
+                    OnPropertyChanged(nameof(EsSeccionRoles));
+                    OnPropertyChanged(nameof(EsSeccionModulos));
+                    OnPropertyChanged(nameof(EsSeccionPermisos));
+                    ActualizarEstadoPaginacion();
+                }
+            }
+        }
+
+        public bool EsSeccionRoles => SeccionActiva == 1;
+        public bool EsSeccionModulos => SeccionActiva == 2;
+        public bool EsSeccionPermisos => SeccionActiva == 3;
+
+        private string _statusMessage = "Perfiles y roles cargados correctamente.";
+        public string StatusMessage
+        {
+            get => _statusMessage;
+            set => SetProperty(ref _statusMessage, value);
+        }
 
         // =========================================================
         // 1. GESTIÓN DE ROLES (TblPerfiles) - CREAR / EDITAR
         // =========================================================
         private int _rolIdEdicion = 0;
-        public string TextoBotonRol => _rolIdEdicion == 0 ? "+ Crear Rol" : "💾 Guardar Rol";
+        public string TextoBotonRol => _rolIdEdicion == 0 ? "Guardar Rol" : "Actualizar Rol";
         public Visibility CancelarRolVisibility => _rolIdEdicion == 0 ? Visibility.Collapsed : Visibility.Visible;
 
         private string _nuevoRolNombre = string.Empty;
@@ -40,18 +82,20 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _nuevoRolDescripcion, value);
         }
 
-        private bool _nuevoRolEstado = true;
-        public bool NuevoRolEstado
+        public ObservableCollection<string> EstadosOpciones { get; } = new() { "Activo", "Inactivo" };
+
+        private string _nuevoRolEstadoTexto = "Activo";
+        public string NuevoRolEstadoTexto
         {
-            get => _nuevoRolEstado;
-            set => SetProperty(ref _nuevoRolEstado, value);
+            get => _nuevoRolEstadoTexto;
+            set => SetProperty(ref _nuevoRolEstadoTexto, value);
         }
 
         // =========================================================
         // 2. GESTIÓN DE MÓDULOS (TblModulos) - CREAR / EDITAR
         // =========================================================
         private int _moduloIdEdicion = 0;
-        public string TextoBotonModulo => _moduloIdEdicion == 0 ? "+ Crear Módulo" : "💾 Guardar Módulo";
+        public string TextoBotonModulo => _moduloIdEdicion == 0 ? "Guardar Módulo" : "Actualizar Módulo";
         public Visibility CancelarModuloVisibility => _moduloIdEdicion == 0 ? Visibility.Collapsed : Visibility.Visible;
 
         private string _nuevoModuloNombre = string.Empty;
@@ -61,11 +105,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _nuevoModuloNombre, value);
         }
 
-        private bool _nuevoModuloEstado = true;
-        public bool NuevoModuloEstado
+        private string _nuevoModuloEstadoTexto = "Activo";
+        public string NuevoModuloEstadoTexto
         {
-            get => _nuevoModuloEstado;
-            set => SetProperty(ref _nuevoModuloEstado, value);
+            get => _nuevoModuloEstadoTexto;
+            set => SetProperty(ref _nuevoModuloEstadoTexto, value);
         }
 
         // =========================================================
@@ -89,7 +133,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         {
             get
             {
-                var rol = Roles.FirstOrDefault(r => r.PerfilId == PerfilSeleccionadoId);
+                var rol = _todosLosRoles.FirstOrDefault(r => r.PerfilId == PerfilSeleccionadoId);
                 return rol != null
                     ? $"Configurando permisos para: {rol.Nombre} (ID: {rol.PerfilId})"
                     : "Seleccione un rol para asignar permisos";
@@ -97,8 +141,81 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // COLECCIONES
+        // BUSCADORES Y PAGINACIÓN
         // =========================================================
+        private string _searchRoles = string.Empty;
+        public string SearchRoles
+        {
+            get => _searchRoles;
+            set
+            {
+                if (SetProperty(ref _searchRoles, value))
+                {
+                    _paginaRoles = 1;
+                    AplicarFiltroYPaginacionRoles();
+                    ActualizarEstadoPaginacion();
+                }
+            }
+        }
+
+        private string _searchModulos = string.Empty;
+        public string SearchModulos
+        {
+            get => _searchModulos;
+            set
+            {
+                if (SetProperty(ref _searchModulos, value))
+                {
+                    _paginaModulos = 1;
+                    AplicarFiltroYPaginacionModulos();
+                    ActualizarEstadoPaginacion();
+                }
+            }
+        }
+
+        private string _searchPermisos = string.Empty;
+        public string SearchPermisos
+        {
+            get => _searchPermisos;
+            set
+            {
+                if (SetProperty(ref _searchPermisos, value))
+                {
+                    _paginaPermisos = 1;
+                    AplicarFiltroYPaginacionPermisos();
+                    ActualizarEstadoPaginacion();
+                }
+            }
+        }
+
+        public string TotalRolesTexto => $"Total Registros: {_rolesFiltrados.Count:D2}";
+        public string TotalModulosTexto => $"Módulos Registrados: {_modulosFiltrados.Count:D2}";
+        public string TotalPermisosTexto => $"Módulos en Matriz: {_matrizFiltrada.Count:D2}";
+
+        private int PaginaActual => SeccionActiva switch
+        {
+            1 => _paginaRoles,
+            2 => _paginaModulos,
+            3 => _paginaPermisos,
+            _ => 1
+        };
+
+        private int TotalPaginasActual => SeccionActiva switch
+        {
+            1 => Math.Max(1, (int)Math.Ceiling(_rolesFiltrados.Count / (double)PageSize)),
+            2 => Math.Max(1, (int)Math.Ceiling(_modulosFiltrados.Count / (double)PageSize)),
+            3 => Math.Max(1, (int)Math.Ceiling(_matrizFiltrada.Count / (double)PageSize)),
+            _ => 1
+        };
+
+        public bool PuedeRetrocederPagina => PaginaActual > 1;
+        public bool PuedeAvanzarPagina => PaginaActual < TotalPaginasActual;
+        public string TextoPaginacionActual => $"Página {PaginaActual} de {TotalPaginasActual}";
+
+        // =========================================================
+        // COLECCIONES PARA LA VISTA
+        // =========================================================
+        public ObservableCollection<RolItem> RolesCombo { get; } = new();
         public ObservableCollection<RolItem> Roles { get; } = new();
         public ObservableCollection<ModuloItem> Modulos { get; } = new();
         public ObservableCollection<PermisoMatrizItem> MatrizPermisos { get; } = new();
@@ -106,6 +223,10 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         // COMANDOS
         // =========================================================
+        public ICommand CambiarSeccionCommand { get; }
+        public ICommand PaginaAnteriorCommand { get; }
+        public ICommand PaginaSiguienteCommand { get; }
+
         public ICommand GuardarRolCommand { get; }
         public ICommand EditarRolCommand { get; }
         public ICommand CancelarEdicionRolCommand { get; }
@@ -133,6 +254,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _modulosDao = modulosDao ?? throw new ArgumentNullException(nameof(modulosDao));
             _permisosDao = permisosDao ?? throw new ArgumentNullException(nameof(permisosDao));
 
+            CambiarSeccionCommand = new RelayCommand(p =>
+            {
+                if (p is string s && int.TryParse(s, out int sec))
+                    SeccionActiva = sec;
+            });
+
+            PaginaAnteriorCommand = new RelayCommand(_ => CambiarPagina(-1));
+            PaginaSiguienteCommand = new RelayCommand(_ => CambiarPagina(1));
+
             // Comandos Roles
             GuardarRolCommand = new AsyncRelayCommand(_ => GuardarRolAsync());
             EditarRolCommand = new RelayCommand(p => CargarRolParaEdicion(p as RolItem));
@@ -154,6 +284,36 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _ = CargarTodoAsync();
         }
 
+        private void CambiarPagina(int delta)
+        {
+            switch (SeccionActiva)
+            {
+                case 1:
+                    _paginaRoles = Math.Clamp(_paginaRoles + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionRoles();
+                    break;
+                case 2:
+                    _paginaModulos = Math.Clamp(_paginaModulos + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionModulos();
+                    break;
+                case 3:
+                    _paginaPermisos = Math.Clamp(_paginaPermisos + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionPermisos();
+                    break;
+            }
+            ActualizarEstadoPaginacion();
+        }
+
+        private void ActualizarEstadoPaginacion()
+        {
+            OnPropertyChanged(nameof(TotalRolesTexto));
+            OnPropertyChanged(nameof(TotalModulosTexto));
+            OnPropertyChanged(nameof(TotalPermisosTexto));
+            OnPropertyChanged(nameof(TextoPaginacionActual));
+            OnPropertyChanged(nameof(PuedeRetrocederPagina));
+            OnPropertyChanged(nameof(PuedeAvanzarPagina));
+        }
+
         // =========================================================
         // CARGA GENERAL DESDE BACKEND
         // =========================================================
@@ -167,28 +327,75 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                 int? idPrevio = PerfilSeleccionadoId;
 
-                Roles.Clear();
-                foreach (var p in perfilesApi.OrderBy(x => x.PerfilId))
-                    Roles.Add(new RolItem(p));
+                _todosLosRoles = perfilesApi
+                    .OrderBy(x => x.PerfilId)
+                    .Select(p => new RolItem(p))
+                    .ToList();
 
-                Modulos.Clear();
-                foreach (var m in modulosApi.OrderBy(x => x.ModuloId))
-                    Modulos.Add(new ModuloItem(m));
+                _todosLosModulos = modulosApi
+                    .OrderBy(x => x.ModuloId)
+                    .Select(m => new ModuloItem(m))
+                    .ToList();
 
-                if (idPrevio.HasValue && Roles.Any(r => r.PerfilId == idPrevio.Value))
+                RolesCombo.Clear();
+                foreach (var r in _todosLosRoles)
+                    RolesCombo.Add(r);
+
+                AplicarFiltroYPaginacionRoles();
+                AplicarFiltroYPaginacionModulos();
+
+                if (idPrevio.HasValue && _todosLosRoles.Any(r => r.PerfilId == idPrevio.Value))
                     PerfilSeleccionadoId = idPrevio.Value;
-                else if (Roles.Count > 0)
-                    PerfilSeleccionadoId = Roles.First().PerfilId;
+                else if (_todosLosRoles.Count > 0)
+                    PerfilSeleccionadoId = _todosLosRoles.First().PerfilId;
                 else
                     PerfilSeleccionadoId = null;
 
                 ReconstruirMatrizPermisos();
                 OnPropertyChanged(nameof(RolSeleccionadoResumen));
+                ActualizarEstadoPaginacion();
+                StatusMessage = "Perfiles y roles cargados correctamente.";
             }
             catch (Exception ex)
             {
+                StatusMessage = $"Error al cargar datos: {ex.Message}";
                 MessageBox.Show($"Error al cargar perfiles, módulos y permisos: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void AplicarFiltroYPaginacionRoles()
+        {
+            string q = _searchRoles?.Trim() ?? string.Empty;
+            _rolesFiltrados = _todosLosRoles
+                .Where(r => string.IsNullOrEmpty(q) ||
+                            r.PerfilId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            r.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            r.Descripcion.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_rolesFiltrados.Count / (double)PageSize));
+            if (_paginaRoles > totalPags) _paginaRoles = totalPags;
+
+            Roles.Clear();
+            foreach (var item in _rolesFiltrados.Skip((_paginaRoles - 1) * PageSize).Take(PageSize))
+                Roles.Add(item);
+        }
+
+        private void AplicarFiltroYPaginacionModulos()
+        {
+            string q = _searchModulos?.Trim() ?? string.Empty;
+            _modulosFiltrados = _todosLosModulos
+                .Where(m => string.IsNullOrEmpty(q) ||
+                            m.ModuloId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            m.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_modulosFiltrados.Count / (double)PageSize));
+            if (_paginaModulos > totalPags) _paginaModulos = totalPags;
+
+            Modulos.Clear();
+            foreach (var item in _modulosFiltrados.Skip((_paginaModulos - 1) * PageSize).Take(PageSize))
+                Modulos.Add(item);
         }
 
         // =========================================================
@@ -204,22 +411,24 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
+                bool estadoBool = NuevoRolEstadoTexto == "Activo";
+
                 var entidad = new Perfil(
                     _rolIdEdicion,
                     NuevoRolNombre.Trim(),
-                    NuevoRolEstado,
+                    estadoBool,
                     NuevoRolDescripcion.Trim()
                 );
 
                 if (_rolIdEdicion == 0)
                 {
                     await _perfilesDao.Crear(entidad);
-                    MessageBox.Show("Rol creado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    StatusMessage = "Rol creado correctamente.";
                 }
                 else
                 {
                     await _perfilesDao.Actualizar(entidad);
-                    MessageBox.Show("Rol actualizado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    StatusMessage = "Rol actualizado correctamente.";
                 }
 
                 LimpiarFormularioRol();
@@ -238,10 +447,11 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarRolParaEdicion(RolItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 1;
             _rolIdEdicion = item.PerfilId;
             NuevoRolNombre = item.Nombre;
-            NuevoRolDescripcion = item.Descripcion;
-            NuevoRolEstado = item.Estado;
+            NuevoRolDescripcion = item.Entidad.Descripcion ?? string.Empty;
+            NuevoRolEstadoTexto = item.Estado ? "Activo" : "Inactivo";
             OnPropertyChanged(nameof(TextoBotonRol));
             OnPropertyChanged(nameof(CancelarRolVisibility));
         }
@@ -251,7 +461,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _rolIdEdicion = 0;
             NuevoRolNombre = string.Empty;
             NuevoRolDescripcion = string.Empty;
-            NuevoRolEstado = true;
+            NuevoRolEstadoTexto = "Activo";
             OnPropertyChanged(nameof(TextoBotonRol));
             OnPropertyChanged(nameof(CancelarRolVisibility));
         }
@@ -265,6 +475,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var actualizado = new Perfil(p.PerfilId, p.Nombre, !p.Estado, p.Descripcion);
                 await _perfilesDao.Actualizar(actualizado);
                 await CargarTodoAsync();
+                StatusMessage = $"Estado del rol '{p.Nombre}' actualizado.";
             }
             catch (Exception ex)
             {
@@ -289,6 +500,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 await _perfilesDao.Eliminar(item.PerfilId);
                 if (_rolIdEdicion == item.PerfilId) LimpiarFormularioRol();
                 await CargarTodoAsync();
+                StatusMessage = "Rol eliminado correctamente.";
             }
             catch (Exception ex)
             {
@@ -309,21 +521,23 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
+                bool estadoBool = NuevoModuloEstadoTexto == "Activo";
+
                 var entidad = new Modulo(
                     _moduloIdEdicion,
                     NuevoModuloNombre.Trim(),
-                    NuevoModuloEstado
+                    estadoBool
                 );
 
                 if (_moduloIdEdicion == 0)
                 {
                     await _modulosDao.Crear(entidad);
-                    MessageBox.Show("Módulo registrado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    StatusMessage = "Módulo registrado correctamente.";
                 }
                 else
                 {
                     await _modulosDao.Actualizar(entidad);
-                    MessageBox.Show("Módulo actualizado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    StatusMessage = "Módulo actualizado correctamente.";
                 }
 
                 LimpiarFormularioModulo();
@@ -342,9 +556,10 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarModuloParaEdicion(ModuloItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 2;
             _moduloIdEdicion = item.ModuloId;
             NuevoModuloNombre = item.Nombre;
-            NuevoModuloEstado = item.Estado;
+            NuevoModuloEstadoTexto = item.Estado ? "Activo" : "Inactivo";
             OnPropertyChanged(nameof(TextoBotonModulo));
             OnPropertyChanged(nameof(CancelarModuloVisibility));
         }
@@ -353,7 +568,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         {
             _moduloIdEdicion = 0;
             NuevoModuloNombre = string.Empty;
-            NuevoModuloEstado = true;
+            NuevoModuloEstadoTexto = "Activo";
             OnPropertyChanged(nameof(TextoBotonModulo));
             OnPropertyChanged(nameof(CancelarModuloVisibility));
         }
@@ -367,6 +582,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var actualizado = new Modulo(m.ModuloId, m.Nombre, !m.Estado);
                 await _modulosDao.Actualizar(actualizado);
                 await CargarTodoAsync();
+                StatusMessage = $"Estado del módulo '{m.Nombre}' actualizado.";
             }
             catch (Exception ex)
             {
@@ -391,6 +607,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 await _modulosDao.Eliminar(item.ModuloId);
                 if (_moduloIdEdicion == item.ModuloId) LimpiarFormularioModulo();
                 await CargarTodoAsync();
+                StatusMessage = "Módulo eliminado correctamente.";
             }
             catch (Exception ex)
             {
@@ -403,19 +620,23 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         private void ReconstruirMatrizPermisos()
         {
+            _todaLaMatriz.Clear();
             MatrizPermisos.Clear();
 
             if (!PerfilSeleccionadoId.HasValue || PerfilSeleccionadoId.Value <= 0)
+            {
+                ActualizarEstadoPaginacion();
                 return;
+            }
 
             int perfilId = PerfilSeleccionadoId.Value;
 
-            foreach (var mod in Modulos)
+            foreach (var mod in _todosLosModulos)
             {
                 var permisoExistente = _todosLosPermisos.FirstOrDefault(
                     x => x.PerfilId == perfilId && x.ModuloId == mod.ModuloId);
 
-                MatrizPermisos.Add(new PermisoMatrizItem(
+                _todaLaMatriz.Add(new PermisoMatrizItem(
                     permisoId: permisoExistente?.PermisoId ?? 0,
                     perfilId: perfilId,
                     moduloId: mod.ModuloId,
@@ -427,16 +648,36 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     puedeEliminar: permisoExistente?.PuedeEliminar ?? false
                 ));
             }
+
+            _paginaPermisos = 1;
+            AplicarFiltroYPaginacionPermisos();
+            ActualizarEstadoPaginacion();
+        }
+
+        private void AplicarFiltroYPaginacionPermisos()
+        {
+            string q = _searchPermisos?.Trim() ?? string.Empty;
+            _matrizFiltrada = _todaLaMatriz
+                .Where(p => string.IsNullOrEmpty(q) ||
+                            p.ModuloNombre.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_matrizFiltrada.Count / (double)PageSize));
+            if (_paginaPermisos > totalPags) _paginaPermisos = totalPags;
+
+            MatrizPermisos.Clear();
+            foreach (var item in _matrizFiltrada.Skip((_paginaPermisos - 1) * PageSize).Take(PageSize))
+                MatrizPermisos.Add(item);
         }
 
         private void AlternarTodos()
         {
-            if (MatrizPermisos.Count == 0) return;
+            if (_todaLaMatriz.Count == 0) return;
 
-            bool activarTodos = MatrizPermisos.Any(m =>
+            bool activarTodos = _todaLaMatriz.Any(m =>
                 !m.PuedeVer || !m.PuedeCrear || !m.PuedeEditar || !m.PuedeEliminar);
 
-            foreach (var fila in MatrizPermisos)
+            foreach (var fila in _todaLaMatriz)
             {
                 fila.PuedeVer = activarTodos;
                 fila.PuedeCrear = activarTodos;
@@ -453,7 +694,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 return;
             }
 
-            if (MatrizPermisos.Count == 0)
+            if (_todaLaMatriz.Count == 0)
             {
                 MessageBox.Show("No hay módulos registrados para asignar permisos.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -461,7 +702,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
             try
             {
-                foreach (var fila in MatrizPermisos)
+                foreach (var fila in _todaLaMatriz)
                 {
                     var entidad = new Permiso(
                         fila.PermisoId,
@@ -480,6 +721,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 }
 
                 await CargarTodoAsync();
+                StatusMessage = "Permisos actualizados correctamente.";
                 MessageBox.Show("Permisos actualizados correctamente en la base de datos.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -498,6 +740,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             public string Nombre => Entidad.Nombre;
             public string Descripcion => string.IsNullOrWhiteSpace(Entidad.Descripcion) ? "Sin descripción" : Entidad.Descripcion;
             public bool Estado => Entidad.Estado;
+            public string EstadoTexto => Estado ? "Activo" : "Inactivo";
             public RolItem(Perfil entidad) => Entidad = entidad;
             public override string ToString() => Nombre;
         }
@@ -508,6 +751,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             public int ModuloId => Entidad.ModuloId;
             public string Nombre => Entidad.Nombre;
             public bool Estado => Entidad.Estado;
+            public string EstadoTexto => Estado ? "Activo" : "Inactivo";
             public ModuloItem(Modulo entidad) => Entidad = entidad;
             public override string ToString() => Nombre;
         }

@@ -919,21 +919,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- ÚLTIMO ACCESO -->
-                            <DataGridTemplateColumn Header="ÚLTIMO ACCESO" Width="140">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="🕒 "
-                                                       Foreground="{StaticResource MutedTextBrush}"
-                                                       FontSize="11"/>
-                                            <TextBlock Text="{Binding UltimoAccesoTexto, Mode=OneWay}"
-                                                       Foreground="{StaticResource MutedTextBrush}"
-                                                       FontSize="11.5"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                          
 
                             <!-- ESTADO (SWITCH INTERACTIVO) -->
                             <DataGridTemplateColumn Header="ESTADO" Width="130">

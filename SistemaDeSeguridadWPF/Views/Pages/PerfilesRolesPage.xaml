@@ -4,14 +4,15 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignHeight="1100"
+             d:DesignHeight="760"
              d:DesignWidth="1320"
              Background="{StaticResource BackgroundBrush}"
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <!-- ESTILO SUB-PESTAÑAS -->
+        <!-- ESTILO SUB-PESTAÑAS SUPERIORES (Cuentas de Usuarios | Perfiles y Roles) -->
         <Style x:Key="RolesSubNavTabStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
@@ -48,17 +49,93 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN CONTORNO NEÓN CIAN -->
-        <Style x:Key="NeonOutlineButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Padding" Value="14,0"/>
-            <Setter Property="Background" Value="#0E222B"/>
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        <!-- BOTÓN DE SECCIÓN (1. Roles | 2. Módulos | 3. Permisos) -->
+        <Style x:Key="SectionTabBtnStyle" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ETIQUETA DE CAMPO EN FORMULARIO -->
+        <Style x:Key="FormLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- TEXTBOX OSCURO -->
+        <Style x:Key="DarkFormTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Background" Value="#090D14"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="#243244"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- BOTÓN CONTORNO / SECUNDARIO -->
+        <Style x:Key="NeonOutlineButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="#1E2836"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush" Value="#2D3B4E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -67,13 +144,14 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BtnBorder" Property="Background" Value="#153745"/>
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#283547"/>
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -83,13 +161,12 @@
 
         <!-- BOTÓN SÓLIDO NEÓN CIAN -->
         <Style x:Key="NeonPrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="16,0"/>
             <Setter Property="Background" Value="#00DCE5"/>
             <Setter Property="Foreground" Value="#07131A"/>
             <Setter Property="BorderBrush" Value="#00DCE5"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -100,7 +177,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -114,36 +191,86 @@
             </Setter>
         </Style>
 
-        <!-- TEXTBOX OSCURO -->
-        <Style x:Key="DarkFormTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="36"/>
+        <!-- BOTÓN DE PAGINACIÓN -->
+        <Style x:Key="PagerBtnStyle" TargetType="Button">
+            <Setter Property="Height" Value="28"/>
             <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="Background" Value="#090D14"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="BorderBrush" Value="#1E4B5C"/>
+            <Setter Property="Background" Value="#0D131D"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="#243244"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <!-- ESTILOS DATAGRID COMPACTO OSCURO -->
+        <!-- BOTÓN CUADRADO DE ACCIÓN EN FILA (ESTILO INFRAESTRUCTURA) -->
+        <Style x:Key="RowActionBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="#182230"/>
+            <Setter Property="BorderBrush" Value="#263447"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#233246"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ESTILOS DATAGRID SIN DESLIZADOR -->
         <Style x:Key="MiniGridHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#151D29"/>
-            <Setter Property="Foreground" Value="#AAB8CA"/>
-            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#8E9BAE"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Padding" Value="12,10"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#243447"/>
+            <Setter Property="BorderBrush" Value="#1E2938"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
 
         <Style x:Key="MiniGridRow" TargetType="DataGridRow">
-            <Setter Property="Background" Value="#0F1622"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#E1EAF5"/>
-            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="MinHeight" Value="50"/>
             <Setter Property="BorderBrush" Value="#1B2636"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Style.Triggers>
@@ -160,9 +287,35 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#E1EAF5"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="Padding" Value="12,6"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NoScrollGridStyle" TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="ColumnHeaderHeight" Value="40"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource MiniGridHeader}"/>
+            <Setter Property="RowStyle" Value="{StaticResource MiniGridRow}"/>
+            <Setter Property="CellStyle" Value="{StaticResource MiniGridCell}"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
         </Style>
 
         <!-- SWITCH TOGGLE NEÓN CIAN -->
@@ -174,15 +327,15 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <Border x:Name="SwitchTrack"
-                                Width="38"
-                                Height="20"
-                                CornerRadius="10"
+                                Width="40"
+                                Height="22"
+                                CornerRadius="11"
                                 Background="#263140"
                                 BorderBrush="#364559"
                                 BorderThickness="1">
                             <Ellipse x:Name="SwitchThumb"
-                                     Width="14"
-                                     Height="14"
+                                     Width="16"
+                                     Height="16"
                                      Fill="#D1DCE8"
                                      HorizontalAlignment="Left"
                                      Margin="2,0"/>
@@ -205,315 +358,385 @@
 
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+    <!-- CONTENEDOR PRINCIPAL SIN SCROLLVIEWER -->
+    <Grid x:Name="RootGrid" Margin="0,0,0,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-            <!-- ========================================================== -->
-            <!-- 0. SUB-BARRA DE PESTAÑAS                                   -->
-            <!-- ========================================================== -->
-            <Border Grid.Row="0"
-                    Background="#0D131D"
-                    BorderBrush="{StaticResource BorderBrushDark}"
-                    BorderThickness="0,0,0,1"
-                    Padding="28,6,28,0">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="SubMenuPerfilesRoles"
-                                 Content="Cuentas de Usuarios"
-                                 Click="TabCuentasUsuario_Click"
-                                 Style="{StaticResource RolesSubNavTabStyle}"/>
+        <!-- ========================================================== -->
+        <!-- 0. SUB-BARRA DE PESTAÑAS SUPERIOR                          -->
+        <!-- ========================================================== -->
+        <Border Grid.Row="0"
+                Background="#0D131D"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="0,0,0,1"
+                Padding="28,6,28,0">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="SubMenuPerfilesRoles"
+                             Content="Cuentas de Usuarios"
+                             Click="TabCuentasUsuario_Click"
+                             Style="{StaticResource RolesSubNavTabStyle}"/>
 
-                    <RadioButton GroupName="SubMenuPerfilesRoles"
-                                 Content="Perfiles y Roles"
-                                 IsChecked="True"
-                                 Style="{StaticResource RolesSubNavTabStyle}"/>
-                </StackPanel>
-            </Border>
+                <RadioButton GroupName="SubMenuPerfilesRoles"
+                             Content="Perfiles y Roles"
+                             IsChecked="True"
+                             Style="{StaticResource RolesSubNavTabStyle}"/>
+            </StackPanel>
+        </Border>
 
-            <!-- ========================================================== -->
-            <!-- 1. BLOQUE SUPERIOR: GESTIÓN DE ROLES (FORMULARIO + TABLA)  -->
-            <!-- ========================================================== -->
-            <Border Grid.Row="1"
-                    Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrushDark}"
+        <!-- ========================================================== -->
+        <!-- 1. TÍTULO Y PÍLDORA DE ESTADO (IGUAL A INFRAESTRUCTURA)    -->
+        <!-- ========================================================== -->
+        <Grid Grid.Row="1" Margin="28,16,28,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Control de Perfiles y Roles"
+                           Foreground="{StaticResource AccentBrush}"
+                           FontSize="22"
+                           FontWeight="Bold"/>
+                <TextBlock Text="Gestión de roles de usuario, módulos del sistema y matriz de permisos."
+                           Foreground="{StaticResource MutedTextBrush}"
+                           FontSize="12"
+                           Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Background="#10212B"
+                    BorderBrush="#164E59"
                     BorderThickness="1"
-                    CornerRadius="12"
-                    Margin="28,22,28,18"
-                    Padding="20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                    CornerRadius="14"
+                    Padding="14,7"
+                    VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource AccentBrush}"
+                           FontSize="11"
+                           FontWeight="SemiBold"/>
+            </Border>
+        </Grid>
 
-                    <!-- Formulario de Rol -->
-                    <Grid Grid.Row="0" Margin="0,0,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
-                            <ColumnDefinition Width="1.1*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1.5*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+        <!-- ========================================================== -->
+        <!-- 2. SELECTOR DE SECCIÓN: ROLES | MÓDULOS | PERMISOS         -->
+        <!-- ========================================================== -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="28,0,28,14">
+            <Button Content="◈  1. Roles" Command="{Binding CambiarSeccionCommand}" CommandParameter="1">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SectionTabBtnStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionRoles}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
 
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="1. Gestión de Roles"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="16"
-                                       FontWeight="Bold"/>
-                            <TextBlock Text="Cree, edite o active perfiles de usuario."
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="11"
-                                       Margin="0,2,0,0"/>
-                        </StackPanel>
+            <Button Content="⊞  2. Módulos" Command="{Binding CambiarSeccionCommand}" CommandParameter="2">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SectionTabBtnStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionModulos}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
 
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="NOMBRE DEL ROL"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding NuevoRolNombre, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource DarkFormTextBoxStyle}"
-                                     MaxLength="50"/>
-                        </StackPanel>
+            <Button Content="🛡  3. Permisos" Command="{Binding CambiarSeccionCommand}" CommandParameter="3">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SectionTabBtnStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionPermisos}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
 
-                        <StackPanel Grid.Column="3">
-                            <TextBlock Text="DESCRIPCIÓN"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding NuevoRolDescripcion, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource DarkFormTextBoxStyle}"
-                                     MaxLength="150"/>
-                        </StackPanel>
+        <!-- ========================================================== -->
+        <!-- 3. ÁREA DE DOS COLUMNAS: FORMULARIO (IZQ) + TABLA (DER)    -->
+        <!-- ========================================================== -->
+        <Grid Grid.Row="3" Margin="28,0,28,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-                        <CheckBox Grid.Column="5"
-                                  IsChecked="{Binding NuevoRolEstado, Mode=TwoWay}"
-                                  Content="Activo"
-                                  Foreground="#1ED760"
-                                  FontWeight="SemiBold"
-                                  VerticalAlignment="Bottom"
-                                  Margin="0,0,0,9"/>
+            <!-- ====================================================== -->
+            <!-- COLUMNA IZQUIERDA: FORMULARIO DE LA SECCIÓN ACTIVA     -->
+            <!-- ====================================================== -->
+            <Grid Grid.Column="0">
 
-                        <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <!-- 1. FORMULARIO ROLES -->
+                <Border Visibility="{Binding EsSeccionRoles, Converter={StaticResource BoolToVis}}"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Datos de Roles"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,18"/>
+
+                        <TextBlock Text="Nombre del Rol" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox Text="{Binding NuevoRolNombre, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DarkFormTextBoxStyle}"
+                                 MaxLength="50"
+                                 Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Descripción" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox Text="{Binding NuevoRolDescripcion, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DarkFormTextBoxStyle}"
+                                 MaxLength="150"
+                                 Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Estado" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox Style="{StaticResource DarkComboBox}"
+                                  Height="38"
+                                  ItemsSource="{Binding EstadosOpciones}"
+                                  SelectedItem="{Binding NuevoRolEstadoTexto, Mode=TwoWay}"
+                                  Margin="0,0,0,22"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Content="Cancelar"
-                                    Visibility="{Binding CancelarRolVisibility}"
                                     Command="{Binding CancelarEdicionRolCommand}"
                                     Style="{StaticResource NeonOutlineButtonStyle}"
-                                    Margin="0,0,8,0"/>
+                                    Margin="0,0,10,0"/>
                             <Button Content="{Binding TextoBotonRol}"
                                     Command="{Binding GuardarRolCommand}"
                                     Style="{StaticResource NeonPrimaryButtonStyle}"/>
                         </StackPanel>
-                    </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <!-- Lista / Tabla de Roles -->
-                    <Border Grid.Row="1"
-                            BorderBrush="#243447"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            ClipToBounds="True">
-                        <DataGrid ItemsSource="{Binding Roles}"
-                                  AutoGenerateColumns="False"
-                                  IsReadOnly="True"
-                                  CanUserAddRows="False"
-                                  CanUserDeleteRows="False"
-                                  HeadersVisibility="Column"
-                                  GridLinesVisibility="None"
-                                  Background="#0F1622"
-                                  BorderThickness="0"
-                                  RowHeaderWidth="0"
-                                  ColumnHeaderStyle="{StaticResource MiniGridHeader}"
-                                  RowStyle="{StaticResource MiniGridRow}"
-                                  CellStyle="{StaticResource MiniGridCell}"
-                                  MaxHeight="220">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="ID" Binding="{Binding PerfilId}" Width="0.5*" MinWidth="55"/>
-                                <DataGridTextColumn Header="NOMBRE DEL ROL" Binding="{Binding Nombre}" Width="1.5*" MinWidth="150"/>
-                                <DataGridTextColumn Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="2.5*" MinWidth="220"/>
+                <!-- 2. FORMULARIO MÓDULOS -->
+                <Border Visibility="{Binding EsSeccionModulos, Converter={StaticResource BoolToVis}}"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Datos de Módulos"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,18"/>
 
-                                <!-- ESTADO DELGADO -->
-                                <DataGridTemplateColumn Header="ESTADO" Width="1.0*" MinWidth="105">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border CornerRadius="10"
-                                                    Padding="9,2"
-                                                    BorderThickness="1"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#142C20"/>
-                                                        <Setter Property="BorderBrush" Value="#1E5238"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Estado}" Value="False">
-                                                                <Setter Property="Background" Value="#2D1C23"/>
-                                                                <Setter Property="BorderBrush" Value="#5C2B3A"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
-                                                <TextBlock FontSize="10"
-                                                           FontWeight="SemiBold"
-                                                           VerticalAlignment="Center">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="● Activo"/>
-                                                            <Setter Property="Foreground" Value="#1ED760"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Estado}" Value="False">
-                                                                    <Setter Property="Text" Value="● Inactivo"/>
-                                                                    <Setter Property="Foreground" Value="#FF8290"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                        <TextBlock Text="Nombre del Módulo" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox Text="{Binding NuevoModuloNombre, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DarkFormTextBoxStyle}"
+                                 MaxLength="50"
+                                 Margin="0,0,0,14"/>
 
-                                <!-- ACCIONES (EDITAR / ACTIVAR-DESACTIVAR / ELIMINAR) -->
-                                <DataGridTemplateColumn Header="ACCIONES" Width="1.1*" MinWidth="125">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Button Content="✎"
-                                                        Width="32" Height="32" FontSize="15" FontWeight="Bold" Padding="0" Margin="2,0"
-                                                        Foreground="#00DCE5" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.EditarRolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Editar rol"/>
+                        <TextBlock Text="Estado" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox Style="{StaticResource DarkComboBox}"
+                                  Height="38"
+                                  ItemsSource="{Binding EstadosOpciones}"
+                                  SelectedItem="{Binding NuevoModuloEstadoTexto, Mode=TwoWay}"
+                                  Margin="0,0,0,22"/>
 
-                                                <Button Content="⊘"
-                                                        Width="32" Height="32" FontSize="15" FontWeight="Bold" Padding="0" Margin="2,0"
-                                                        Foreground="#FFB74D" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.AlternarEstadoRolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Activar / Desactivar rol"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancelar"
+                                    Command="{Binding CancelarEdicionModuloCommand}"
+                                    Style="{StaticResource NeonOutlineButtonStyle}"
+                                    Margin="0,0,10,0"/>
+                            <Button Content="{Binding TextoBotonModulo}"
+                                    Command="{Binding GuardarModuloCommand}"
+                                    Style="{StaticResource NeonPrimaryButtonStyle}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
 
-                                                <Button Content="🗑"
-                                                        Width="32" Height="32" FontSize="14" Padding="0" Margin="2,0"
-                                                        Foreground="#FF6B7A" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.EliminarRolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Eliminar rol"/>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Border>
-                </Grid>
-            </Border>
+                <!-- 3. FORMULARIO PERMISOS -->
+                <Border Visibility="{Binding EsSeccionPermisos, Converter={StaticResource BoolToVis}}"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Matriz de Permisos"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,6"/>
 
-            <!-- ========================================================== -->
-            <!-- 2. BLOQUE INTERMEDIO: GESTIÓN DE MÓDULOS (FORM + TABLA)    -->
-            <!-- ========================================================== -->
-            <Border Grid.Row="2"
+                        <TextBlock Text="{Binding RolSeleccionadoResumen}"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   FontSize="11"
+                                   Margin="0,0,0,18"/>
+
+                        <TextBlock Text="Seleccionar Rol" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox Style="{StaticResource DarkComboBox}"
+                                  Height="38"
+                                  ItemsSource="{Binding RolesCombo}"
+                                  DisplayMemberPath="Nombre"
+                                  SelectedValuePath="PerfilId"
+                                  SelectedValue="{Binding PerfilSeleccionadoId, Mode=TwoWay}"
+                                  Margin="0,0,0,16"/>
+
+                        <Button Content="Seleccionar Todo / Desmarcar Todo"
+                                Command="{Binding AlternarTodosPermisosCommand}"
+                                Style="{StaticResource NeonOutlineButtonStyle}"
+                                Margin="0,0,0,12"/>
+
+                        <Button Content="Guardar Cambios de Permisos"
+                                Command="{Binding GuardarPermisosCommand}"
+                                Style="{StaticResource NeonPrimaryButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+            <!-- ====================================================== -->
+            <!-- COLUMNA DERECHA: BUSCADOR + TABLA PAGINADA             -->
+            <!-- ====================================================== -->
+            <Border Grid.Column="2"
                     Background="{StaticResource PanelBrush}"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="1"
                     CornerRadius="12"
-                    Margin="28,0,28,22"
-                    Padding="20">
+                    Padding="18">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Formulario de Módulo -->
-                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <!-- BARRA SUPERIOR DERECHA: BUSCADOR + TOTAL REGISTROS -->
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="280"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="16"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="2. Gestión de Módulos"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="16"
-                                       FontWeight="Bold"/>
-                            <TextBlock Text="Registre, edite o habilite módulos."
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="11"
-                                       Margin="0,2,0,0"/>
-                        </StackPanel>
+                        <!-- BUSCADOR ROLES -->
+                        <Border Visibility="{Binding EsSeccionRoles, Converter={StaticResource BoolToVis}}"
+                                Height="36" Background="#090D14" BorderBrush="#243244" BorderThickness="1" CornerRadius="8" Padding="10,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="🔍" Foreground="#6C7C93" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Filtrar rol por nombre..." Foreground="#6C7C93" FontSize="11.5" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtSRoles}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="TxtSRoles" Grid.Column="1" Text="{Binding SearchRoles, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center"/>
+                            </Grid>
+                        </Border>
 
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="NOMBRE DEL MÓDULO "
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding NuevoModuloNombre, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource DarkFormTextBoxStyle}"
-                                     MaxLength="50"/>
-                        </StackPanel>
+                        <!-- BUSCADOR MÓDULOS -->
+                        <Border Visibility="{Binding EsSeccionModulos, Converter={StaticResource BoolToVis}}"
+                                Height="36" Background="#090D14" BorderBrush="#243244" BorderThickness="1" CornerRadius="8" Padding="10,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="🔍" Foreground="#6C7C93" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Filtrar módulo por nombre..." Foreground="#6C7C93" FontSize="11.5" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtSMod}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="TxtSMod" Grid.Column="1" Text="{Binding SearchModulos, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center"/>
+                            </Grid>
+                        </Border>
 
-                        <CheckBox Grid.Column="3"
-                                  IsChecked="{Binding NuevoModuloEstado, Mode=TwoWay}"
-                                  Content="Activo"
-                                  Foreground="#1ED760"
-                                  FontWeight="SemiBold"
-                                  VerticalAlignment="Bottom"
-                                  Margin="0,0,0,9"/>
+                        <!-- BUSCADOR PERMISOS -->
+                        <Border Visibility="{Binding EsSeccionPermisos, Converter={StaticResource BoolToVis}}"
+                                Height="36" Background="#090D14" BorderBrush="#243244" BorderThickness="1" CornerRadius="8" Padding="10,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="🔍" Foreground="#6C7C93" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Filtrar módulo en matriz..." Foreground="#6C7C93" FontSize="11.5" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtSPerm}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="TxtSPerm" Grid.Column="1" Text="{Binding SearchPermisos, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center"/>
+                            </Grid>
+                        </Border>
 
-                        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Bottom">
-                            <Button Content="Cancelar"
-                                    Visibility="{Binding CancelarModuloVisibility}"
-                                    Command="{Binding CancelarEdicionModuloCommand}"
-                                    Style="{StaticResource NeonOutlineButtonStyle}"
-                                    Margin="0,0,8,0"/>
-                            <Button Content="{Binding TextoBotonModulo}"
-                                    Command="{Binding GuardarModuloCommand}"
-                                    Style="{StaticResource NeonOutlineButtonStyle}"/>
+                        <!-- CONTADOR DE REGISTROS -->
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Visibility="{Binding EsSeccionRoles, Converter={StaticResource BoolToVis}}"
+                                       Text="{Binding TotalRolesTexto}" Foreground="{StaticResource AccentBrush}" FontSize="11.5" FontWeight="SemiBold"/>
+                            <TextBlock Visibility="{Binding EsSeccionModulos, Converter={StaticResource BoolToVis}}"
+                                       Text="{Binding TotalModulosTexto}" Foreground="{StaticResource AccentBrush}" FontSize="11.5" FontWeight="SemiBold"/>
+                            <TextBlock Visibility="{Binding EsSeccionPermisos, Converter={StaticResource BoolToVis}}"
+                                       Text="{Binding TotalPermisosTexto}" Foreground="{StaticResource AccentBrush}" FontSize="11.5" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Grid>
 
-                    <!-- Lista / Tabla de Módulos -->
-                    <Border Grid.Row="1"
-                            BorderBrush="#243447"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            ClipToBounds="True">
-                        <DataGrid ItemsSource="{Binding Modulos}"
-                                  AutoGenerateColumns="False"
-                                  IsReadOnly="True"
-                                  CanUserAddRows="False"
-                                  CanUserDeleteRows="False"
-                                  HeadersVisibility="Column"
-                                  GridLinesVisibility="None"
-                                  Background="#0F1622"
-                                  BorderThickness="0"
-                                  RowHeaderWidth="0"
-                                  ColumnHeaderStyle="{StaticResource MiniGridHeader}"
-                                  RowStyle="{StaticResource MiniGridRow}"
-                                  CellStyle="{StaticResource MiniGridCell}"
-                                  MaxHeight="240">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="ID" Binding="{Binding ModuloId}" Width="0.5*" MinWidth="55"/>
-                                <DataGridTextColumn Header="NOMBRE DEL MÓDULO" Binding="{Binding Nombre}" Width="3.5*" MinWidth="250"/>
+                    <!-- TABLA ACTIVA (SIN SCROLLVIEWER) -->
+                    <Grid Grid.Row="1">
 
-                                <!-- ESTADO DELGADO -->
-                                <DataGridTemplateColumn Header="ESTADO" Width="1.0*" MinWidth="105">
+                        <!-- 1. TABLA ROLES -->
+                        <DataGrid Visibility="{Binding EsSeccionRoles, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding Roles}"
+                                  Style="{StaticResource NoScrollGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding PerfilId}" Width="60"/>
+                                <DataGridTextColumn Header="Nombre del Rol" Binding="{Binding Nombre}" Width="1.4*"/>
+                                <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="2.2*"/>
+                                <DataGridTemplateColumn Header="Estado" Width="105">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border CornerRadius="10"
@@ -533,9 +756,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock FontSize="10"
-                                                           FontWeight="SemiBold"
-                                                           VerticalAlignment="Center">
+                                                <TextBlock FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Text" Value="● Activo"/>
@@ -553,192 +774,175 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-
-                                <!-- ACCIONES (EDITAR / ACTIVAR-DESACTIVAR / ELIMINAR) -->
-                                <DataGridTemplateColumn Header="ACCIONES" Width="1.1*" MinWidth="125">
+                                <DataGridTemplateColumn Header="Acciones" Width="125">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Button Content="✎"
-                                                        Width="32" Height="32" FontSize="15" FontWeight="Bold" Padding="0" Margin="2,0"
-                                                        Foreground="#00DCE5" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.EditarModuloCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Editar módulo"/>
-
-                                                <Button Content="⊘"
-                                                        Width="32" Height="32" FontSize="15" FontWeight="Bold" Padding="0" Margin="2,0"
-                                                        Foreground="#FFB74D" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.AlternarEstadoModuloCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Activar / Desactivar módulo"/>
-
-                                                <Button Content="🗑"
-                                                        Width="32" Height="32" FontSize="14" Padding="0" Margin="2,0"
-                                                        Foreground="#FF6B7A" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                        Command="{Binding DataContext.EliminarModuloCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip="Eliminar módulo"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="✎" Style="{StaticResource RowActionBtnStyle}" Foreground="#00DCE5" ToolTip="Editar rol"
+                                                        Command="{Binding DataContext.EditarRolCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="⊘" Style="{StaticResource RowActionBtnStyle}" Foreground="#FFB74D" Margin="6,0,0,0" ToolTip="Activar / Desactivar rol"
+                                                        Command="{Binding DataContext.AlternarEstadoRolCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource RowActionBtnStyle}" Foreground="#FF6B7A" Margin="6,0,0,0" ToolTip="Eliminar rol"
+                                                        Command="{Binding DataContext.EliminarRolCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                    </Border>
+
+                        <!-- 2. TABLA MÓDULOS -->
+                        <DataGrid Visibility="{Binding EsSeccionModulos, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding Modulos}"
+                                  Style="{StaticResource NoScrollGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding ModuloId}" Width="65"/>
+                                <DataGridTextColumn Header="Nombre del Módulo" Binding="{Binding Nombre}" Width="2.5*"/>
+                                <DataGridTemplateColumn Header="Estado" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="10"
+                                                    Padding="9,2"
+                                                    BorderThickness="1"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#142C20"/>
+                                                        <Setter Property="BorderBrush" Value="#1E5238"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Estado}" Value="False">
+                                                                <Setter Property="Background" Value="#2D1C23"/>
+                                                                <Setter Property="BorderBrush" Value="#5C2B3A"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="● Activo"/>
+                                                            <Setter Property="Foreground" Value="#1ED760"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Estado}" Value="False">
+                                                                    <Setter Property="Text" Value="● Inactivo"/>
+                                                                    <Setter Property="Foreground" Value="#FF8290"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Acciones" Width="125">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="✎" Style="{StaticResource RowActionBtnStyle}" Foreground="#00DCE5" ToolTip="Editar módulo"
+                                                        Command="{Binding DataContext.EditarModuloCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="⊘" Style="{StaticResource RowActionBtnStyle}" Foreground="#FFB74D" Margin="6,0,0,0" ToolTip="Activar / Desactivar módulo"
+                                                        Command="{Binding DataContext.AlternarEstadoModuloCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource RowActionBtnStyle}" Foreground="#FF6B7A" Margin="6,0,0,0" ToolTip="Eliminar módulo"
+                                                        Command="{Binding DataContext.EliminarModuloCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- 3. TABLA MATRIZ DE PERMISOS -->
+                        <DataGrid Visibility="{Binding EsSeccionPermisos, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding MatrizPermisos}"
+                                  Style="{StaticResource NoScrollGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="MÓDULO DEL SISTEMA" Width="2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="26" Height="26" Background="#102A36" BorderBrush="#1E4B5C" BorderThickness="1" CornerRadius="6" Margin="0,0,12,0">
+                                                    <TextBlock Text="⊞" Foreground="{StaticResource AccentBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding ModuloNombre}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="VER / LECTURA" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding PuedeVer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="CREAR / REGISTRAR" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding PuedeCrear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="EDITAR / MODIFICAR" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding PuedeEditar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="ELIMINAR" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding PuedeEliminar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                    </Grid>
+
+                    <!-- PIE CON PAGINACIÓN (ELIMINA LA NECESIDAD DE SCROLL) -->
+                    <StackPanel Grid.Row="2"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Margin="0,12,0,0">
+                        <Button Content="◀ Anterior"
+                                Style="{StaticResource PagerBtnStyle}"
+                                IsEnabled="{Binding PuedeRetrocederPagina}"
+                                Command="{Binding PaginaAnteriorCommand}"/>
+
+                        <TextBlock Text="{Binding TextoPaginacionActual}"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="14,0"/>
+
+                        <Button Content="Siguiente ▶"
+                                Style="{StaticResource PagerBtnStyle}"
+                                IsEnabled="{Binding PuedeAvanzarPagina}"
+                                Command="{Binding PaginaSiguienteCommand}"/>
+                    </StackPanel>
+
                 </Grid>
             </Border>
 
-            <!-- ========================================================== -->
-            <!-- 3. BLOQUE INFERIOR: MATRIZ DE PERMISOS POR ROL Y MÓDULO    -->
-            <!-- ========================================================== -->
-            <StackPanel Grid.Row="3" Margin="28,0,28,28">
-
-                <Grid Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="3. Matriz de Permisos"
-                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="20"
-                                   FontWeight="Bold"/>
-                        <TextBlock Text="{Binding RolSeleccionadoResumen}"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   FontSize="12"
-                                   Margin="0,4,0,0"/>
-                    </StackPanel>
-
-                    <Border Grid.Column="1"
-                            Background="{StaticResource PanelBrush}"
-                            BorderBrush="{StaticResource BorderBrushDark}"
-                            BorderThickness="1"
-                            CornerRadius="10"
-                            Padding="14,10"
-                            VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Seleccionar Rol:"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontFamily="Consolas"
-                                       FontSize="11.5"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,10,0"/>
-
-                            <ComboBox Width="250"
-                                      Height="36"
-                                      Style="{StaticResource DarkComboBox}"
-                                      ItemsSource="{Binding Roles}"
-                                      DisplayMemberPath="Nombre"
-                                      SelectedValuePath="PerfilId"
-                                      SelectedValue="{Binding PerfilSeleccionadoId, Mode=TwoWay}"
-                                      Margin="0,0,14,0"/>
-
-                            <Button Content="Seleccionar Todo / Desmarcar Todo"
-                                    Command="{Binding AlternarTodosPermisosCommand}"
-                                    Style="{StaticResource NeonOutlineButtonStyle}"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        ClipToBounds="True">
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- CABECERA -->
-                        <Border Grid.Row="0"
-                                Background="#151D29"
-                                BorderBrush="{StaticResource BorderBrushDark}"
-                                BorderThickness="0,0,0,1"
-                                Padding="22,14">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2.4*"/>
-                                    <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="1*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0" Text="MÓDULO DEL SISTEMA" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
-                                <TextBlock Grid.Column="1" Text="VER / LECTURA" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Column="2" Text="CREAR / REGISTRAR" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Column="3" Text="EDITAR / MODIFICAR" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Column="4" Text="ELIMINAR" Foreground="{StaticResource MutedTextBrush}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- FILAS DINÁMICAS DE MÓDULOS -->
-                        <ItemsControl Grid.Row="1" ItemsSource="{Binding MatrizPermisos}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="#101722"
-                                            BorderBrush="{StaticResource BorderBrushDark}"
-                                            BorderThickness="0,0,0,1"
-                                            Padding="22,14">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2.4*"/>
-                                                <ColumnDefinition Width="1*"/>
-                                                <ColumnDefinition Width="1*"/>
-                                                <ColumnDefinition Width="1*"/>
-                                                <ColumnDefinition Width="1*"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="28" Height="28" Background="#102A36" BorderBrush="#1E4B5C" BorderThickness="1" CornerRadius="6" Margin="0,0,14,0">
-                                                    <TextBlock Text="⊞" Foreground="{StaticResource AccentBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock Text="{Binding ModuloNombre}"
-                                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                                           FontSize="12.5"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"/>
-                                            </StackPanel>
-
-                                            <CheckBox Grid.Column="1"
-                                                      IsChecked="{Binding PuedeVer, Mode=TwoWay}"
-                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
-
-                                            <CheckBox Grid.Column="2"
-                                                      IsChecked="{Binding PuedeCrear, Mode=TwoWay}"
-                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
-
-                                            <CheckBox Grid.Column="3"
-                                                      IsChecked="{Binding PuedeEditar, Mode=TwoWay}"
-                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
-
-                                            <CheckBox Grid.Column="4"
-                                                      IsChecked="{Binding PuedeEliminar, Mode=TwoWay}"
-                                                      Style="{StaticResource PermissionNeonSwitchStyle}"/>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <!-- PIE DE TABLA -->
-                        <Border Grid.Row="2"
-                                Background="#0F1620"
-                                Padding="22,16">
-                            <Button Content="Guardar Cambios de Permisos"
-                                    HorizontalAlignment="Right"
-                                    Command="{Binding GuardarPermisosCommand}"
-                                    Style="{StaticResource NeonPrimaryButtonStyle}"/>
-                        </Border>
-                    </Grid>
-                </Border>
-            </StackPanel>
         </Grid>
-    </ScrollViewer>
+    </Grid>
 </UserControl>
