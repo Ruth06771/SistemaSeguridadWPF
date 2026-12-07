@@ -1,319 +1,655 @@
 ﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Pages.DashboardPage"
-             xmlns:components="clr-namespace:SistemaDeSeguridadWPF.Views.Components"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{StaticResource BackgroundBrush}">
+             Background="{StaticResource BackgroundBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <!-- SCROLLBAR DISCRETO -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="MinWidth" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#3B4F6B" CornerRadius="3" Margin="1,2"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TARJETA KPI CLARA ELEVADA -->
+        <Style x:Key="LightElevatedKpiCard" TargetType="Border">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1F2D42" Offset="0"/>
+                        <GradientStop Color="#182334" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#314663"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+
+        <!-- PANEL CLARO ELEVADO -->
+        <Style x:Key="LightElevatedPanel" TargetType="Border">
+            <Setter Property="Background" Value="#182334"/>
+            <Setter Property="BorderBrush" Value="#2D405B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+
+        <!-- PILL DE FILTRO EN TABLAS -->
+        <Style x:Key="DashFilterPill" TargetType="RadioButton">
+            <Setter Property="Background" Value="#223147"/>
+            <Setter Property="Foreground" Value="#B8C7DC"/>
+            <Setter Property="BorderBrush" Value="#354B6B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="11,5"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#164652"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#22E6EE"/>
+                                <Setter Property="Foreground" Value="#5CF2F8"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A3C57"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TARJETA BOTÓN DE ACCIÓN RÁPIDA CLARA -->
+        <Style x:Key="LightQuickActionBtn" TargetType="Button">
+            <Setter Property="Background" Value="#202E44"/>
+            <Setter Property="BorderBrush" Value="#344A6A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,11"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#283A56"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#22E6EE"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TABLAS CON FONDO CLARO ELEVADO -->
+        <Style x:Key="DashGridHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#1E2B3E"/>
+            <Setter Property="Foreground" Value="#A5B8D0"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="14,11"/>
+            <Setter Property="BorderBrush" Value="#2E415B"/>
+            <Setter Property="BorderThickness" Value="0,1,0,1"/>
+        </Style>
+
+        <Style x:Key="DashGridRow" TargetType="DataGridRow">
+            <Setter Property="Background" Value="#182334"/>
+            <Setter Property="Foreground" Value="#F1F5F9"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="BorderBrush" Value="#25354C"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#213047"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DashGridCell" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
 
-        <Grid Margin="10,10,10,20">
-            <!-- Agranda proporcionalmente las tarjetas StatisticCard, AlertCard, tablas y fuentes -->
-            <Grid.LayoutTransform>
-                <ScaleTransform ScaleX="1.15" ScaleY="1.15"/>
-            </Grid.LayoutTransform>
-
+        <Grid Margin="24,18,24,24">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- ================================= -->
-            <!-- BIENVENIDA -->
-            <!-- ================================= -->
-            <StackPanel Grid.Row="0"
-                        Margin="0,0,0,22">
-
-                <TextBlock Text="Bienvenido, Administrador"
-                           Foreground="{StaticResource PrimaryTextBrush}"
-                           FontSize="28"
-                           FontWeight="Bold"/>
-
-                <TextBlock Text="Panel general de gestión y supervisión."
-                           Foreground="{StaticResource AccentBrush}"
-                           FontSize="13"
-                           Margin="0,5,0,0"/>
-
-            </StackPanel>
-
-            <!-- ================================= -->
-            <!-- TARJETAS ESTADÍSTICAS -->
-            <!-- ================================= -->
-            <Grid Grid.Row="1"
-                  Margin="0,0,0,20">
-
+            <!-- ========================================================== -->
+            <!-- 0. HEADER EJECUTIVO                                        -->
+            <!-- ========================================================== -->
+            <Grid Grid.Row="0" Margin="0,0,0,18">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <components:StatisticCard
-                    Grid.Column="0"
-                    Margin="0,0,8,0"
-                    Title="ALERTAS ACTIVAS DEL DÍA"
-                    Value="{Binding AlertasActivas}"
-                    Description="Requieren atención"
-                    AccentColor="#FF5C70"/>
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Resumen General del Sistema UEB"
+                                   Foreground="#FFFFFF"
+                                   FontSize="23"
+                                   FontWeight="Bold"/>
+                       
+                    </StackPanel>
 
-                <components:StatisticCard
-                    Grid.Column="1"
-                    Margin="4,0"
-                    Title="ACCESOS DENEGADOS"
-                    Value="{Binding AccesosDenegados}"
-                    Description="Intentos registrados"
-                    AccentColor="#FFB547"/>
+                    <TextBlock Margin="0,5,0,0" Foreground="#A5B8D0" FontSize="12">
+                        <Run Text="{Binding FechaActualTexto}"/>
+                        <Run Text="  •  "/>
+                        <Run Text="{Binding SubtituloSistemaTexto}" Foreground="#38F2FA" FontWeight="SemiBold"/>
+                    </TextBlock>
+                </StackPanel>
 
-                <components:StatisticCard
-                    Grid.Column="2"
-                    Margin="4,0"
-                    Title="ACCESOS TOTALES DEL DÍA"
-                    Value="{Binding AccesosTotales}"
-                    Description="Registros de acceso"
-                    AccentColor="#00DCE5"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding UltimaActualizacionTexto}"
+                               Foreground="#93A8C4"
+                               FontFamily="Consolas"
+                               FontSize="11"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"/>
 
-                <components:StatisticCard
-                    Grid.Column="3"
-                    Margin="8,0,0,0"
-                    Title="LABORATORIOS OCUPADOS"
-                    Value="{Binding LaboratoriosOcupados}"
-                    Description="Laboratorios en uso"
-                    AccentColor="#FFB547"/>
-
+                  
+                </StackPanel>
             </Grid>
 
-            <!-- ================================= -->
-            <!-- ESTADO DE AULAS Y LABORATORIOS -->
-            <!-- ================================= -->
-            <Border Grid.Row="2"
-                    Style="{StaticResource CardContainer}"
-                    Margin="0,0,0,20">
+            <!-- ========================================================== -->
+            <!-- 1. TARJETAS KPI: PERSONAS, GRUPOS, ACCESOS E INFRAESTRUCTURA -->
+            <!-- ========================================================== -->
+            <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,18">
 
-                <Grid>
-
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- ENCABEZADO -->
-                    <Grid Grid.Row="0"
-                          Margin="0,0,0,15">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Text="Estado de Aulas y Laboratorios"
-                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
-
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-
-                            <TextBlock Text="● Disponible"
-                                       Foreground="#00D68F"
-                                       FontSize="11"
-                                       Margin="6,0"/>
-
-                            <TextBlock Text="● En Clase"
-                                       Foreground="#38BDF8"
-                                       FontSize="11"
-                                       Margin="6,0"/>
-
-                            <TextBlock Text="● Ocupado / Reservado"
-                                       Foreground="#FFB547"
-                                       FontSize="11"
-                                       Margin="6,0"/>
-
-                        </StackPanel>
-
+                <!-- KPI 1: PERSONAS REGISTRADAS -->
+                <Border Style="{StaticResource LightElevatedKpiCard}"
+                        Margin="0,0,10,0"
+                        ClipToBounds="True"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="KpiPersonas_MouseLeftButtonUp">
+                    <Grid>
+                        <Border Height="3.5" Background="#22E6EE" VerticalAlignment="Top"/>
+                        <Grid Margin="18,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="PADRÓN DE PERSONAS" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding TotalPersonasKpi}" Foreground="#FFFFFF" FontSize="29" FontWeight="Bold" Margin="0,5,0,2"/>
+                                <TextBlock Text="{Binding DesglosePersonasSubtitulo}" Foreground="#38F2FA" FontSize="11" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="44" Height="44" CornerRadius="11" Background="#163F4C" BorderBrush="#286E82" BorderThickness="1" VerticalAlignment="Top">
+                                <TextBlock Text="👥" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
                     </Grid>
+                </Border>
 
-                    <!-- TABLA -->
-                    <DataGrid Grid.Row="1"
-                              Style="{StaticResource AdminDataGrid}"
-                              ColumnHeaderStyle="{StaticResource AdminDataGridHeader}"
-                              RowStyle="{StaticResource AdminDataGridRow}"
-                              CellStyle="{StaticResource AdminDataGridCell}"
-                              Height="210"
-                              ItemsSource="{Binding Laboratorios}"
-                              IsReadOnly="True"
-                              CanUserSortColumns="True">
+                <!-- KPI 2: GRUPOS CREADOS -->
+                <Border Style="{StaticResource LightElevatedKpiCard}"
+                        Margin="5,0,5,0"
+                        ClipToBounds="True"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="KpiGrupos_MouseLeftButtonUp">
+                    <Grid>
+                        <Border Height="3.5" Background="#5CC8FF" VerticalAlignment="Top"/>
+                        <Grid Margin="18,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="GRUPOS REGISTRADOS" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding TotalGruposKpi}" Foreground="#66CEFF" FontSize="29" FontWeight="Bold" Margin="0,5,0,2"/>
+                                <TextBlock Text="{Binding DesgloseGruposSubtitulo}" Foreground="#CBD5E1" FontSize="11"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="44" Height="44" CornerRadius="11" Background="#193A57" BorderBrush="#2D6799" BorderThickness="1" VerticalAlignment="Top">
+                                <TextBlock Text="◈" Foreground="#66CEFF" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
 
-                        <DataGrid.Columns>
+                <!-- KPI 3: TOTAL ACCESOS HISTÓRICOS / DENEGADOS -->
+                <Border Style="{StaticResource LightElevatedKpiCard}"
+                        Margin="5,0,5,0"
+                        ClipToBounds="True"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="KpiAccesos_MouseLeftButtonUp">
+                    <Grid>
+                        <Border Height="3.5" Background="#1EE69B" VerticalAlignment="Top"/>
+                        <Grid Margin="18,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="HISTORIAL DE ACCESOS" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding TotalAccesosHistoricosKpi}" Foreground="#1EE69B" FontSize="29" FontWeight="Bold" Margin="0,5,0,2"/>
+                                <TextBlock Text="{Binding DesgloseAccesosSubtitulo}" Foreground="#CBD5E1" FontSize="11"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="44" Height="44" CornerRadius="11" Background="#133A2B" BorderBrush="#237354" BorderThickness="1" VerticalAlignment="Top">
+                                <TextBlock Text="🪪" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
 
-                            <DataGridTextColumn Header="ÁREA / UBICACIÓN"
-                                                Binding="{Binding Area}"
-                                                Width="1.2*"/>
+                <!-- KPI 4: AULAS Y LECTORES -->
+                <Border Style="{StaticResource LightElevatedKpiCard}"
+                        Margin="10,0,0,0"
+                        ClipToBounds="True"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="KpiInfraestructura_MouseLeftButtonUp">
+                    <Grid>
+                        <Border Height="3.5" Background="#FFC15E" VerticalAlignment="Top"/>
+                        <Grid Margin="18,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="AULAS / LECTORES" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding InfraestructuraKpi}" Foreground="#FFCA73" FontSize="29" FontWeight="Bold" Margin="0,5,0,2"/>
+                                <TextBlock Text="{Binding DesgloseInfraestructuraSubtitulo}" Foreground="#CBD5E1" FontSize="11"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="44" Height="44" CornerRadius="11" Background="#453218" BorderBrush="#87602A" BorderThickness="1" VerticalAlignment="Top">
+                                <TextBlock Text="🏫" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
 
-                            <DataGridTextColumn Header="ESTADO ACTUAL"
-                                                Binding="{Binding Estado}"
-                                                Width="1.1*"/>
+            </UniformGrid>
 
-                            <DataGridTextColumn Header="MATERIA / EVENTO"
-                                                Binding="{Binding Materia}"
-                                                Width="1.2*"/>
-
-                            <DataGridTextColumn Header="DOCENTE / RESPONSABLE"
-                                                Binding="{Binding Docente}"
-                                                Width="1.2*"/>
-
-                            <DataGridTextColumn Header="AFORO / CAPACIDAD"
-                                                Binding="{Binding Capacidad}"
-                                                Width="1*"/>
-
-                        </DataGrid.Columns>
-
-                    </DataGrid>
-
-                </Grid>
-
-            </Border>
-
-            <!-- ================================= -->
-            <!-- PANEL INFERIOR -->
-            <!-- ================================= -->
-            <Grid Grid.Row="3">
-
+            <!-- ========================================================== -->
+            <!-- 2. CUERPO PRINCIPAL: GRUPOS + PERSONAS (IZQ) / ACCESOS (DER) -->
+            <!-- ========================================================== -->
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.8*"/>
+                    <ColumnDefinition Width="1.85*"/>
+                    <ColumnDefinition Width="18"/>
                     <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- ÚLTIMOS ACCESOS -->
-                <Border Grid.Column="0"
-                        Style="{StaticResource CardContainer}"
-                        Margin="0,0,10,0">
+                <!-- COLUMNA IZQUIERDA -->
+                <StackPanel Grid.Column="0">
 
-                    <Grid>
+                    <!-- TABLA 1: RESUMEN DE GRUPOS Y DOCENTES A CARGO -->
+                    <Border Style="{StaticResource LightElevatedPanel}"
+                            Margin="0,0,0,18"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="18,14">
+                                <TextBlock Text="Resumen de Grupos y Docentes a Cargo"
+                                           Foreground="#FFFFFF"
+                                           FontSize="15.5"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"/>
 
-                        <TextBlock Text="Últimos Accesos"
-                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,15"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton Content="Todos" GroupName="FiltroGrupo" IsChecked="True"
+                                                 Command="{Binding FiltrarGruposCommand}" CommandParameter="Todos"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                    <RadioButton Content="Académicos" GroupName="FiltroGrupo"
+                                                 Command="{Binding FiltrarGruposCommand}" CommandParameter="Académicos"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                    <RadioButton Content="Externos" GroupName="FiltroGrupo"
+                                                 Command="{Binding FiltrarGruposCommand}" CommandParameter="Externos"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                </StackPanel>
+                            </Grid>
 
-                        <DataGrid Grid.Row="1"
-                                  Style="{StaticResource AdminDataGrid}"
-                                  ColumnHeaderStyle="{StaticResource AdminDataGridHeader}"
-                                  RowStyle="{StaticResource AdminDataGridRow}"
-                                  CellStyle="{StaticResource AdminDataGridCell}"
-                                  Height="195"
-                                  ItemsSource="{Binding UltimosAccesos}"
-                                  IsReadOnly="True">
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding GruposResumen}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="None"
+                                      MaxHeight="230"
+                                      Background="#182334"
+                                      BorderThickness="0"
+                                      RowHeaderWidth="0"
+                                      ColumnHeaderStyle="{StaticResource DashGridHeader}"
+                                      RowStyle="{StaticResource DashGridRow}"
+                                      CellStyle="{StaticResource DashGridCell}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="GRUPO" Width="1.35*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding NombreGrupo}" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                            <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="TIPO" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{Binding BadgeBg}"
+                                                        BorderBrush="{Binding BadgeBorder}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="11"
+                                                        Padding="10,3"
+                                                        HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding TipoGrupo}" Foreground="{Binding BadgeFg}" FontSize="10.5" FontWeight="Bold"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="USUARIO"
-                                                    Binding="{Binding Usuario}"
-                                                    Width="*"/>
+                                    <DataGridTemplateColumn Header="MATERIA / ACTIVIDAD" Width="1.3*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding MateriaActividad}" Foreground="#DCE6F2" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="FECHA / HORA"
-                                                    Binding="{Binding FechaHora}"
-                                                    Width="120"/>
+                                    <DataGridTemplateColumn Header="DOCENTE / LÍDER" Width="1.3*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DocenteResponsable}" Foreground="#38F2FA" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="AULA"
-                                                    Binding="{Binding Aula}"
-                                                    Width="*"/>
+                                    <DataGridTemplateColumn Header="INTEGRANTES" Width="95">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CantidadIntegrantes}" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="11" FontWeight="Bold"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
 
-                                <DataGridTextColumn Header="RESULTADO"
-                                                    Binding="{Binding Resultado}"
-                                                    Width="110"/>
+                    <!-- TABLA 2: RESUMEN DE PERSONAS Y ÚLTIMO ACCESO -->
+                    <Border Style="{StaticResource LightElevatedPanel}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            </DataGrid.Columns>
+                            <Grid Grid.Row="0" Margin="18,14">
+                                <TextBlock Text="Resumen de Personas Registradas y Actividad"
+                                           Foreground="#FFFFFF"
+                                           FontSize="15.5"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"/>
 
-                        </DataGrid>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton Content="Todos" GroupName="FiltroPersona" IsChecked="True"
+                                                 Command="{Binding FiltrarPersonasCommand}" CommandParameter="Todos"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                    <RadioButton Content="Docentes" GroupName="FiltroPersona"
+                                                 Command="{Binding FiltrarPersonasCommand}" CommandParameter="Docentes"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                    <RadioButton Content="Estudiantes" GroupName="FiltroPersona"
+                                                 Command="{Binding FiltrarPersonasCommand}" CommandParameter="Estudiantes"
+                                                 Style="{StaticResource DashFilterPill}"/>
+                                </StackPanel>
+                            </Grid>
 
-                    </Grid>
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding PersonasResumen}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="None"
+                                      MaxHeight="225"
+                                      Background="#182334"
+                                      BorderThickness="0"
+                                      RowHeaderWidth="0"
+                                      ColumnHeaderStyle="{StaticResource DashGridHeader}"
+                                      RowStyle="{StaticResource DashGridRow}"
+                                      CellStyle="{StaticResource DashGridCell}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="PERSONA" Width="1.35*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding NombreCompleto}" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                </Border>
+                                    <DataGridTemplateColumn Header="CARNET / CI" Width="95">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Carnet}" Foreground="#B8C7DC" FontFamily="Consolas" FontSize="11"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                <!-- PANEL DERECHO -->
-                <Grid Grid.Column="1">
+                                    <DataGridTemplateColumn Header="ROL" Width="105">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{Binding RolBg}" CornerRadius="8" Padding="9,3" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding TipoPersona}" Foreground="{Binding RolFg}" FontSize="10.5" FontWeight="Bold"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                                    <DataGridTemplateColumn Header="GRUPOS" Width="90">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding GruposAsignados}" Foreground="#DCE6F2" FontSize="11.5"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                    <!-- ACCIONES RÁPIDAS -->
-                    <Border Grid.Row="0"
-                            Style="{StaticResource CardContainer}"
-                            Margin="0,0,0,10">
+                                    <DataGridTemplateColumn Header="ÚLTIMA MARCACIÓN" Width="1.45*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding UltimoAcceso}" Foreground="#A5B8D0" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </StackPanel>
 
+                <!-- COLUMNA DERECHA: NAVEGACIÓN RÁPIDA + ÚLTIMOS INTENTOS DENEGADOS -->
+                <StackPanel Grid.Column="2">
+
+                    <!-- ACCESOS DIRECTOS -->
+                    <Border Style="{StaticResource LightElevatedPanel}"
+                            Padding="16"
+                            Margin="0,0,0,18">
                         <StackPanel>
-
-                            <TextBlock Text="Acciones Rápidas"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
+                            <TextBlock Text="Accesos Directos"
+                                       Foreground="#FFFFFF"
                                        FontSize="15"
-                                       FontWeight="SemiBold"
+                                       FontWeight="Bold"
                                        Margin="0,0,0,12"/>
 
-                            <Button Content="Registrar Nueva Persona"
-                                    Style="{StaticResource SecondaryButton}"
-                                    HorizontalAlignment="Stretch"
-                                    Height="38"
-                                    Margin="0,4"/>
+                            <Button Click="BtnIrPersonas_Click" Style="{StaticResource LightQuickActionBtn}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="9" Background="#163F4C" BorderBrush="#286E82" BorderThickness="1" Margin="0,0,12,0">
+                                        <TextBlock Text="👤" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Gestionar Personas" Foreground="#FFFFFF" FontSize="12.5" FontWeight="Bold"/>
+                                        <TextBlock Text="Docentes, estudiantes y tarjetas RFID" Foreground="#A5B8D0" FontSize="10.5"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="›" Foreground="#38F2FA" FontSize="19" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                            <Button Content="Registrar Nuevo Acceso"
-                                    Style="{StaticResource SecondaryButton}"
-                                    HorizontalAlignment="Stretch"
-                                    Height="38"
-                                    Margin="0,4"/>
+                            <Button Click="BtnIrGrupos_Click" Style="{StaticResource LightQuickActionBtn}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="9" Background="#193A57" BorderBrush="#2D6799" BorderThickness="1" Margin="0,0,12,0">
+                                        <TextBlock Text="◈" Foreground="#66CEFF" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Grupos y Asignaciones" Foreground="#FFFFFF" FontSize="12.5" FontWeight="Bold"/>
+                                        <TextBlock Text="Integrantes, docentes líderes y materias" Foreground="#A5B8D0" FontSize="10.5"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="›" Foreground="#66CEFF" FontSize="19" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                            <Button Content="Bloqueo de Emergencia"
-                                    Style="{StaticResource DangerButton}"
-                                    HorizontalAlignment="Stretch"
-                                    Height="38"
-                                    Margin="0,4"/>
-
+                            <Button Click="BtnIrReportes_Click" Style="{StaticResource LightQuickActionBtn}" Margin="0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="9" Background="#133A2B" BorderBrush="#237354" BorderThickness="1" Margin="0,0,12,0">
+                                        <TextBlock Text="📊" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Reportes y Asistencia" Foreground="#FFFFFF" FontSize="12.5" FontWeight="Bold"/>
+                                        <TextBlock Text="Historial de accesos, clases y reservas" Foreground="#A5B8D0" FontSize="10.5"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="›" Foreground="#1EE69B" FontSize="19" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
                         </StackPanel>
-
                     </Border>
 
-                    <!-- ALERTAS -->
-                    <Border Grid.Row="1"
-                            Style="{StaticResource CardContainer}">
-
+                    <!-- ÚLTIMOS INTENTOS DENEGADOS (CLIC REDIRIGE A SEGURIDAD / HISTORIAL) -->
+                    <Border Style="{StaticResource LightElevatedPanel}"
+                            Padding="16">
                         <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <TextBlock Text="Últimos Intentos Denegados"
+                                           Foreground="#FFFFFF"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"/>
 
-                            <components:AlertCard
-                                Title="Ingreso Denegado"
-                                Description="LAB-HARDWARE · Intento de acceso rechazado"
-                                Time="Hace 2 minutos"
-                                AlertColor="#FF5C70"
-                                Margin="0,4"/>
+                                <Button Click="BtnIrSeguridadDenegados_Click"
+                                        HorizontalAlignment="Right"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="#38F2FA"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand">
+                                    <TextBlock Text="Ver todo →" TextDecorations="Underline"/>
+                                </Button>
+                            </Grid>
 
-                            <components:AlertCard
-                                Title="Usuario Inhabilitado"
-                                Description="Acceso Principal · Usuario sin autorización"
-                                Time="Hace 15 minutos"
-                                AlertColor="#FFB547"
-                                Margin="0,4"/>
-
+                            <ItemsControl ItemsSource="{Binding AlertasRecientes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Click="BtnIrSeguridadDenegados_Click"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Padding="0"
+                                                Margin="0,0,0,9"
+                                                HorizontalContentAlignment="Stretch"
+                                                Cursor="Hand">
+                                            <Border Background="#202E44"
+                                                    BorderBrush="#334866"
+                                                    BorderThickness="1"
+                                                    CornerRadius="9"
+                                                    Padding="12,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="4"/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Background="{Binding AlertColor}" CornerRadius="2"/>
+                                                    <StackPanel Grid.Column="2">
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding Title}" Foreground="{Binding AlertColor}" FontSize="12" FontWeight="Bold"/>
+                                                            <TextBlock Text="{Binding Time}" HorizontalAlignment="Right" Foreground="#93A8C4" FontFamily="Consolas" FontSize="10"/>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Description}" Foreground="#E2E8F0" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-
                     </Border>
 
-                </Grid>
-
+                </StackPanel>
             </Grid>
 
         </Grid>
-
     </ScrollViewer>
-
 </UserControl>

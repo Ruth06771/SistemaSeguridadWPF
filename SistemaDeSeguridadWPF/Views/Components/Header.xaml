@@ -47,19 +47,7 @@
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
 
-                <!-- NOTIFICACIONES -->
-                <Button Background="Transparent"
-                        BorderThickness="0"
-                        Padding="10"
-                        Cursor="Hand"
-                        ToolTip="Notificaciones">
-
-                    <ui:SymbolIcon Symbol="Alert24"
-                                   FontSize="20"
-                                   Foreground="{StaticResource SecondaryTextBrush}"/>
-
-                </Button>
-
+                
                 <!-- PERFIL -->
                 <StackPanel Orientation="Horizontal"
                             VerticalAlignment="Center"

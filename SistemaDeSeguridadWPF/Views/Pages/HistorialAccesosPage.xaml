@@ -360,28 +360,6 @@
                                          Tag="Buscar Persona o Carnet"
                                          Style="{StaticResource ReportFilterTextBoxStyle}"/>
 
-                                <Button Height="36"
-                                        Padding="16,0"
-                                        Margin="12,0,0,0"
-                                        Background="#222C3A"
-                                        Foreground="{StaticResource PrimaryTextBrush}"
-                                        BorderBrush="#324154"
-                                        BorderThickness="1"
-                                        FontFamily="Consolas"
-                                        FontSize="11"
-                                        FontWeight="Bold"
-                                        Cursor="Hand"
-                                        Command="{Binding FiltrarCommand}">
-                                    <Button.Resources>
-                                        <Style TargetType="Border">
-                                            <Setter Property="CornerRadius" Value="6"/>
-                                        </Style>
-                                    </Button.Resources>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="▼  " FontSize="9" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Filtrar" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
                             </StackPanel>
                         </StackPanel>
 

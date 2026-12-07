@@ -5,7 +5,7 @@
              MinWidth="950"
              FontFamily="Segoe UI">
 
-    <UserControl.Resources>
+    <UserControl.Resources> 
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <!-- ETIQUETAS -->
