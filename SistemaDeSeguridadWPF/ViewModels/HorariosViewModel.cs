@@ -4,9 +4,11 @@ using SistemaDeSeguridadWPF.MVVM;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 
 namespace SistemaDeSeguridadWPF.ViewModels
@@ -25,9 +27,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private List<HorarioGridItem> _todosLosDetalles = new();
 
         private int _detalleIdEdicion = 0;
+        private int _horarioIdEdicion = 0;
+        private bool _sincronizandoTextoArea = false;
+        private bool _sincronizandoTextoGrupo = false;
 
         public ObservableCollection<AreaComboOpcion> Areas { get; } = new();
         public ObservableCollection<GrupoComboOpcion> Grupos { get; } = new();
+        public ICollectionView AreasView { get; }
+        public ICollectionView GruposView { get; }
+
         public ObservableCollection<HorarioGridItem> HorariosFiltrados { get; } = new();
         public ObservableCollection<DiaBotonItem> DiasSemana { get; } = new();
 
@@ -37,11 +45,54 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         // 1. CONFIGURACIÓN DE CABECERA (dbo.TblHorario)
         // =========================================================
+        private string _textoBusquedaArea = string.Empty;
+        public string TextoBusquedaArea
+        {
+            get => _textoBusquedaArea;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaArea, value) && !_sincronizandoTextoArea)
+                {
+                    AreasView.Refresh();
+                    if (!IsDropDownAreaOpen)
+                        IsDropDownAreaOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownAreaOpen;
+        public bool IsDropDownAreaOpen
+        {
+            get => _isDropDownAreaOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownAreaOpen, value) && value)
+                {
+                    if (AreaSeleccionada != null && TextoBusquedaArea == AreaSeleccionada.TextoDisplay)
+                    {
+                        _sincronizandoTextoArea = true;
+                        TextoBusquedaArea = string.Empty;
+                        _sincronizandoTextoArea = false;
+                        AreasView.Refresh();
+                    }
+                }
+            }
+        }
+
         private AreaComboOpcion? _areaSeleccionada;
         public AreaComboOpcion? AreaSeleccionada
         {
             get => _areaSeleccionada;
-            set => SetProperty(ref _areaSeleccionada, value);
+            set
+            {
+                if (SetProperty(ref _areaSeleccionada, value) && value != null)
+                {
+                    _sincronizandoTextoArea = true;
+                    TextoBusquedaArea = value.TextoDisplay;
+                    _sincronizandoTextoArea = false;
+                    IsDropDownAreaOpen = false;
+                }
+            }
         }
 
         private DateTime? _fechaInicio = new DateTime(DateTime.Now.Year, 8, 1);
@@ -61,11 +112,54 @@ namespace SistemaDeSeguridadWPF.ViewModels
         // =========================================================
         // 2. DÍAS Y BLOQUES DE TIEMPO (dbo.TblDetalleHorario)
         // =========================================================
+        private string _textoBusquedaGrupo = string.Empty;
+        public string TextoBusquedaGrupo
+        {
+            get => _textoBusquedaGrupo;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaGrupo, value) && !_sincronizandoTextoGrupo)
+                {
+                    GruposView.Refresh();
+                    if (!IsDropDownGrupoOpen)
+                        IsDropDownGrupoOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownGrupoOpen;
+        public bool IsDropDownGrupoOpen
+        {
+            get => _isDropDownGrupoOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownGrupoOpen, value) && value)
+                {
+                    if (GrupoSeleccionado != null && TextoBusquedaGrupo == GrupoSeleccionado.TextoDisplay)
+                    {
+                        _sincronizandoTextoGrupo = true;
+                        TextoBusquedaGrupo = string.Empty;
+                        _sincronizandoTextoGrupo = false;
+                        GruposView.Refresh();
+                    }
+                }
+            }
+        }
+
         private GrupoComboOpcion? _grupoSeleccionado;
         public GrupoComboOpcion? GrupoSeleccionado
         {
             get => _grupoSeleccionado;
-            set => SetProperty(ref _grupoSeleccionado, value);
+            set
+            {
+                if (SetProperty(ref _grupoSeleccionado, value) && value != null)
+                {
+                    _sincronizandoTextoGrupo = true;
+                    TextoBusquedaGrupo = value.TextoDisplay;
+                    _sincronizandoTextoGrupo = false;
+                    IsDropDownGrupoOpen = false;
+                }
+            }
         }
 
         private string _diaSeleccionado = "Lunes";
@@ -97,7 +191,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _detalleIdEdicion == 0 ? "＋  Agregar Detalle" : "✓  Actualizar Detalle";
 
         // =========================================================
-        // BÚSQUEDA, FILTRO Y CONTADORES
+        // BÚSQUEDA, FILTRO Y CONTADORES DE TABLA
         // =========================================================
         private string _textoBusqueda = string.Empty;
         public string TextoBusqueda
@@ -159,6 +253,12 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _academicoDao = academicoDao ?? throw new ArgumentNullException(nameof(academicoDao));
             _materiaDao = materiaDao ?? throw new ArgumentNullException(nameof(materiaDao));
 
+            AreasView = CollectionViewSource.GetDefaultView(Areas);
+            AreasView.Filter = FiltrarAreaPredicate;
+
+            GruposView = CollectionViewSource.GetDefaultView(Grupos);
+            GruposView.Filter = FiltrarGrupoPredicate;
+
             DiasSemana.Add(new DiaBotonItem("L", "Lunes", true));
             DiasSemana.Add(new DiaBotonItem("M", "Martes", false));
             DiasSemana.Add(new DiaBotonItem("X", "Miércoles", false));
@@ -178,6 +278,36 @@ namespace SistemaDeSeguridadWPF.ViewModels
             EliminarDetalleCommand = new AsyncRelayCommand(p => EliminarDetalleAsync(p as HorarioGridItem));
 
             _ = CargarTodoAsync();
+        }
+
+        private bool FiltrarAreaPredicate(object obj)
+        {
+            if (obj is not AreaComboOpcion a) return false;
+            string q = TextoBusquedaArea?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(q)) return true;
+
+            if (AreaSeleccionada != null && q.Equals(AreaSeleccionada.TextoDisplay, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return a.AreaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   a.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   a.CodigoAula.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   a.TextoDisplay.Contains(q, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool FiltrarGrupoPredicate(object obj)
+        {
+            if (obj is not GrupoComboOpcion g) return false;
+            string q = TextoBusquedaGrupo?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(q)) return true;
+
+            if (GrupoSeleccionado != null && q.Equals(GrupoSeleccionado.TextoDisplay, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return g.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   g.GrupoCorto.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   g.MateriaNombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   g.TextoDisplay.Contains(q, StringComparison.OrdinalIgnoreCase);
         }
 
         private void ActualizarEstadoBotonesDia()
@@ -216,7 +346,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 _horariosCache = horariosTask.Result ?? new List<Horario>();
                 var detalles = detallesTask.Result ?? new List<DetalleHorario>();
 
-                // 1. Áreas / Laboratorios
+                // 1. Áreas / Laboratorios (sin auto-seleccionar al inicio)
                 int areaPreviaId = AreaSeleccionada?.AreaId ?? 0;
                 Areas.Clear();
                 foreach (var a in _areasCache)
@@ -225,12 +355,13 @@ namespace SistemaDeSeguridadWPF.ViewModels
                         a.AreaId,
                         a.Nombre,
                         a.CodigoAula,
-                        $"{a.Nombre} ({a.CodigoAula}) - Cap: {a.CapacidadMaxima}"));
+                        $"#{a.AreaId} • {a.Nombre} ({a.CodigoAula}) - Cap: {a.CapacidadMaxima}"));
                 }
-                if (Areas.Count > 0)
-                    AreaSeleccionada = Areas.FirstOrDefault(x => x.AreaId == areaPreviaId) ?? Areas[0];
+                AreaSeleccionada = areaPreviaId > 0
+                    ? Areas.FirstOrDefault(x => x.AreaId == areaPreviaId)
+                    : null;
 
-                // 2. Grupos / Asignaturas
+                // 2. Grupos / Asignaturas (sin auto-seleccionar al inicio)
                 int grupoPrevioId = GrupoSeleccionado?.GrupoId ?? 0;
                 Grupos.Clear();
                 foreach (var g in grupos)
@@ -252,8 +383,9 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                     Grupos.Add(new GrupoComboOpcion(g.GrupoId, grupoCorto, materiaNombre, display));
                 }
-                if (Grupos.Count > 0)
-                    GrupoSeleccionado = Grupos.FirstOrDefault(x => x.GrupoId == grupoPrevioId) ?? Grupos[0];
+                GrupoSeleccionado = grupoPrevioId > 0
+                    ? Grupos.FirstOrDefault(x => x.GrupoId == grupoPrevioId)
+                    : null;
 
                 // 3. Filas de Horarios Registrados
                 _todosLosDetalles = detalles
@@ -272,7 +404,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                             GrupoId = det.GrupoId,
                             Dia = det.Dia,
                             AulaNombre = area?.Nombre ?? $"Área #{hor?.AreaId}",
-                            AulaCodigo = area?.CodigoAula ?? "-",
+                            AulaCodigo = area != null ? $"ID #{area.AreaId} • {area.CodigoAula}" : "-",
                             MateriaNombre = grp?.MateriaNombre ?? $"Grupo #{det.GrupoId}",
                             GrupoTexto = grp?.GrupoCorto ?? $"G#{det.GrupoId}",
                             FechaInicio = hor?.FechaInicio ?? DateTime.Today,
@@ -299,6 +431,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 bool coincideBusqueda =
                     string.IsNullOrEmpty(q) ||
+                    h.AreaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
                     h.AulaNombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                     h.AulaCodigo.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                     h.MateriaNombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
@@ -328,13 +461,13 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 if (AreaSeleccionada == null)
                 {
-                    MessageBox.Show("Seleccione un Laboratorio / Aula.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Seleccione un Laboratorio / Aula de la lista.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
                 if (GrupoSeleccionado == null)
                 {
-                    MessageBox.Show("Seleccione un Grupo / Asignatura.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Seleccione un Grupo / Asignatura de la lista.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -352,21 +485,26 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
-                DateTime fIni = DateTime.SpecifyKind(FechaInicio.Value.Date, DateTimeKind.Utc);
-                DateTime fFin = DateTime.SpecifyKind(FechaFin.Value.Date, DateTimeKind.Utc);
+                DateTime fIni = DateTime.SpecifyKind(FechaInicio.Value.Date, DateTimeKind.Unspecified);
+                DateTime fFin = DateTime.SpecifyKind(FechaFin.Value.Date, DateTimeKind.Unspecified);
 
                 TextoResumen = "Guardando en dbo.TblHorario y dbo.TblDetalleHorario...";
 
-                // 1. Buscar o crear cabecera TblHorario
+                int horarioId;
+
                 var cabeceraExistente = _horariosCache.FirstOrDefault(h =>
                     h.AreaId == AreaSeleccionada.AreaId &&
                     h.FechaInicio.Date == fIni.Date &&
                     h.FechaFin.Date == fFin.Date);
 
-                int horarioId;
                 if (cabeceraExistente != null)
                 {
                     horarioId = cabeceraExistente.HorarioId;
+                }
+                else if (_detalleIdEdicion > 0 && _horarioIdEdicion > 0)
+                {
+                    await _horarioDao.Actualizar(new Horario(_horarioIdEdicion, AreaSeleccionada.AreaId, fIni, fFin));
+                    horarioId = _horarioIdEdicion;
                 }
                 else
                 {
@@ -381,7 +519,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     horarioId = creada.HorarioId;
                 }
 
-                // 2. Crear o actualizar TblDetalleHorario
                 var entidadDetalle = new DetalleHorario(
                     _detalleIdEdicion,
                     horarioId,
@@ -400,6 +537,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             }
             catch (Exception ex)
             {
+                TextoResumen = $"Error al guardar: {ex.Message}";
                 MessageBox.Show($"Error al guardar el horario:\n{ex.Message}", "Error API", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -409,15 +547,22 @@ namespace SistemaDeSeguridadWPF.ViewModels
             if (item == null) return;
 
             _detalleIdEdicion = item.DetalleHorarioId;
+            _horarioIdEdicion = item.HorarioId;
             DiaSeleccionado = item.Dia;
+
             AreaSeleccionada = Areas.FirstOrDefault(a => a.AreaId == item.AreaId);
+            AreasView.Refresh();
+
             GrupoSeleccionado = Grupos.FirstOrDefault(g => g.GrupoId == item.GrupoId);
+            GruposView.Refresh();
+
             FechaInicio = item.FechaInicio;
             FechaFin = item.FechaFin;
             HoraInicio = item.HoraInicio;
             HoraFin = item.HoraFin;
 
             OnPropertyChanged(nameof(TextoBotonGuardar));
+            TextoResumen = $"Editando bloque horario #{item.DetalleHorarioId}...";
         }
 
         private async Task EliminarDetalleAsync(HorarioGridItem? item)
@@ -445,6 +590,20 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void LimpiarFormulario()
         {
             _detalleIdEdicion = 0;
+            _horarioIdEdicion = 0;
+
+            _sincronizandoTextoArea = true;
+            AreaSeleccionada = null;
+            TextoBusquedaArea = string.Empty;
+            _sincronizandoTextoArea = false;
+            AreasView.Refresh();
+
+            _sincronizandoTextoGrupo = true;
+            GrupoSeleccionado = null;
+            TextoBusquedaGrupo = string.Empty;
+            _sincronizandoTextoGrupo = false;
+            GruposView.Refresh();
+
             DiaSeleccionado = "Lunes";
             HoraInicio = "08:00";
             HoraFin = "10:00";
@@ -488,12 +647,12 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
         public string DiaCorto => Dia switch
         {
-            "Lunes" => "Lun",
-            "Martes" => "Mar",
-            "Miércoles" => "Mié",
-            "Jueves" => "Jue",
-            "Viernes" => "Vie",
-            "Sábado" => "Sáb",
+            "Lunes" => "Lunes",
+            "Martes" => "Martes",
+            "Miércoles" => "Miércoles",
+            "Jueves" => "Jueves",
+            "Viernes" => "Viernes",
+            "Sábado" => "Sábado",
             _ => Dia
         };
     }

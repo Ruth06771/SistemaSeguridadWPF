@@ -14,26 +14,26 @@ namespace CD.Repositories
         public async Task<int> Crear(Materia materia)
         {
             var dto = MapearADto(materia);
-            await _api.PostAsync<MateriaDto, object>("api/TblMaterias/Crear", dto);
+            await _api.PostAsync<MateriaDto, object>("api/TblMateria/Crear", dto);
             return 1;
         }
 
         public async Task<int> Actualizar(Materia materia)
         {
             var dto = MapearADto(materia);
-            await _api.PutAsync<MateriaDto, object>("api/TblMaterias/Actualizar", dto);
+            await _api.PutAsync<MateriaDto, object>("api/TblMateria/Actualizar", dto);
             return 1;
         }
 
         public async Task<int> Eliminar(int idMateria)
         {
-            bool eliminado = await _api.DeleteWithBodyAsync("api/TblMaterias/Eliminar", new { lMateria_id = idMateria });
+            bool eliminado = await _api.DeleteWithBodyAsync("api/TblMateria/Eliminar", new { lMateria_id = idMateria });
             return eliminado ? 1 : 0;
         }
 
         public async Task<List<Materia>> ObtenerTodos()
         {
-            var dtos = await _api.GetAsync<List<MateriaDto>>("api/TblMaterias/ObtenerTodos");
+            var dtos = await _api.GetAsync<List<MateriaDto>>("api/TblMateria/ObtenerTodos");
             if (dtos == null) return new List<Materia>();
 
             return dtos.Select(MapearAEntidad).ToList();
@@ -41,7 +41,7 @@ namespace CD.Repositories
 
         public async Task<Materia?> ObtenerPorId(int idMateria)
         {
-            var dto = await _api.GetAsync<MateriaDto>($"api/TblMaterias/ObtenerPorId/{idMateria}");
+            var dto = await _api.GetAsync<MateriaDto>($"api/TblMateria/ObtenerPorId/{idMateria}");
             return dto == null ? null : MapearAEntidad(dto);
         }
 

@@ -4,9 +4,11 @@ using SistemaDeSeguridadWPF.MVVM;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 
 namespace SistemaDeSeguridadWPF.ViewModels
@@ -20,19 +22,91 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private readonly IMateriaDao _materiaDao;
         private readonly IPersonasDao _personasDao;
 
+        private List<Grupo> _gruposCache = new();
         private List<GrupoDetalle> _detallesCache = new();
         private List<Academico> _academicosCache = new();
         private List<Externo> _externosCache = new();
         private List<Materia> _materiasCache = new();
         private List<Persona> _personasCache = new();
 
+        private List<GrupoRowItem> _gruposFiltradosAll = new();
+        private List<GrupoDetalleRowItem> _detalleFiltradosAll = new();
+        private List<AcademicoRowItem> _academicoFiltradosAll = new();
+        private List<ExternoRowItem> _externoFiltradosAll = new();
+
         private int _grupoIdEdicion = 0;
         private int _grupoDetalleIdEdicion = 0;
         private bool _esEdicionAcademico = false;
         private bool _esEdicionExterno = false;
 
+        private bool _syncDetGrupo;
+        private bool _syncDetPersona;
+        private bool _syncAcaGrupo;
+        private bool _syncAcaMateria;
+        private bool _syncExtGrupo;
+
+        private const int PageSize = 6;
+
         // =========================================================
-        // COLECCIONES DE LAS 4 TABLAS Y COMBOS
+        // NAVEGACIÓN DE SECCIÓN ACTIVA (1=Grupos, 2=Detalle, 3=Académico, 4=Externo)
+        // =========================================================
+        private int _seccionActiva = 1;
+        public int SeccionActiva
+        {
+            get => _seccionActiva;
+            set
+            {
+                if (SetProperty(ref _seccionActiva, value))
+                {
+                    OnPropertyChanged(nameof(EsSeccionGrupos));
+                    OnPropertyChanged(nameof(EsSeccionDetalle));
+                    OnPropertyChanged(nameof(EsSeccionAcademico));
+                    OnPropertyChanged(nameof(EsSeccionExterno));
+                    OnPropertyChanged(nameof(TituloSeccionDerecha));
+                    OnPropertyChanged(nameof(SubtituloConteoDerecha));
+                    OnPropertyChanged(nameof(PlaceholderBuscadorActual));
+                    OnPropertyChanged(nameof(TextoBusquedaActual));
+                    OnPropertyChanged(nameof(TextoPaginacionActual));
+                    OnPropertyChanged(nameof(PuedeRetrocederPagina));
+                    OnPropertyChanged(nameof(PuedeAvanzarPagina));
+                }
+            }
+        }
+
+        public bool EsSeccionGrupos => SeccionActiva == 1;
+        public bool EsSeccionDetalle => SeccionActiva == 2;
+        public bool EsSeccionAcademico => SeccionActiva == 3;
+        public bool EsSeccionExterno => SeccionActiva == 4;
+
+        public string TituloSeccionDerecha => SeccionActiva switch
+        {
+            1 => "1. Grupos Registrados",
+            2 => "2. Grupo Detalle (Integrantes)",
+            3 => "3. Asignaciones Académicas",
+            4 => "4. Grupos Externos",
+            _ => "Grupos"
+        };
+
+        public string SubtituloConteoDerecha => SeccionActiva switch
+        {
+            1 => $"{_gruposFiltradosAll.Count} registros",
+            2 => $"{_detalleFiltradosAll.Count} registros",
+            3 => $"{_academicoFiltradosAll.Count} registros",
+            4 => $"{_externoFiltradosAll.Count} registros",
+            _ => "0 registros"
+        };
+
+        public string PlaceholderBuscadorActual => SeccionActiva switch
+        {
+            1 => "Buscar grupo por ID, descripción o tipo...",
+            2 => "Buscar integrante por persona, CI, rol o grupo...",
+            3 => "Buscar asignación por nombre de grupo, materia o ID...",
+            4 => "Buscar externo por nombre de actividad o ID de grupo...",
+            _ => "Buscar..."
+        };
+
+        // =========================================================
+        // COLECCIONES PAGINADAS DE LAS 4 TABLAS Y COMBOS
         // =========================================================
         public ObservableCollection<GrupoRowItem> Grupos { get; } = new();
         public ObservableCollection<GrupoDetalleRowItem> GruposDetalle { get; } = new();
@@ -42,6 +116,12 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ObservableCollection<GrupoComboItem> GruposCombo { get; } = new();
         public ObservableCollection<PersonaComboItem> PersonasCombo { get; } = new();
         public ObservableCollection<MateriaComboItem> MateriasCombo { get; } = new();
+
+        public ICollectionView DetalleGruposView { get; }
+        public ICollectionView DetallePersonasView { get; }
+        public ICollectionView AcademicoGruposView { get; }
+        public ICollectionView AcademicoMateriasView { get; }
+        public ICollectionView ExternoGruposView { get; }
 
         public ObservableCollection<string> TiposGrupoOpciones { get; } =
             new() { "Académico", "Externo" };
@@ -56,41 +136,84 @@ namespace SistemaDeSeguridadWPF.ViewModels
             new() { "Estudiante", "Docente", "Auxiliar", "Invitado", "Coordinador" };
 
         // =========================================================
-        // FILTRO GENERAL Y SELECCIÓN DE GRUPO
+        // BUSCADOR INDEPENDIENTE Y PAGINACIÓN POR CADA TABLA
         // =========================================================
+        private string _searchGrupos = string.Empty;
+        private string _searchDetalle = string.Empty;
+        private string _searchAcademico = string.Empty;
+        private string _searchExterno = string.Empty;
+
+        private int _paginaGrupos = 1;
+        private int _paginaDetalle = 1;
+        private int _paginaAcademico = 1;
+        private int _paginaExterno = 1;
+
+        public string TextoBusquedaActual
+        {
+            get => SeccionActiva switch
+            {
+                1 => _searchGrupos,
+                2 => _searchDetalle,
+                3 => _searchAcademico,
+                4 => _searchExterno,
+                _ => string.Empty
+            };
+            set
+            {
+                switch (SeccionActiva)
+                {
+                    case 1:
+                        if (_searchGrupos != value) { _searchGrupos = value; _paginaGrupos = 1; AplicarFiltroYPaginacionGrupos(); }
+                        break;
+                    case 2:
+                        if (_searchDetalle != value) { _searchDetalle = value; _paginaDetalle = 1; AplicarFiltroYPaginacionDetalle(); }
+                        break;
+                    case 3:
+                        if (_searchAcademico != value) { _searchAcademico = value; _paginaAcademico = 1; AplicarFiltroYPaginacionAcademico(); }
+                        break;
+                    case 4:
+                        if (_searchExterno != value) { _searchExterno = value; _paginaExterno = 1; AplicarFiltroYPaginacionExterno(); }
+                        break;
+                }
+                OnPropertyChanged();
+                ActualizarEstadoPieDerecho();
+            }
+        }
+
+        private int TotalPaginasActual => SeccionActiva switch
+        {
+            1 => Math.Max(1, (int)Math.Ceiling(_gruposFiltradosAll.Count / (double)PageSize)),
+            2 => Math.Max(1, (int)Math.Ceiling(_detalleFiltradosAll.Count / (double)PageSize)),
+            3 => Math.Max(1, (int)Math.Ceiling(_academicoFiltradosAll.Count / (double)PageSize)),
+            4 => Math.Max(1, (int)Math.Ceiling(_externoFiltradosAll.Count / (double)PageSize)),
+            _ => 1
+        };
+
+        private int PaginaActual => SeccionActiva switch
+        {
+            1 => _paginaGrupos,
+            2 => _paginaDetalle,
+            3 => _paginaAcademico,
+            4 => _paginaExterno,
+            _ => 1
+        };
+
+        public bool PuedeRetrocederPagina => PaginaActual > 1;
+        public bool PuedeAvanzarPagina => PaginaActual < TotalPaginasActual;
+
+        public string TextoPaginacionActual => $"Página {PaginaActual} de {TotalPaginasActual}";
+
         private GrupoRowItem? _selectedGrupo;
         public GrupoRowItem? SelectedGrupo
         {
             get => _selectedGrupo;
             set
             {
-                if (SetProperty(ref _selectedGrupo, value))
+                if (SetProperty(ref _selectedGrupo, value) && value != null)
                 {
-                    OnPropertyChanged(nameof(TituloFiltroGrupo));
-                    if (value != null)
-                    {
-                        DetalleGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
-                        AcademicoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
-                        ExternoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
-                    }
-                    FiltrarTablasRelacionadas();
-                }
-            }
-        }
-
-        public string TituloFiltroGrupo => SelectedGrupo != null
-            ? $"Filtrando por Grupo #{SelectedGrupo.GrupoId} • {SelectedGrupo.Descripcion}"
-            : "Mostrando todos los registros";
-
-        private string _searchText = string.Empty;
-        public string SearchText
-        {
-            get => _searchText;
-            set
-            {
-                if (SetProperty(ref _searchText, value))
-                {
-                    FiltrarTablasRelacionadas();
+                    DetalleGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
+                    AcademicoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
+                    ExternoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == value.GrupoId);
                 }
             }
         }
@@ -101,11 +224,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
             get => _statusMessage;
             set => SetProperty(ref _statusMessage, value);
         }
-
-        public string ConteoGrupos => $"{Grupos.Count} registros";
-        public string ConteoDetalle => $"{GruposDetalle.Count} registros";
-        public string ConteoAcademico => $"{Academicos.Count} registros";
-        public string ConteoExterno => $"{Externos.Count} registros";
 
         // =========================================================
         // FORMULARIO 1: dbo.TblGrupos
@@ -131,23 +249,103 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _grupoEstadoSeleccionado, value);
         }
 
-        public string BotonGrupoTexto => _grupoIdEdicion == 0 ? "+ Crear Grupo" : "💾 Actualizar Grupo";
+        public string BotonGrupoTexto => _grupoIdEdicion == 0 ? "+ Crear Grupo" : "✓ Actualizar Grupo";
 
         // =========================================================
         // FORMULARIO 2: dbo.TblGruposDetalle
         // =========================================================
+        private string _textoBusquedaDetGrupo = string.Empty;
+        public string TextoBusquedaDetGrupo
+        {
+            get => _textoBusquedaDetGrupo;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaDetGrupo, value) && !_syncDetGrupo)
+                {
+                    DetalleGruposView.Refresh();
+                    if (!IsDropDownDetGrupoOpen) IsDropDownDetGrupoOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownDetGrupoOpen;
+        public bool IsDropDownDetGrupoOpen
+        {
+            get => _isDropDownDetGrupoOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownDetGrupoOpen, value) && value &&
+                    DetalleGrupoSeleccionado != null && TextoBusquedaDetGrupo == DetalleGrupoSeleccionado.DisplayText)
+                {
+                    _syncDetGrupo = true;
+                    TextoBusquedaDetGrupo = string.Empty;
+                    _syncDetGrupo = false;
+                    DetalleGruposView.Refresh();
+                }
+            }
+        }
+
         private GrupoComboItem? _detalleGrupoSeleccionado;
         public GrupoComboItem? DetalleGrupoSeleccionado
         {
             get => _detalleGrupoSeleccionado;
-            set => SetProperty(ref _detalleGrupoSeleccionado, value);
+            set
+            {
+                if (SetProperty(ref _detalleGrupoSeleccionado, value) && value != null)
+                {
+                    _syncDetGrupo = true;
+                    TextoBusquedaDetGrupo = value.DisplayText;
+                    _syncDetGrupo = false;
+                    IsDropDownDetGrupoOpen = false;
+                }
+            }
+        }
+
+        private string _textoBusquedaDetPersona = string.Empty;
+        public string TextoBusquedaDetPersona
+        {
+            get => _textoBusquedaDetPersona;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaDetPersona, value) && !_syncDetPersona)
+                {
+                    DetallePersonasView.Refresh();
+                    if (!IsDropDownDetPersonaOpen) IsDropDownDetPersonaOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownDetPersonaOpen;
+        public bool IsDropDownDetPersonaOpen
+        {
+            get => _isDropDownDetPersonaOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownDetPersonaOpen, value) && value &&
+                    DetallePersonaSeleccionada != null && TextoBusquedaDetPersona == DetallePersonaSeleccionada.DisplayText)
+                {
+                    _syncDetPersona = true;
+                    TextoBusquedaDetPersona = string.Empty;
+                    _syncDetPersona = false;
+                    DetallePersonasView.Refresh();
+                }
+            }
         }
 
         private PersonaComboItem? _detallePersonaSeleccionada;
         public PersonaComboItem? DetallePersonaSeleccionada
         {
             get => _detallePersonaSeleccionada;
-            set => SetProperty(ref _detallePersonaSeleccionada, value);
+            set
+            {
+                if (SetProperty(ref _detallePersonaSeleccionada, value) && value != null)
+                {
+                    _syncDetPersona = true;
+                    TextoBusquedaDetPersona = value.DisplayText;
+                    _syncDetPersona = false;
+                    IsDropDownDetPersonaOpen = false;
+                }
+            }
         }
 
         private string _detalleTipo = "Estudiante";
@@ -171,23 +369,103 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _detalleFecha, value);
         }
 
-        public string BotonDetalleTexto => _grupoDetalleIdEdicion == 0 ? "+ Agregar Integrante" : "💾 Actualizar Integrante";
+        public string BotonDetalleTexto => _grupoDetalleIdEdicion == 0 ? "+ Agregar Integrante" : "✓ Actualizar Integrante";
 
         // =========================================================
         // FORMULARIO 3: dbo.TblAcademico
         // =========================================================
+        private string _textoBusquedaAcaGrupo = string.Empty;
+        public string TextoBusquedaAcaGrupo
+        {
+            get => _textoBusquedaAcaGrupo;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaAcaGrupo, value) && !_syncAcaGrupo)
+                {
+                    AcademicoGruposView.Refresh();
+                    if (!IsDropDownAcaGrupoOpen) IsDropDownAcaGrupoOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownAcaGrupoOpen;
+        public bool IsDropDownAcaGrupoOpen
+        {
+            get => _isDropDownAcaGrupoOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownAcaGrupoOpen, value) && value &&
+                    AcademicoGrupoSeleccionado != null && TextoBusquedaAcaGrupo == AcademicoGrupoSeleccionado.DisplayText)
+                {
+                    _syncAcaGrupo = true;
+                    TextoBusquedaAcaGrupo = string.Empty;
+                    _syncAcaGrupo = false;
+                    AcademicoGruposView.Refresh();
+                }
+            }
+        }
+
         private GrupoComboItem? _academicoGrupoSeleccionado;
         public GrupoComboItem? AcademicoGrupoSeleccionado
         {
             get => _academicoGrupoSeleccionado;
-            set => SetProperty(ref _academicoGrupoSeleccionado, value);
+            set
+            {
+                if (SetProperty(ref _academicoGrupoSeleccionado, value) && value != null)
+                {
+                    _syncAcaGrupo = true;
+                    TextoBusquedaAcaGrupo = value.DisplayText;
+                    _syncAcaGrupo = false;
+                    IsDropDownAcaGrupoOpen = false;
+                }
+            }
+        }
+
+        private string _textoBusquedaAcaMateria = string.Empty;
+        public string TextoBusquedaAcaMateria
+        {
+            get => _textoBusquedaAcaMateria;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaAcaMateria, value) && !_syncAcaMateria)
+                {
+                    AcademicoMateriasView.Refresh();
+                    if (!IsDropDownAcaMateriaOpen) IsDropDownAcaMateriaOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownAcaMateriaOpen;
+        public bool IsDropDownAcaMateriaOpen
+        {
+            get => _isDropDownAcaMateriaOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownAcaMateriaOpen, value) && value &&
+                    AcademicoMateriaSeleccionada != null && TextoBusquedaAcaMateria == AcademicoMateriaSeleccionada.DisplayText)
+                {
+                    _syncAcaMateria = true;
+                    TextoBusquedaAcaMateria = string.Empty;
+                    _syncAcaMateria = false;
+                    AcademicoMateriasView.Refresh();
+                }
+            }
         }
 
         private MateriaComboItem? _academicoMateriaSeleccionada;
         public MateriaComboItem? AcademicoMateriaSeleccionada
         {
             get => _academicoMateriaSeleccionada;
-            set => SetProperty(ref _academicoMateriaSeleccionada, value);
+            set
+            {
+                if (SetProperty(ref _academicoMateriaSeleccionada, value) && value != null)
+                {
+                    _syncAcaMateria = true;
+                    TextoBusquedaAcaMateria = value.DisplayText;
+                    _syncAcaMateria = false;
+                    IsDropDownAcaMateriaOpen = false;
+                }
+            }
         }
 
         private string _academicoNombreGrupo = string.Empty;
@@ -197,16 +475,56 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _academicoNombreGrupo, value);
         }
 
-        public string BotonAcademicoTexto => !_esEdicionAcademico ? "+ Vincular Académico" : "💾 Actualizar Académico";
+        public string BotonAcademicoTexto => !_esEdicionAcademico ? "+ Vincular Académico" : "✓ Actualizar Académico";
 
         // =========================================================
         // FORMULARIO 4: dbo.TblExterno
         // =========================================================
+        private string _textoBusquedaExtGrupo = string.Empty;
+        public string TextoBusquedaExtGrupo
+        {
+            get => _textoBusquedaExtGrupo;
+            set
+            {
+                if (SetProperty(ref _textoBusquedaExtGrupo, value) && !_syncExtGrupo)
+                {
+                    ExternoGruposView.Refresh();
+                    if (!IsDropDownExtGrupoOpen) IsDropDownExtGrupoOpen = true;
+                }
+            }
+        }
+
+        private bool _isDropDownExtGrupoOpen;
+        public bool IsDropDownExtGrupoOpen
+        {
+            get => _isDropDownExtGrupoOpen;
+            set
+            {
+                if (SetProperty(ref _isDropDownExtGrupoOpen, value) && value &&
+                    ExternoGrupoSeleccionado != null && TextoBusquedaExtGrupo == ExternoGrupoSeleccionado.DisplayText)
+                {
+                    _syncExtGrupo = true;
+                    TextoBusquedaExtGrupo = string.Empty;
+                    _syncExtGrupo = false;
+                    ExternoGruposView.Refresh();
+                }
+            }
+        }
+
         private GrupoComboItem? _externoGrupoSeleccionado;
         public GrupoComboItem? ExternoGrupoSeleccionado
         {
             get => _externoGrupoSeleccionado;
-            set => SetProperty(ref _externoGrupoSeleccionado, value);
+            set
+            {
+                if (SetProperty(ref _externoGrupoSeleccionado, value) && value != null)
+                {
+                    _syncExtGrupo = true;
+                    TextoBusquedaExtGrupo = value.DisplayText;
+                    _syncExtGrupo = false;
+                    IsDropDownExtGrupoOpen = false;
+                }
+            }
         }
 
         private string _externoNombre = string.Empty;
@@ -216,35 +534,32 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _externoNombre, value);
         }
 
-        public string BotonExternoTexto => !_esEdicionExterno ? "+ Vincular Externo" : "💾 Actualizar Externo";
+        public string BotonExternoTexto => !_esEdicionExterno ? "+ Vincular Externo" : "✓ Actualizar Externo";
 
         // =========================================================
         // COMANDOS
         // =========================================================
-        public ICommand RefreshCommand { get; }
-        public ICommand ClearSelectionCommand { get; }
+        public ICommand CambiarSeccionCommand { get; }
+        public ICommand PaginaAnteriorCommand { get; }
+        public ICommand PaginaSiguienteCommand { get; }
 
-        // Grupo
         public ICommand GuardarGrupoCommand { get; }
         public ICommand LimpiarGrupoCommand { get; }
         public ICommand EditarGrupoCommand { get; }
         public ICommand ToggleEstadoGrupoCommand { get; }
         public ICommand EliminarGrupoCommand { get; }
 
-        // GrupoDetalle
         public ICommand GuardarDetalleCommand { get; }
         public ICommand LimpiarDetalleCommand { get; }
         public ICommand EditarDetalleCommand { get; }
         public ICommand ToggleEstadoDetalleCommand { get; }
         public ICommand EliminarDetalleCommand { get; }
 
-        // Academico
         public ICommand GuardarAcademicoCommand { get; }
         public ICommand LimpiarAcademicoCommand { get; }
         public ICommand EditarAcademicoCommand { get; }
         public ICommand EliminarAcademicoCommand { get; }
 
-        // Externo
         public ICommand GuardarExternoCommand { get; }
         public ICommand LimpiarExternoCommand { get; }
         public ICommand EditarExternoCommand { get; }
@@ -265,12 +580,35 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _materiaDao = materiaDao ?? throw new ArgumentNullException(nameof(materiaDao));
             _personasDao = personasDao ?? throw new ArgumentNullException(nameof(personasDao));
 
-            RefreshCommand = new AsyncRelayCommand(_ => CargarTodoAsync());
-            ClearSelectionCommand = new RelayCommand(_ =>
+            DetalleGruposView = new ListCollectionView(GruposCombo)
             {
-                SelectedGrupo = null;
-                SearchText = string.Empty;
+                Filter = obj => FiltrarGrupoItem(obj, TextoBusquedaDetGrupo, DetalleGrupoSeleccionado)
+            };
+            DetallePersonasView = new ListCollectionView(PersonasCombo)
+            {
+                Filter = obj => FiltrarPersonaItem(obj, TextoBusquedaDetPersona, DetallePersonaSeleccionada)
+            };
+            AcademicoGruposView = new ListCollectionView(GruposCombo)
+            {
+                Filter = obj => FiltrarGrupoItem(obj, TextoBusquedaAcaGrupo, AcademicoGrupoSeleccionado)
+            };
+            AcademicoMateriasView = new ListCollectionView(MateriasCombo)
+            {
+                Filter = obj => FiltrarMateriaItem(obj, TextoBusquedaAcaMateria, AcademicoMateriaSeleccionada)
+            };
+            ExternoGruposView = new ListCollectionView(GruposCombo)
+            {
+                Filter = obj => FiltrarGrupoItem(obj, TextoBusquedaExtGrupo, ExternoGrupoSeleccionado)
+            };
+
+            CambiarSeccionCommand = new RelayCommand(p =>
+            {
+                if (p is string s && int.TryParse(s, out int sec))
+                    SeccionActiva = sec;
             });
+
+            PaginaAnteriorCommand = new RelayCommand(_ => CambiarPagina(-1));
+            PaginaSiguienteCommand = new RelayCommand(_ => CambiarPagina(1));
 
             // Comandos Grupo
             GuardarGrupoCommand = new AsyncRelayCommand(_ => GuardarGrupoAsync());
@@ -301,129 +639,199 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _ = CargarTodoAsync();
         }
 
+        private void CambiarPagina(int delta)
+        {
+            switch (SeccionActiva)
+            {
+                case 1:
+                    _paginaGrupos = Math.Clamp(_paginaGrupos + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionGrupos();
+                    break;
+                case 2:
+                    _paginaDetalle = Math.Clamp(_paginaDetalle + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionDetalle();
+                    break;
+                case 3:
+                    _paginaAcademico = Math.Clamp(_paginaAcademico + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionAcademico();
+                    break;
+                case 4:
+                    _paginaExterno = Math.Clamp(_paginaExterno + delta, 1, TotalPaginasActual);
+                    AplicarFiltroYPaginacionExterno();
+                    break;
+            }
+            ActualizarEstadoPieDerecho();
+        }
+
+        private void ActualizarEstadoPieDerecho()
+        {
+            OnPropertyChanged(nameof(SubtituloConteoDerecha));
+            OnPropertyChanged(nameof(TextoPaginacionActual));
+            OnPropertyChanged(nameof(PuedeRetrocederPagina));
+            OnPropertyChanged(nameof(PuedeAvanzarPagina));
+        }
+
+        private static bool FiltrarGrupoItem(object obj, string filtro, GrupoComboItem? seleccionado)
+        {
+            if (obj is not GrupoComboItem item) return false;
+            string q = filtro?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(q)) return true;
+            if (seleccionado != null && q.Equals(seleccionado.DisplayText, StringComparison.OrdinalIgnoreCase)) return true;
+
+            return item.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   item.DisplayText.Contains(q, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool FiltrarPersonaItem(object obj, string filtro, PersonaComboItem? seleccionado)
+        {
+            if (obj is not PersonaComboItem item) return false;
+            string q = filtro?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(q)) return true;
+            if (seleccionado != null && q.Equals(seleccionado.DisplayText, StringComparison.OrdinalIgnoreCase)) return true;
+
+            return item.PersonaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   item.DisplayText.Contains(q, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool FiltrarMateriaItem(object obj, string filtro, MateriaComboItem? seleccionado)
+        {
+            if (obj is not MateriaComboItem item) return false;
+            string q = filtro?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(q)) return true;
+            if (seleccionado != null && q.Equals(seleccionado.DisplayText, StringComparison.OrdinalIgnoreCase)) return true;
+
+            return item.MateriaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                   item.DisplayText.Contains(q, StringComparison.OrdinalIgnoreCase);
+        }
+
         // =========================================================
-        // CARGA GENERAL
+        // CARGA GENERAL (SIN AUTO-SELECCIÓN EN FORMULARIOS)
         // =========================================================
         public async Task CargarTodoAsync()
         {
             try
             {
-                StatusMessage = "Sincronizando tablas de grupos, detalle, académico y externo...";
+                StatusMessage = "Sincronizando datos con PostgreSQL...";
 
-                var gruposLista = await SafeLoadAsync(() => _grupoDao.ObtenerTodos());
+                _gruposCache = await SafeLoadAsync(() => _grupoDao.ObtenerTodos());
                 _detallesCache = await SafeLoadAsync(() => _grupoDetalleDao.ObtenerTodos());
                 _academicosCache = await SafeLoadAsync(() => _academicoDao.ObtenerTodos());
                 _externosCache = await SafeLoadAsync(() => _externoDao.ObtenerTodos());
                 _materiasCache = await SafeLoadAsync(() => _materiaDao.ObtenerTodos());
                 _personasCache = await SafeLoadAsync(() => _personasDao.ObtenerTodos());
 
-                Grupos.Clear();
                 GruposCombo.Clear();
-                foreach (var g in gruposLista)
-                {
-                    Grupos.Add(new GrupoRowItem(g.GrupoId, g.Descripcion, g.TipoGrupo, g.Estado));
+                foreach (var g in _gruposCache)
                     GruposCombo.Add(new GrupoComboItem(g.GrupoId, $"#{g.GrupoId} - {g.Descripcion}"));
-                }
 
                 PersonasCombo.Clear();
                 foreach (var p in _personasCache)
-                {
                     PersonasCombo.Add(new PersonaComboItem(p.PersonaId, $"{p.NombreCompleto()} ({p.NumeroCarnet})"));
-                }
 
                 MateriasCombo.Clear();
                 foreach (var m in _materiasCache)
-                {
                     MateriasCombo.Add(new MateriaComboItem(m.MateriaId, $"{m.Codigo} - {m.Nombre}"));
-                }
 
-                if (DetalleGrupoSeleccionado == null && GruposCombo.Count > 0)
-                    DetalleGrupoSeleccionado = GruposCombo.First();
-                if (AcademicoGrupoSeleccionado == null && GruposCombo.Count > 0)
-                    AcademicoGrupoSeleccionado = GruposCombo.First();
-                if (ExternoGrupoSeleccionado == null && GruposCombo.Count > 0)
-                    ExternoGrupoSeleccionado = GruposCombo.First();
-                if (DetallePersonaSeleccionada == null && PersonasCombo.Count > 0)
-                    DetallePersonaSeleccionada = PersonasCombo.First();
-                if (AcademicoMateriaSeleccionada == null && MateriasCombo.Count > 0)
-                    AcademicoMateriaSeleccionada = MateriasCombo.First();
+                AplicarFiltroYPaginacionGrupos();
+                AplicarFiltroYPaginacionDetalle();
+                AplicarFiltroYPaginacionAcademico();
+                AplicarFiltroYPaginacionExterno();
 
-                FiltrarTablasRelacionadas();
-
-                OnPropertyChanged(nameof(ConteoGrupos));
+                ActualizarEstadoPieDerecho();
                 StatusMessage = "Datos sincronizados correctamente.";
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Error al cargar tablas: {ex.Message}";
+                StatusMessage = $"Error al cargar datos: {ex.Message}";
             }
         }
 
-        private void FiltrarTablasRelacionadas()
+        private void AplicarFiltroYPaginacionGrupos()
         {
-            int? grupoIdFiltro = SelectedGrupo?.GrupoId;
-            string q = SearchText?.Trim() ?? string.Empty;
+            string q = _searchGrupos?.Trim() ?? string.Empty;
+            _gruposFiltradosAll = _gruposCache
+                .Where(g => string.IsNullOrEmpty(q) ||
+                            g.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            g.Descripcion.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            g.TipoGrupo.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Select(g => new GrupoRowItem(g.GrupoId, g.Descripcion, g.TipoGrupo, g.Estado))
+                .ToList();
 
-            // TblGruposDetalle
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_gruposFiltradosAll.Count / (double)PageSize));
+            if (_paginaGrupos > totalPags) _paginaGrupos = totalPags;
+
+            Grupos.Clear();
+            foreach (var item in _gruposFiltradosAll.Skip((_paginaGrupos - 1) * PageSize).Take(PageSize))
+                Grupos.Add(item);
+        }
+
+        private void AplicarFiltroYPaginacionDetalle()
+        {
+            string q = _searchDetalle?.Trim() ?? string.Empty;
+            _detalleFiltradosAll = _detallesCache
+                .Select(d =>
+                {
+                    var persona = _personasCache.FirstOrDefault(p => p.PersonaId == d.PersonaId);
+                    string nombrePersona = persona != null ? persona.NombreCompleto() : $"Persona #{d.PersonaId}";
+                    string ciPersona = persona?.NumeroCarnet ?? "---";
+                    return new GrupoDetalleRowItem(d.GrupoDetalleId, d.GrupoId, d.PersonaId, nombrePersona, ciPersona, d.Fecha, d.Tipo, d.Estado);
+                })
+                .Where(d => string.IsNullOrEmpty(q) ||
+                            d.GrupoDetalleId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            d.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            d.NombrePersona.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            d.CiPersona.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            d.Tipo.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_detalleFiltradosAll.Count / (double)PageSize));
+            if (_paginaDetalle > totalPags) _paginaDetalle = totalPags;
+
             GruposDetalle.Clear();
-            var detQuery = _detallesCache.AsEnumerable();
-            if (grupoIdFiltro.HasValue)
-                detQuery = detQuery.Where(d => d.GrupoId == grupoIdFiltro.Value);
+            foreach (var item in _detalleFiltradosAll.Skip((_paginaDetalle - 1) * PageSize).Take(PageSize))
+                GruposDetalle.Add(item);
+        }
 
-            foreach (var d in detQuery)
-            {
-                var persona = _personasCache.FirstOrDefault(p => p.PersonaId == d.PersonaId);
-                string nombrePersona = persona != null ? persona.NombreCompleto() : $"Persona #{d.PersonaId}";
-                string ciPersona = persona?.NumeroCarnet ?? "---";
+        private void AplicarFiltroYPaginacionAcademico()
+        {
+            string q = _searchAcademico?.Trim() ?? string.Empty;
+            _academicoFiltradosAll = _academicosCache
+                .Select(a =>
+                {
+                    var mat = _materiasCache.FirstOrDefault(m => m.MateriaId == a.MateriaId);
+                    string nombreMat = mat != null ? $"{mat.Codigo} - {mat.Nombre}" : $"Materia #{a.MateriaId}";
+                    return new AcademicoRowItem(a.GrupoId, a.MateriaId, nombreMat, a.NombreGrupo);
+                })
+                .Where(a => string.IsNullOrEmpty(q) ||
+                            a.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            a.NombreGrupo.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            a.MateriaDescripcion.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
-                if (!string.IsNullOrEmpty(q) &&
-                    !nombrePersona.Contains(q, StringComparison.OrdinalIgnoreCase) &&
-                    !ciPersona.Contains(q, StringComparison.OrdinalIgnoreCase) &&
-                    !d.Tipo.Contains(q, StringComparison.OrdinalIgnoreCase))
-                    continue;
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_academicoFiltradosAll.Count / (double)PageSize));
+            if (_paginaAcademico > totalPags) _paginaAcademico = totalPags;
 
-                GruposDetalle.Add(new GrupoDetalleRowItem(
-                    d.GrupoDetalleId, d.GrupoId, d.PersonaId,
-                    nombrePersona, ciPersona, d.Fecha, d.Tipo, d.Estado));
-            }
-
-            // TblAcademico
             Academicos.Clear();
-            var acaQuery = _academicosCache.AsEnumerable();
-            if (grupoIdFiltro.HasValue)
-                acaQuery = acaQuery.Where(a => a.GrupoId == grupoIdFiltro.Value);
+            foreach (var item in _academicoFiltradosAll.Skip((_paginaAcademico - 1) * PageSize).Take(PageSize))
+                Academicos.Add(item);
+        }
 
-            foreach (var a in acaQuery)
-            {
-                var mat = _materiasCache.FirstOrDefault(m => m.MateriaId == a.MateriaId);
-                string nombreMat = mat != null ? $"{mat.Codigo} - {mat.Nombre}" : $"Materia #{a.MateriaId}";
+        private void AplicarFiltroYPaginacionExterno()
+        {
+            string q = _searchExterno?.Trim() ?? string.Empty;
+            _externoFiltradosAll = _externosCache
+                .Select(e => new ExternoRowItem(e.GrupoId, e.Nombre))
+                .Where(e => string.IsNullOrEmpty(q) ||
+                            e.GrupoId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                            e.NombreExterno.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
-                if (!string.IsNullOrEmpty(q) &&
-                    !a.NombreGrupo.Contains(q, StringComparison.OrdinalIgnoreCase) &&
-                    !nombreMat.Contains(q, StringComparison.OrdinalIgnoreCase))
-                    continue;
+            int totalPags = Math.Max(1, (int)Math.Ceiling(_externoFiltradosAll.Count / (double)PageSize));
+            if (_paginaExterno > totalPags) _paginaExterno = totalPags;
 
-                Academicos.Add(new AcademicoRowItem(a.GrupoId, a.MateriaId, nombreMat, a.NombreGrupo));
-            }
-
-            // TblExterno
             Externos.Clear();
-            var extQuery = _externosCache.AsEnumerable();
-            if (grupoIdFiltro.HasValue)
-                extQuery = extQuery.Where(e => e.GrupoId == grupoIdFiltro.Value);
-
-            foreach (var e in extQuery)
-            {
-                if (!string.IsNullOrEmpty(q) &&
-                    !e.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                Externos.Add(new ExternoRowItem(e.GrupoId, e.Nombre));
-            }
-
-            OnPropertyChanged(nameof(ConteoDetalle));
-            OnPropertyChanged(nameof(ConteoAcademico));
-            OnPropertyChanged(nameof(ConteoExterno));
+            foreach (var item in _externoFiltradosAll.Skip((_paginaExterno - 1) * PageSize).Take(PageSize))
+                Externos.Add(item);
         }
 
         // =========================================================
@@ -460,6 +868,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarGrupoParaEdicion(GrupoRowItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 1;
             _grupoIdEdicion = item.GrupoId;
             GrupoDescripcion = item.Descripcion;
             GrupoTipo = item.TipoGrupo;
@@ -512,7 +921,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // CRUD 2: dbo.TblGruposDetalle (Habilitado = true / Suspendido = false)
+        // CRUD 2: dbo.TblGruposDetalle
         // =========================================================
         private async Task GuardarDetalleAsync()
         {
@@ -524,7 +933,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     return;
                 }
 
-                DateTime fecha = DetalleFecha ?? DateTime.Now;
+                DateTime fecha = DateTime.SpecifyKind((DetalleFecha ?? DateTime.Now).Date, DateTimeKind.Unspecified);
                 string estadoValor = DetalleEstado.Equals("Habilitado", StringComparison.OrdinalIgnoreCase)
                     ? "Habilitado"
                     : "Suspendido";
@@ -555,6 +964,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarDetalleParaEdicion(GrupoDetalleRowItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 2;
             _grupoDetalleIdEdicion = item.GrupoDetalleId;
             DetalleGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == item.GrupoId);
             DetallePersonaSeleccionada = PersonasCombo.FirstOrDefault(p => p.PersonaId == item.PersonaId);
@@ -573,7 +983,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 string nuevoEstado = item.EsHabilitado ? "Suspendido" : "Habilitado";
                 var actualizado = new GrupoDetalle(
                     item.GrupoDetalleId, item.PersonaId, item.GrupoId,
-                    item.Fecha, item.Tipo, nuevoEstado);
+                    DateTime.SpecifyKind(item.Fecha.Date, DateTimeKind.Unspecified), item.Tipo, nuevoEstado);
 
                 await _grupoDetalleDao.Actualizar(actualizado);
                 await CargarTodoAsync();
@@ -606,6 +1016,19 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void LimpiarDetalle()
         {
             _grupoDetalleIdEdicion = 0;
+
+            _syncDetGrupo = true;
+            DetalleGrupoSeleccionado = null;
+            TextoBusquedaDetGrupo = string.Empty;
+            _syncDetGrupo = false;
+            DetalleGruposView.Refresh();
+
+            _syncDetPersona = true;
+            DetallePersonaSeleccionada = null;
+            TextoBusquedaDetPersona = string.Empty;
+            _syncDetPersona = false;
+            DetallePersonasView.Refresh();
+
             DetalleTipo = "Estudiante";
             DetalleEstado = "Habilitado";
             DetalleFecha = DateTime.Today;
@@ -648,6 +1071,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarAcademicoParaEdicion(AcademicoRowItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 3;
             _esEdicionAcademico = true;
             AcademicoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == item.GrupoId);
             AcademicoMateriaSeleccionada = MateriasCombo.FirstOrDefault(m => m.MateriaId == item.MateriaId);
@@ -677,6 +1101,19 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void LimpiarAcademico()
         {
             _esEdicionAcademico = false;
+
+            _syncAcaGrupo = true;
+            AcademicoGrupoSeleccionado = null;
+            TextoBusquedaAcaGrupo = string.Empty;
+            _syncAcaGrupo = false;
+            AcademicoGruposView.Refresh();
+
+            _syncAcaMateria = true;
+            AcademicoMateriaSeleccionada = null;
+            TextoBusquedaAcaMateria = string.Empty;
+            _syncAcaMateria = false;
+            AcademicoMateriasView.Refresh();
+
             AcademicoNombreGrupo = string.Empty;
             OnPropertyChanged(nameof(BotonAcademicoTexto));
         }
@@ -714,6 +1151,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void CargarExternoParaEdicion(ExternoRowItem? item)
         {
             if (item == null) return;
+            SeccionActiva = 4;
             _esEdicionExterno = true;
             ExternoGrupoSeleccionado = GruposCombo.FirstOrDefault(g => g.GrupoId == item.GrupoId);
             ExternoNombre = item.NombreExterno;
@@ -742,6 +1180,13 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private void LimpiarExterno()
         {
             _esEdicionExterno = false;
+
+            _syncExtGrupo = true;
+            ExternoGrupoSeleccionado = null;
+            TextoBusquedaExtGrupo = string.Empty;
+            _syncExtGrupo = false;
+            ExternoGruposView.Refresh();
+
             ExternoNombre = string.Empty;
             OnPropertyChanged(nameof(BotonExternoTexto));
         }
@@ -760,7 +1205,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
     }
 
     // =========================================================
-    // MODELOS VISUALES PARA FILAS Y COMBOBOX
+    // MODELOS VISUALES PARA FILAS Y BUSCADORES
     // =========================================================
     public sealed record GrupoComboItem(int GrupoId, string DisplayText)
     {

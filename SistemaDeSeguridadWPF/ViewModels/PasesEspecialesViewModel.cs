@@ -159,7 +159,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             _paseIdEdicion == 0 ? "Guardar Pase" : "Actualizar Pase";
 
         // =========================================================
-        // BÚSQUEDA EN TABLA, FILTRO DE ESTADO Y PAGINACIÓN
+        // BÚSQUEDA EN TABLA (SOLO PERSONA), FILTRO DE ESTADO Y PAGINACIÓN
         // =========================================================
         private string _textoBusqueda = string.Empty;
         public string TextoBusqueda
@@ -175,41 +175,13 @@ namespace SistemaDeSeguridadWPF.ViewModels
             }
         }
 
-        private bool _filtroTodos = true;
-        public bool FiltroTodos
+        private string _filtroEstadoActual = "Todos";
+        public string FiltroEstadoActual
         {
-            get => _filtroTodos;
+            get => _filtroEstadoActual;
             set
             {
-                if (SetProperty(ref _filtroTodos, value) && value)
-                {
-                    _paginaActual = 1;
-                    AplicarFiltroYPaginacion();
-                }
-            }
-        }
-
-        private bool _filtroActivos;
-        public bool FiltroActivos
-        {
-            get => _filtroActivos;
-            set
-            {
-                if (SetProperty(ref _filtroActivos, value) && value)
-                {
-                    _paginaActual = 1;
-                    AplicarFiltroYPaginacion();
-                }
-            }
-        }
-
-        private bool _filtroInactivos;
-        public bool FiltroInactivos
-        {
-            get => _filtroInactivos;
-            set
-            {
-                if (SetProperty(ref _filtroInactivos, value) && value)
+                if (SetProperty(ref _filtroEstadoActual, value))
                 {
                     _paginaActual = 1;
                     AplicarFiltroYPaginacion();
@@ -257,6 +229,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ICommand EditarPaseCommand { get; }
         public ICommand ToggleEstadoPaseCommand { get; }
         public ICommand EliminarPaseCommand { get; }
+        public ICommand CambiarFiltroEstadoCommand { get; }
         public ICommand PaginaAnteriorCommand { get; }
         public ICommand PaginaSiguienteCommand { get; }
         public ICommand IrPaginaCommand { get; }
@@ -277,6 +250,12 @@ namespace SistemaDeSeguridadWPF.ViewModels
             EditarPaseCommand = new RelayCommand(p => CargarParaEdicion(p as PaseEspecialGridItem));
             ToggleEstadoPaseCommand = new AsyncRelayCommand(p => AlternarEstadoAsync(p as PaseEspecialGridItem));
             EliminarPaseCommand = new AsyncRelayCommand(p => EliminarPaseAsync(p as PaseEspecialGridItem));
+
+            CambiarFiltroEstadoCommand = new RelayCommand(param =>
+            {
+                if (param is string estado)
+                    FiltroEstadoActual = estado;
+            });
 
             PaginaAnteriorCommand = new RelayCommand(_ =>
             {
@@ -447,26 +426,28 @@ namespace SistemaDeSeguridadWPF.ViewModels
             }
         }
 
+        // =========================================================
+        // FILTRADO (SOLO PERSONA + TODOS/ACTIVOS/INACTIVOS) Y PAGINACIÓN
+        // =========================================================
         private void AplicarFiltroYPaginacion()
         {
             string q = TextoBusqueda?.Trim() ?? string.Empty;
 
             var filtrados = _todosLosPases.Where(p =>
             {
-                bool coincideTexto =
+                bool coincidePersona =
                     string.IsNullOrEmpty(q) ||
                     p.PersonaNombre.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                    p.LectorCodigo.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                    p.LectorUbicacion.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                    p.Motivo.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                    p.PaseEspecialId.ToString().Contains(q);
+                    p.PersonaDetalle.Contains(q, StringComparison.OrdinalIgnoreCase);
 
-                bool coincideEstado =
-                    FiltroTodos ||
-                    (FiltroActivos && p.Estado) ||
-                    (FiltroInactivos && !p.Estado);
+                bool coincideEstado = FiltroEstadoActual switch
+                {
+                    "Activos" => p.Estado,
+                    "Inactivos" => !p.Estado,
+                    _ => true
+                };
 
-                return coincideTexto && coincideEstado;
+                return coincidePersona && coincideEstado;
             }).ToList();
 
             TotalRegistros = filtrados.Count;

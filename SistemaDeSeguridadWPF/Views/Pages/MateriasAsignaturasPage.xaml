@@ -266,42 +266,25 @@
 
                 <StackPanel>
                     <!-- Cabecera de tarjeta -->
-                    <Grid Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Registro de Materia"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="15"
-                                       FontWeight="Bold"/>
-                            <TextBlock Text="Formulario de gestión de cátedra"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="11"
-                                       TextWrapping="Wrap"
-                                       Margin="0,2,0,0"/>
-                        </StackPanel>
-
-
-                    </Grid>
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="Registro de Materia"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="15"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="Formulario de gestión de cátedra"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
 
                     <!-- CAMPO 1: CÓDIGO DE ASIGNATURA -->
                     <StackPanel Margin="0,0,0,16">
-                        <Grid Margin="0,0,0,6">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Código de Asignatura"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11.5"
-                                           FontWeight="SemiBold"/>
-
-                            </StackPanel>
-
-                        </Grid>
+                        <TextBlock Text="Código de Asignatura"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,6"/>
 
                         <TextBox Text="{Binding CodigoMateria, UpdateSourceTrigger=PropertyChanged}"
                                  Tag="#"
@@ -314,16 +297,11 @@
 
                     <!-- CAMPO 2: NOMBRE DE LA MATERIA -->
                     <StackPanel Margin="0,0,0,16">
-                        <Grid Margin="0,0,0,6">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Nombre de la Materia"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11.5"
-                                           FontWeight="SemiBold"/>
-
-                            </StackPanel>
-
-                        </Grid>
+                        <TextBlock Text="Nombre de la Materia"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,6"/>
 
                         <TextBox Text="{Binding NombreMateria, UpdateSourceTrigger=PropertyChanged}"
                                  Tag="📖"
@@ -333,16 +311,11 @@
 
                     <!-- CAMPO 3: ESTADO DE MATERIA (COMBOBOX ACTIVO / INACTIVO) -->
                     <StackPanel Margin="0,0,0,22">
-                        <Grid Margin="0,0,0,6">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Estado de Materia"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11.5"
-                                           FontWeight="SemiBold"/>
-
-                            </StackPanel>
-
-                        </Grid>
+                        <TextBlock Text="Estado de Materia"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,6"/>
 
                         <ComboBox Style="{StaticResource FormComboBox}"
                                   ItemsSource="{Binding EstadosOpciones}"
@@ -382,10 +355,7 @@
                                     FontWeight="Bold"
                                     Cursor="Hand"
                                     Command="{Binding GuardarMateriaCommand}">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-
-                                    <TextBlock Text="{Binding TextoBotonGuardar}"/>
-                                </StackPanel>
+                                <TextBlock Text="{Binding TextoBotonGuardar}"/>
                             </Button>
                         </Grid>
                     </Border>
@@ -435,7 +405,6 @@
                                        Foreground="{StaticResource PrimaryTextBrush}"
                                        FontSize="16"
                                        FontWeight="Bold"/>
-
                         </StackPanel>
 
                         <!-- Badge Total Registros -->
@@ -456,7 +425,7 @@
                             </TextBlock>
                         </Border>
 
-                        <!-- Buscador -->
+                        <!-- Buscador (sin doble rectángulo interior) -->
                         <Border Grid.Column="3"
                                 Width="230"
                                 Height="36"
@@ -494,13 +463,24 @@
                                 </TextBlock>
                                 <TextBox x:Name="TxtBuscarMateria"
                                          Grid.Column="1"
+                                         Style="{x:Null}"
                                          Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
                                          Background="Transparent"
                                          BorderThickness="0"
                                          Foreground="{StaticResource PrimaryTextBrush}"
                                          CaretBrush="{StaticResource AccentBrush}"
                                          FontSize="12"
-                                         VerticalContentAlignment="Center"/>
+                                         VerticalContentAlignment="Center">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                          Background="Transparent"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalScrollBarVisibility="Hidden"
+                                                          VerticalScrollBarVisibility="Hidden"/>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
                             </Grid>
                         </Border>
                     </Grid>
@@ -564,7 +544,8 @@
                                             <TextBlock Text="{Binding Nombre}"
                                                        Foreground="{StaticResource PrimaryTextBrush}"
                                                        FontWeight="SemiBold"
-                                                       FontSize="12"/>
+                                                       FontSize="12"
+                                                       TextWrapping="Wrap"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -649,8 +630,6 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-
-
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="‹"
                                     Command="{Binding PaginaAnteriorCommand}"
@@ -691,7 +670,6 @@
                 </Grid>
             </Border>
         </Grid>
-
 
     </Grid>
 </UserControl>

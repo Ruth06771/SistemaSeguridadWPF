@@ -77,7 +77,7 @@
                                         CornerRadius="8"
                                         Margin="0,4,0,0"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer MaxHeight="220">
+                                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Hidden">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
                                 </Border>
@@ -93,7 +93,7 @@
             </Setter>
         </Style>
 
-        <!-- ESTILO COMBOBOX BUSCABLE (FILTRADO EN TIEMPO REAL) -->
+        <!-- ESTILO COMBOBOX BUSCABLE (SIN DOBLE RECUADRO INTERNO) -->
         <Style x:Key="SearchablePaseComboBox" TargetType="ComboBox">
             <Setter Property="IsEditable" Value="True"/>
             <Setter Property="IsTextSearchEnabled" Value="False"/>
@@ -151,13 +151,24 @@
 
                                 <TextBox x:Name="PART_EditableTextBox"
                                          Grid.Column="1"
+                                         Style="{x:Null}"
                                          Background="Transparent"
                                          BorderThickness="0"
                                          Foreground="#E8EDF5"
                                          CaretBrush="#00DCE5"
                                          FontSize="11.5"
                                          Padding="4,0"
-                                         VerticalContentAlignment="Center"/>
+                                         VerticalContentAlignment="Center">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                          Background="Transparent"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalScrollBarVisibility="Hidden"
+                                                          VerticalScrollBarVisibility="Hidden"/>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
 
                                 <ToggleButton Grid.Column="2"
                                               Focusable="False"
@@ -188,7 +199,7 @@
                                         CornerRadius="8"
                                         Margin="0,4,0,0"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer MaxHeight="220">
+                                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Hidden">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
                                 </Border>
@@ -236,7 +247,9 @@
                                            Visibility="Collapsed"/>
                                 <ScrollViewer x:Name="PART_ContentHost"
                                               VerticalAlignment="Center"
-                                              Margin="8,0"/>
+                                              Margin="8,0"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -325,7 +338,7 @@
         <Style x:Key="PaseGridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -416,45 +429,28 @@
                     CornerRadius="12"
                     Padding="18">
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
 
                         <!-- CABECERA FORMULARIO -->
-                        <Grid Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,0,16" VerticalAlignment="Center">
+                            <TextBlock Text="Pase Especial"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="15"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Autorización temporal perimetral"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="10.5"/>
+                        </StackPanel>
 
-
-
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="Pase Especial"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                           FontSize="15"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Autorización temporal perimetral"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="10.5"/>
-                            </StackPanel>
-
-
-                        </Grid>
-
-                        <!-- 1. PERSONA AUTORIZADA (BUSCABLE / FILTRADO) -->
+                        <!-- 1. PERSONA AUTORIZADA (BUSCABLE / FILTRADO SIN DOBLE BORDE) -->
                         <StackPanel Margin="0,0,0,12">
-                            <Grid Margin="0,0,0,4">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Persona Autorizada"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               FontSize="11"
-                                               FontWeight="SemiBold"/>
-
-                                </StackPanel>
-
-                            </Grid>
+                            <TextBlock Text="Persona Autorizada"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <ComboBox Style="{StaticResource SearchablePaseComboBox}"
                                       ItemsSource="{Binding PersonasFiltradas}"
@@ -463,18 +459,13 @@
                                       IsDropDownOpen="{Binding IsPersonaDropDownOpen, Mode=TwoWay}"/>
                         </StackPanel>
 
-                        <!-- 2. LECTOR / PUNTO DE ACCESO (BUSCABLE / FILTRADO) -->
+                        <!-- 2. LECTOR / PUNTO DE ACCESO (BUSCABLE / FILTRADO SIN DOBLE BORDE) -->
                         <StackPanel Margin="0,0,0,12">
-                            <Grid Margin="0,0,0,4">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Lector / Punto de Acceso"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               FontSize="11"
-                                               FontWeight="SemiBold"/>
-
-                                </StackPanel>
-
-                            </Grid>
+                            <TextBlock Text="Lector / Punto de Acceso"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <ComboBox Style="{StaticResource SearchablePaseComboBox}"
                                       ItemsSource="{Binding LectoresFiltrados}"
@@ -483,18 +474,13 @@
                                       IsDropDownOpen="{Binding IsLectorDropDownOpen, Mode=TwoWay}"/>
                         </StackPanel>
 
-                        <!-- 3. MOTIVO DEL PASE (sPasesEspeciales_motivo) -->
+                        <!-- 3. MOTIVO DEL PASE -->
                         <StackPanel Margin="0,0,0,12">
-                            <Grid Margin="0,0,0,4">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Motivo del Pase Especial"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               FontSize="11"
-                                               FontWeight="SemiBold"/>
-
-                                </StackPanel>
-
-                            </Grid>
+                            <TextBlock Text="Motivo del Pase Especial"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <TextBox Text="{Binding Motivo, UpdateSourceTrigger=PropertyChanged}"
                                      Tag="Ej. Mantenimiento de servidores / Ponente invitado"
@@ -504,13 +490,11 @@
 
                         <!-- 4. FECHA Y HORA INICIO -->
                         <StackPanel Margin="0,0,0,12">
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="Inicio de Vigencia "
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"/>
-
-                            </Grid>
+                            <TextBlock Text="Inicio de Vigencia"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -533,13 +517,11 @@
 
                         <!-- 5. FECHA Y HORA FIN -->
                         <StackPanel Margin="0,0,0,12">
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="Fin de Vigencia "
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"/>
-
-                            </Grid>
+                            <TextBlock Text="Fin de Vigencia"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -560,35 +542,31 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- 6. ESTADO (sPasesEspeciales_estado) -->
+                        <!-- 6. ESTADO -->
                         <StackPanel Margin="0,0,0,16">
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="Estado del Pase "
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"/>
-
-                            </Grid>
+                            <TextBlock Text="Estado del Pase"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,4"/>
 
                             <ComboBox Style="{StaticResource PaseComboBox}"
                                       ItemsSource="{Binding EstadosOpciones}"
                                       SelectedItem="{Binding EstadoSeleccionado, Mode=TwoWay}"/>
                         </StackPanel>
 
-                        <!-- BOTONES -->
+                        <!-- BOTONES JUNTOS AL LADO IZQUIERDO -->
                         <Border BorderBrush="{StaticResource BorderBrushDark}"
                                 BorderThickness="0,1,0,0"
                                 Padding="0,14,0,0">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="0.85*"/>
-                                    <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="1.15*"/>
-                                </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Left">
 
-                                <Button Grid.Column="0"
-                                        Content="Cancelar"
-                                        Height="38"
+                                <Button Content="Cancelar"
+                                        Height="36"
+                                        MinWidth="95"
+                                        Padding="14,0"
+                                        Margin="0,0,10,0"
                                         Background="{StaticResource SurfaceBrush}"
                                         Foreground="{StaticResource SecondaryTextBrush}"
                                         BorderBrush="{StaticResource BorderBrushDark}"
@@ -598,8 +576,9 @@
                                         Cursor="Hand"
                                         Command="{Binding CancelarCommand}"/>
 
-                                <Button Grid.Column="2"
-                                        Height="38"
+                                <Button Height="36"
+                                        MinWidth="135"
+                                        Padding="16,0"
                                         Background="{StaticResource AccentBrush}"
                                         Foreground="#07131A"
                                         BorderBrush="{StaticResource AccentBrush}"
@@ -608,12 +587,10 @@
                                         FontWeight="Bold"
                                         Cursor="Hand"
                                         Command="{Binding GuardarPaseCommand}">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-
-                                        <TextBlock Text="{Binding TextoBotonGuardar}"/>
-                                    </StackPanel>
+                                    <TextBlock Text="{Binding TextoBotonGuardar}"/>
                                 </Button>
-                            </Grid>
+
+                            </StackPanel>
                         </Border>
 
                     </StackPanel>
@@ -705,7 +682,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- BUSCADOR + PILLS DE ESTADO -->
+                        <!-- BUSCADOR (SOLO POR PERSONA) + PILLS DE ESTADO -->
                         <Grid Grid.Row="2">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -715,7 +692,7 @@
 
                             <TextBox Grid.Column="0"
                                      Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
-                                     Tag="🔍  Buscar por persona, lector, ubicación o motivo..."
+                                     Tag="🔍  Buscar por persona o CI..."
                                      Style="{StaticResource PaseInputBox}"/>
 
                             <Border Grid.Column="2"
@@ -727,15 +704,19 @@
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton GroupName="FiltroPases"
                                                  Content="Todos"
-                                                 IsChecked="{Binding FiltroTodos, Mode=TwoWay}"
+                                                 IsChecked="True"
+                                                 Command="{Binding CambiarFiltroEstadoCommand}"
+                                                 CommandParameter="Todos"
                                                  Style="{StaticResource FilterPillRadio}"/>
                                     <RadioButton GroupName="FiltroPases"
                                                  Content="Activos"
-                                                 IsChecked="{Binding FiltroActivos, Mode=TwoWay}"
+                                                 Command="{Binding CambiarFiltroEstadoCommand}"
+                                                 CommandParameter="Activos"
                                                  Style="{StaticResource FilterPillRadio}"/>
                                     <RadioButton GroupName="FiltroPases"
                                                  Content="Inactivos"
-                                                 IsChecked="{Binding FiltroInactivos, Mode=TwoWay}"
+                                                 Command="{Binding CambiarFiltroEstadoCommand}"
+                                                 CommandParameter="Inactivos"
                                                  Style="{StaticResource FilterPillRadio}"/>
                                 </StackPanel>
                             </Border>
@@ -770,7 +751,7 @@
                                 <!-- ID -->
                                 <DataGridTextColumn Header="ID"
                                                     Binding="{Binding PaseEspecialId}"
-                                                    Width="55">
+                                                    Width="50">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
@@ -782,7 +763,7 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <!-- PERSONA -->
+                                <!-- PERSONA (CON SALTO DE LÍNEA) -->
                                 <DataGridTemplateColumn Header="PERSONA AUTORIZADA" Width="1.25*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -791,17 +772,18 @@
                                                            Foreground="{StaticResource PrimaryTextBrush}"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis"/>
+                                                           TextWrapping="Wrap"/>
                                                 <TextBlock Text="{Binding PersonaDetalle}"
                                                            Foreground="{StaticResource MutedTextBrush}"
                                                            FontSize="10"
-                                                           Margin="0,2,0,0"/>
+                                                           Margin="0,2,0,0"
+                                                           TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- LECTOR / PUNTO DE ACCESO -->
+                                <!-- LECTOR / PUNTO DE ACCESO (CON SALTO DE LÍNEA) -->
                                 <DataGridTemplateColumn Header="LECTOR / ACCESO" Width="1.15*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -815,21 +797,29 @@
                                                            Foreground="{StaticResource MutedTextBrush}"
                                                            FontSize="10"
                                                            Margin="0,2,0,0"
-                                                           TextTrimming="CharacterEllipsis"/>
+                                                           TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- MOTIVO -->
+                                <!-- MOTIVO (CON SALTO DE LÍNEA HACIA ABAJO) -->
                                 <DataGridTextColumn Header="MOTIVO"
                                                     Binding="{Binding Motivo}"
-                                                    Width="1.2*"/>
+                                                    Width="1.25*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="LineHeight" Value="17"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
                                 <!-- VIGENCIA -->
                                 <DataGridTextColumn Header="VIGENCIA"
                                                     Binding="{Binding VigenciaTexto}"
-                                                    Width="185">
+                                                    Width="180">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
@@ -964,7 +954,6 @@
                 </Grid>
             </Border>
         </Grid>
-
 
     </Grid>
 </UserControl>

@@ -1,58 +1,30 @@
 ﻿<UserControl x:Class="SistemaDeSeguridadWPF.Views.Pages.GruposPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="Transparent"
+             Background="#0B1018"
+             MinWidth="950"
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
-        <Style TargetType="TextBlock"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <!-- TARJETA SECCIÓN -->
-        <Style x:Key="CardPanel" TargetType="Border">
-            <Setter Property="Background" Value="#111823"/>
-            <Setter Property="BorderBrush" Value="#223042"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="18"/>
-            <Setter Property="Margin" Value="0,0,0,16"/>
-        </Style>
-
-        <!-- CHIP TABLA -->
-        <Style x:Key="TableChip" TargetType="Border">
-            <Setter Property="Background" Value="#102A36"/>
-            <Setter Property="BorderBrush" Value="#00DCE5"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="8,2"/>
-            <Setter Property="Margin" Value="10,0,0,0"/>
-        </Style>
-
-        <!-- CONTADOR REGISTROS -->
-        <Style x:Key="CountBadge" TargetType="Border">
-            <Setter Property="Background" Value="#152232"/>
-            <Setter Property="BorderBrush" Value="#2B3E54"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="10,3"/>
-        </Style>
-
-        <!-- ETIQUETA CAMPO -->
-        <Style x:Key="FieldCaption" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#7A8FA8"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+        <!-- ETIQUETAS -->
+        <Style x:Key="GLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#AAB8CA"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,0,0,5"/>
         </Style>
 
-        <!-- TEXTBOX OSCURO PROPORCIONAL -->
-        <Style x:Key="FormInput" TargetType="TextBox">
-            <Setter Property="Foreground" Value="#E8EDF5"/>
-            <Setter Property="Background" Value="#0E141D"/>
-            <Setter Property="BorderBrush" Value="#223042"/>
+        <!-- TEXTBOX OSCURO -->
+        <Style x:Key="GTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="Background" Value="#0B1018"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="CaretBrush" Value="#00DCE5"/>
             <Setter Property="Template">
@@ -62,13 +34,13 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
+                                CornerRadius="7"
                                 Padding="{TemplateBinding Padding}">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#48607A"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCE5"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCE5"/>
@@ -79,21 +51,21 @@
             </Setter>
         </Style>
 
-        <!-- COMBOBOX OSCURO PROPORCIONAL -->
-        <Style x:Key="FormCombo" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#E8EDF5"/>
-            <Setter Property="Background" Value="#0E141D"/>
-            <Setter Property="BorderBrush" Value="#223042"/>
+        <!-- COMBOBOX OSCURO -->
+        <Style x:Key="GCombo" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="Background" Value="#0B1018"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Height" Value="38"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="#E8EDF5"/>
-                        <Setter Property="Background" Value="#1E2836"/>
+                        <Setter Property="Foreground" Value="#E1EAF5"/>
+                        <Setter Property="Background" Value="#1A2332"/>
                         <Setter Property="Padding" Value="10,8"/>
                         <Style.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
@@ -116,7 +88,7 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="8"/>
+                                    CornerRadius="7"/>
                             <ToggleButton Focusable="False"
                                           Background="Transparent"
                                           BorderThickness="0"
@@ -129,12 +101,12 @@
                                                   StrokeThickness="1.8"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
-                                                  Margin="0,0,14,0"/>
+                                                  Margin="0,0,12,0"/>
                                         </Border>
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter Margin="10,0,34,0"
+                            <ContentPresenter Margin="10,0,30,0"
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Left"
                                               Content="{TemplateBinding SelectionBoxItem}"
@@ -144,7 +116,7 @@
                                    AllowsTransparency="True"
                                    Focusable="False"
                                    IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="#1E2836"
+                                <Border Background="#1A2332"
                                         BorderBrush="#354254"
                                         BorderThickness="1"
                                         CornerRadius="8"
@@ -166,19 +138,110 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN PRINCIPAL CIAN -->
-        <Style x:Key="BtnCreate" TargetType="Button">
-            <Setter Property="Background" Value="#00DCE5"/>
-            <Setter Property="Foreground" Value="#071318"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+        <!-- DATEPICKER OSCURO -->
+        <Style x:Key="GDatePicker" TargetType="DatePicker">
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="Background" Value="#0B1018"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="8,0,6,0">
+                            <Grid x:Name="PART_Root">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox"
+                                                   Grid.Column="0"
+                                                   Background="Transparent"
+                                                   BorderThickness="0"
+                                                   Foreground="#E1EAF5"
+                                                   CaretBrush="#00DCE5"
+                                                   FontSize="11.5"
+                                                   VerticalContentAlignment="Center"
+                                                   Focusable="{TemplateBinding Focusable}"/>
+                                <Button x:Name="PART_Button"
+                                        Grid.Column="1"
+                                        Width="24"
+                                        Height="24"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        Focusable="False">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent">
+                                                <TextBlock Text="📅" Foreground="#00DCE5" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Popup x:Name="PART_Popup"
+                                       AllowsTransparency="True"
+                                       Placement="Bottom"
+                                       PlacementTarget="{Binding ElementName=Bd}"
+                                       StaysOpen="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCE5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ITEM DE LISTA DESPLEGABLE DE BUSCADOR -->
+        <Style x:Key="GSearchListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,8"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#143D47"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#143D47"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- BOTON PRINCIPAL -->
+        <Style x:Key="GButtonPrimary" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="#00DCE5"/>
+            <Setter Property="Foreground" Value="#07131A"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -191,16 +254,49 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN SECUNDARIO -->
-        <Style x:Key="BtnClean" TargetType="Button">
-            <Setter Property="Background" Value="#1E2836"/>
-            <Setter Property="Foreground" Value="#A9B9CE"/>
-            <Setter Property="BorderBrush" Value="#2D3B4F"/>
+        <!-- BOTON SECUNDARIO -->
+        <Style x:Key="GButtonSecondary" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="Foreground" Value="#00DCE5"/>
+            <Setter Property="BorderBrush" Value="#00AEBB"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#162836"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- PESTAÑA DE NAVEGACIÓN SUPERIOR -->
+        <Style x:Key="GTopTabBtn" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -216,7 +312,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCE5"/>
-                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="Foreground" Value="#E1EAF5"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -224,587 +320,1023 @@
             </Setter>
         </Style>
 
-        <!-- CABECERA Y TABLA -->
-        <Style x:Key="GridHeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#182230"/>
-            <Setter Property="Foreground" Value="#A9BDD4"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="12,11"/>
-            <Setter Property="BorderBrush" Value="#253447"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        </Style>
-
-        <Style x:Key="DarkGridStyle" TargetType="DataGrid">
-            <Setter Property="AutoGenerateColumns" Value="False"/>
-            <Setter Property="CanUserAddRows" Value="False"/>
-            <Setter Property="IsReadOnly" Value="True"/>
-            <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#1B2533"/>
-            <Setter Property="Background" Value="#0E141D"/>
-            <Setter Property="RowBackground" Value="#111823"/>
-            <Setter Property="AlternatingRowBackground" Value="#131C28"/>
-            <Setter Property="Foreground" Value="#E8EDF5"/>
-            <Setter Property="BorderBrush" Value="#223042"/>
+        <!-- BOTÓN DE PAGINACIÓN -->
+        <Style x:Key="GPagerBtn" TargetType="Button">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Background" Value="#0D141E"/>
+            <Setter Property="Foreground" Value="#00DCE5"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="RowHeight" Value="44"/>
-            <Setter Property="ColumnHeaderStyle" Value="{StaticResource GridHeaderStyle}"/>
-            <Setter Property="CellStyle">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
                 <Setter.Value>
-                    <Style TargetType="DataGridCell">
-                        <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="Padding" Value="10,0"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#12323D"/>
-                                <Setter Property="Foreground" Value="#00DCE5"/>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCE5"/>
                             </Trigger>
-                        </Style.Triggers>
-                    </Style>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- ENCABEZADOS DE TABLA -->
+        <Style x:Key="GGridHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#161E2B"/>
+            <Setter Property="Foreground" Value="#AAB8CA"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="12,13"/>
+            <Setter Property="BorderBrush" Value="#29394D"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <!-- FILAS DE TABLA -->
+        <Style x:Key="GGridRow" TargetType="DataGridRow">
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="MinHeight" Value="56"/>
+            <Setter Property="BorderBrush" Value="#202B39"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#192A38"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#16404A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- CELDAS CENTRADAS VERTICALMENTE -->
+        <Style x:Key="GGridCell" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DATAGRID SIN DESLIZADORES -->
+        <Style x:Key="GDataGrid" TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="Background" Value="#111823"/>
+            <Setter Property="Foreground" Value="#E1EAF5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="ColumnHeaderHeight" Value="42"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource GGridHeader}"/>
+            <Setter Property="RowStyle" Value="{StaticResource GGridRow}"/>
+            <Setter Property="CellStyle" Value="{StaticResource GGridCell}"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+
+        <!-- BOTÓN DE ACCIÓN EN FILA -->
+        <Style x:Key="GActionBtn" TargetType="Button">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1F2E40"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="6,0,6,24">
+    <!-- CONTENEDOR PRINCIPAL: BARRA SUPERIOR DE PESTAÑAS + DOS COLUMNAS -->
+    <Grid x:Name="RootGrid" Margin="10,4,10,12">
 
-            <!-- BARRA SUPERIOR DE BÚSQUEDA Y SINCRONIZACIÓN -->
-            <Border Style="{StaticResource CardPanel}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ========================================================== -->
+        <!-- BARRA SUPERIOR DE SECCIONES (GOBIERNA AMBAS COLUMNAS)      -->
+        <!-- ========================================================== -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Button Content="◈  1. Grupos" Command="{Binding CambiarSeccionCommand}" CommandParameter="1">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource GTopTabBtn}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionGrupos}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Content="👥  2. Grupo Detalle" Command="{Binding CambiarSeccionCommand}" CommandParameter="2">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource GTopTabBtn}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionDetalle}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Content="🎓  3. Académico" Command="{Binding CambiarSeccionCommand}" CommandParameter="3">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource GTopTabBtn}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionAcademico}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Content="🌐  4. Externo" Command="{Binding CambiarSeccionCommand}" CommandParameter="4">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource GTopTabBtn}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsSeccionExterno}" Value="True">
+                                <Setter Property="Background" Value="#12343B"/>
+                                <Setter Property="Foreground" Value="#00DCE5"/>
+                                <Setter Property="BorderBrush" Value="#00DCE5"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+
+        <!-- ========================================================== -->
+        <!-- ÁREA DE TRABAJO DE DOS COLUMNAS                            -->
+        <!-- ========================================================== -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="375"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ========================================================== -->
+            <!-- COLUMNA IZQUIERDA: FORMULARIO ACTIVO SEGÚN PESTAÑA         -->
+            <!-- ========================================================== -->
+            <Grid Grid.Column="0">
+
+                <!-- 1. FORMULARIO GRUPOS (dbo.TblGrupos) -->
+                <Border Visibility="{Binding EsSeccionGrupos, Converter={StaticResource BoolToVis}}"
+                        Background="#111823"
+                        BorderBrush="#29394D"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="◈" Foreground="#00DCE5" FontSize="17" Margin="0,0,8,0"/>
+                                <TextBlock Text="1. Grupos" Foreground="#F4F7FB" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Descripción del Grupo" Style="{StaticResource GLabel}"/>
+                        <TextBox Style="{StaticResource GTextBox}"
+                                 Text="{Binding GrupoDescripcion, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,14"/>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Tipo de Grupo" Style="{StaticResource GLabel}"/>
+                                <ComboBox Style="{StaticResource GCombo}"
+                                          ItemsSource="{Binding TiposGrupoOpciones}"
+                                          SelectedItem="{Binding GrupoTipo, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Estado" Style="{StaticResource GLabel}"/>
+                                <ComboBox Style="{StaticResource GCombo}"
+                                          ItemsSource="{Binding EstadosActivosOpciones}"
+                                          SelectedItem="{Binding GrupoEstadoSeleccionado, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Limpiar" Style="{StaticResource GButtonSecondary}" Command="{Binding LimpiarGrupoCommand}"/>
+                            <Button Grid.Column="2" Content="{Binding BotonGrupoTexto}" Style="{StaticResource GButtonPrimary}" Command="{Binding GuardarGrupoCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. FORMULARIO GRUPO DETALLE (dbo.TblGruposDetalle) -->
+                <Border Visibility="{Binding EsSeccionDetalle, Converter={StaticResource BoolToVis}}"
+                        Background="#111823"
+                        BorderBrush="#29394D"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="👥" Foreground="#00DCE5" FontSize="15" Margin="0,0,8,0"/>
+                                <TextBlock Text="2. Grupo Detalle (Integrantes)" Foreground="#F4F7FB" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,14"/>
+
+                        <!-- Buscador Grupo -->
+                        <TextBlock Text="Grupo" Style="{StaticResource GLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Border x:Name="BorderBuscadorDetGrupo" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Buscar grupo por ID o nombre..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtDetGrupo}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtDetGrupo" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaDetGrupo, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownDetGrupoOpen, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorDetGrupo}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownDetGrupoOpen, Mode=TwoWay}">
+                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorDetGrupo}">
+                                    <ListBox ItemsSource="{Binding DetalleGruposView}" SelectedItem="{Binding DetalleGrupoSeleccionado, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <!-- Buscador Persona -->
+                        <TextBlock Text="Persona" Style="{StaticResource GLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Border x:Name="BorderBuscadorDetPersona" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Buscar persona por nombre o CI..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtDetPersona}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtDetPersona" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaDetPersona, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownDetPersonaOpen, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorDetPersona}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownDetPersonaOpen, Mode=TwoWay}">
+                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorDetPersona}">
+                                    <ListBox ItemsSource="{Binding DetallePersonasView}" SelectedItem="{Binding DetallePersonaSeleccionada, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Rol / Tipo" Style="{StaticResource GLabel}"/>
+                                <ComboBox Style="{StaticResource GCombo}"
+                                          ItemsSource="{Binding RolesDetalleOpciones}"
+                                          SelectedItem="{Binding DetalleTipo, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Estado" Style="{StaticResource GLabel}"/>
+                                <ComboBox Style="{StaticResource GCombo}"
+                                          ItemsSource="{Binding EstadosDetalleOpciones}"
+                                          SelectedItem="{Binding DetalleEstado, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Fecha de Registro" Style="{StaticResource GLabel}"/>
+                        <DatePicker Style="{StaticResource GDatePicker}"
+                                    SelectedDate="{Binding DetalleFecha, Mode=TwoWay}"
+                                    Margin="0,0,0,18"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Limpiar" Style="{StaticResource GButtonSecondary}" Command="{Binding LimpiarDetalleCommand}"/>
+                            <Button Grid.Column="2" Content="{Binding BotonDetalleTexto}" Style="{StaticResource GButtonPrimary}" Command="{Binding GuardarDetalleCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. FORMULARIO ACADÉMICO (dbo.TblAcademico) -->
+                <Border Visibility="{Binding EsSeccionAcademico, Converter={StaticResource BoolToVis}}"
+                        Background="#111823"
+                        BorderBrush="#29394D"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🎓" Foreground="#00DCE5" FontSize="15" Margin="0,0,8,0"/>
+                                <TextBlock Text="3. Académico" Foreground="#F4F7FB" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,14"/>
+
+                        <!-- Buscador Grupo Académico -->
+                        <TextBlock Text="Grupo" Style="{StaticResource GLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Border x:Name="BorderBuscadorAcaGrupo" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Buscar grupo..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtAcaGrupo}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtAcaGrupo" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaAcaGrupo, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownAcaGrupoOpen, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorAcaGrupo}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownAcaGrupoOpen, Mode=TwoWay}">
+                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorAcaGrupo}">
+                                    <ListBox ItemsSource="{Binding AcademicoGruposView}" SelectedItem="{Binding AcademicoGrupoSeleccionado, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <!-- Buscador Materia -->
+                        <TextBlock Text="Materia" Style="{StaticResource GLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Border x:Name="BorderBuscadorAcaMateria" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Buscar materia por código o nombre..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtAcaMateria}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtAcaMateria" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaAcaMateria, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownAcaMateriaOpen, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorAcaMateria}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownAcaMateriaOpen, Mode=TwoWay}">
+                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorAcaMateria}">
+                                    <ListBox ItemsSource="{Binding AcademicoMateriasView}" SelectedItem="{Binding AcademicoMateriaSeleccionada, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <TextBlock Text="Nombre Grupo Académico" Style="{StaticResource GLabel}"/>
+                        <TextBox Style="{StaticResource GTextBox}"
+                                 Text="{Binding AcademicoNombreGrupo, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,18"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Limpiar" Style="{StaticResource GButtonSecondary}" Command="{Binding LimpiarAcademicoCommand}"/>
+                            <Button Grid.Column="2" Content="{Binding BotonAcademicoTexto}" Style="{StaticResource GButtonPrimary}" Command="{Binding GuardarAcademicoCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. FORMULARIO EXTERNO (dbo.TblExterno) -->
+                <Border Visibility="{Binding EsSeccionExterno, Converter={StaticResource BoolToVis}}"
+                        Background="#111823"
+                        BorderBrush="#29394D"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🌐" Foreground="#00DCE5" FontSize="15" Margin="0,0,8,0"/>
+                                <TextBlock Text="4. Externo" Foreground="#F4F7FB" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="#29394D" Margin="0,0,0,14"/>
+
+                        <!-- Buscador Grupo Externo -->
+                        <TextBlock Text="Grupo" Style="{StaticResource GLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Border x:Name="BorderBuscadorExtGrupo" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Buscar grupo..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtExtGrupo}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtExtGrupo" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaExtGrupo, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownExtGrupoOpen, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorExtGrupo}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownExtGrupoOpen, Mode=TwoWay}">
+                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorExtGrupo}">
+                                    <ListBox ItemsSource="{Binding ExternoGruposView}" SelectedItem="{Binding ExternoGrupoSeleccionado, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <TextBlock Text="Nombre de Actividad" Style="{StaticResource GLabel}"/>
+                        <TextBox Style="{StaticResource GTextBox}"
+                                 Text="{Binding ExternoNombre, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,18"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Limpiar" Style="{StaticResource GButtonSecondary}" Command="{Binding LimpiarExternoCommand}"/>
+                            <Button Grid.Column="2" Content="{Binding BotonExternoTexto}" Style="{StaticResource GButtonPrimary}" Command="{Binding GuardarExternoCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+            <!-- ========================================================== -->
+            <!-- COLUMNA DERECHA: BUSCADOR + TABLA PAGINADA                 -->
+            <!-- ========================================================== -->
+            <Border Grid.Column="2"
+                    Background="#111823"
+                    BorderBrush="#29394D"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    ClipToBounds="True">
+
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#0E141D"
-                                BorderBrush="#223042"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Width="300"
-                                Height="38"
-                                Padding="10,0">
-                            <Grid>
+                    <!-- ENCABEZADO Y BUSCADOR DE LA TABLA ACTIVA -->
+                    <Border Grid.Row="0"
+                            Background="#161E2B"
+                            BorderBrush="#29394D"
+                            BorderThickness="0,0,0,1"
+                            Padding="15">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Fila 0: Título + Conteo + Badge PostgreSQL -->
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="🔍" Foreground="#6F839B" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox Grid.Column="1"
-                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         Foreground="#E8EDF5"
-                                         CaretBrush="#00DCE5"
-                                         FontSize="12"
-                                         VerticalContentAlignment="Center"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding TituloSeccionDerecha}"
+                                               Foreground="#F4F7FB"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"/>
+
+                                    <Border Background="#202A37"
+                                            BorderBrush="#354254"
+                                            BorderThickness="1"
+                                            CornerRadius="12"
+                                            Padding="9,4"
+                                            Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding SubtituloConteoDerecha}"
+                                                   Foreground="#00DCE5"
+                                                   FontSize="9.5"
+                                                   FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <Border Grid.Column="1"
+                                        Background="#182B28"
+                                        BorderBrush="#285C45"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="8,4"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="● POSTGRESQL"
+                                               Foreground="#62D99A"
+                                               FontSize="9"
+                                               FontWeight="Bold"/>
+                                </Border>
                             </Grid>
-                        </Border>
 
-                        <Border Background="#102530"
-                                BorderBrush="#1F4E5F"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="12,8"
-                                Margin="12,0,0,0"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{Binding TituloFiltroGrupo}"
-                                       Foreground="#86F6FF"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"/>
-                        </Border>
-                    </StackPanel>
+                            <!-- Fila 2: Buscador específico de la tabla activa -->
+                            <Border Grid.Row="2"
+                                    Height="36"
+                                    Background="#0B1018"
+                                    BorderBrush="#29394D"
+                                    BorderThickness="1"
+                                    CornerRadius="7"
+                                    Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="🔍"
+                                               Foreground="#8498B2"
+                                               FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding PlaceholderBuscadorActual}"
+                                               Foreground="#8498B2"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtBuscarActual}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox x:Name="TxtBuscarActual"
+                                             Grid.Column="1"
+                                             Style="{x:Null}"
+                                             Text="{Binding TextoBusquedaActual, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Foreground="#E1EAF5"
+                                             CaretBrush="#00DCE5"
+                                             FontSize="11"
+                                             VerticalContentAlignment="Center">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost"
+                                                              Background="Transparent"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalScrollBarVisibility="Hidden"
+                                                              VerticalScrollBarVisibility="Hidden"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Content="Ver Todos"
-                                Style="{StaticResource BtnClean}"
-                                Command="{Binding ClearSelectionCommand}"
-                                Margin="0,0,8,0"/>
+                    <!-- CONTENIDO CENTRAL: SOLO LA TABLA ACTIVA (SIN DESLIZADOR) -->
+                    <Grid Grid.Row="1">
 
-                        <Button Content="↻ Actualizar Tablas"
-                                Style="{StaticResource BtnCreate}"
-                                Command="{Binding RefreshCommand}"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ========================================================= -->
-            <!-- 1. TABLA GRUPOS (dbo.TblGrupos)                           -->
-            <!-- ========================================================= -->
-            <Border Style="{StaticResource CardPanel}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="1. Grupos" Foreground="#F4F7FB" FontSize="17" FontWeight="Bold"/>
-                          
-                        </StackPanel>
-                        <Border Style="{StaticResource CountBadge}" HorizontalAlignment="Right">
-                            <TextBlock Text="{Binding ConteoGrupos}" Foreground="#9BB0C9" FontSize="10.5" FontWeight="SemiBold"/>
-                        </Border>
-                    </Grid>
-
-                    <!-- Formulario Crear / Editar Grupo -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2.2*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="DESCRIPCIÓN DEL GRUPO " Style="{StaticResource FieldCaption}"/>
-                            <TextBox Style="{StaticResource FormInput}"
-                                     Text="{Binding GrupoDescripcion, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="TIPO DE GRUPO " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding TiposGrupoOpciones}"
-                                      SelectedItem="{Binding GrupoTipo, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Text="ESTADO " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding EstadosActivosOpciones}"
-                                      SelectedItem="{Binding GrupoEstadoSeleccionado, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="6"
-                                VerticalAlignment="Bottom"
-                                Content="{Binding BotonGrupoTexto}"
-                                Style="{StaticResource BtnCreate}"
-                                Command="{Binding GuardarGrupoCommand}"/>
-
-                        <Button Grid.Column="8"
-                                VerticalAlignment="Bottom"
-                                Content="Limpiar"
-                                Style="{StaticResource BtnClean}"
-                                Command="{Binding LimpiarGrupoCommand}"/>
-                    </Grid>
-
-                    <!-- DataGrid Grupos (sin columna Integrantes) -->
-                    <DataGrid ItemsSource="{Binding Grupos}"
-                              SelectedItem="{Binding SelectedGrupo, Mode=TwoWay}"
-                              Style="{StaticResource DarkGridStyle}"
-                              MaxHeight="240">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="ID" Binding="{Binding GrupoId}" Width="0.5*"/>
-                            <DataGridTextColumn Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="2.5*"/>
-                            <DataGridTextColumn Header="TIPO DE GRUPO" Binding="{Binding TipoGrupo}" Width="1.2*"/>
-
-                            <!-- ESTADO BADGE FINO -->
-                            <DataGridTemplateColumn Header="ESTADO" Width="0.9*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Border CornerRadius="8" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="0.6">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#102D21"/>
-                                                    <Setter Property="BorderBrush" Value="#1E6B47"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding EsActivo}" Value="False">
-                                                            <Setter Property="Background" Value="#2E1319"/>
-                                                            <Setter Property="BorderBrush" Value="#7A2433"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock Text="{Binding EstadoTexto}" FontSize="10.5" FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#1ED760"/>
+                        <!-- TABLA 1: GRUPOS -->
+                        <DataGrid Visibility="{Binding EsSeccionGrupos, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding Grupos}"
+                                  SelectedItem="{Binding SelectedGrupo, Mode=TwoWay}"
+                                  Style="{StaticResource GDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding GrupoId}" Width="65"/>
+                                <DataGridTextColumn Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="2.2*"/>
+                                <DataGridTextColumn Header="TIPO DE GRUPO" Binding="{Binding TipoGrupo}" Width="1.1*"/>
+                                <DataGridTemplateColumn Header="ESTADO" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="6" Padding="10,4" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#102D21"/>
+                                                        <Setter Property="BorderBrush" Value="#1E6B47"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding EsActivo}" Value="False">
-                                                                <Setter Property="Foreground" Value="#FF5C70"/>
+                                                                <Setter Property="Background" Value="#2E1319"/>
+                                                                <Setter Property="BorderBrush" Value="#7A2433"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding EstadoTexto}" FontSize="11" FontWeight="Bold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#1ED760"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EsActivo}" Value="False">
+                                                                    <Setter Property="Foreground" Value="#FF5C70"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ACCIONES" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar grupo"
+                                                        Command="{Binding DataContext.EditarGrupoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="⊘" Style="{StaticResource GActionBtn}" Foreground="#F5B942" Margin="4,0,0,0" ToolTip="Activar / Inactivar"
+                                                        Command="{Binding DataContext.ToggleEstadoGrupoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="4,0,0,0" ToolTip="Eliminar grupo"
+                                                        Command="{Binding DataContext.EliminarGrupoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
 
-                            <!-- ACCIONES -->
-                            <DataGridTemplateColumn Header="ACCIONES" Width="120">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="✎" ToolTip="Editar grupo"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#00DCE5" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EditarGrupoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="⊘" ToolTip="Activar / Inactivar"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#F5B942" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.ToggleEstadoGrupoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="🗑" ToolTip="Eliminar grupo"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#FF5C70" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EliminarGrupoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
-            </Border>
-
-            <!-- ========================================================= -->
-            <!-- 2. TABLA GRUPO DETALLE (dbo.TblGruposDetalle)             -->
-            <!-- ========================================================= -->
-            <Border Style="{StaticResource CardPanel}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="2. Grupo Detalle (Integrantes)" Foreground="#F4F7FB" FontSize="17" FontWeight="Bold"/>
-                           
-                        </StackPanel>
-                        <Border Style="{StaticResource CountBadge}" HorizontalAlignment="Right">
-                            <TextBlock Text="{Binding ConteoDetalle}" Foreground="#9BB0C9" FontSize="10.5" FontWeight="SemiBold"/>
-                        </Border>
-                    </Grid>
-
-                    <!-- Formulario Crear / Editar GrupoDetalle -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.3*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="1.6*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="GRUPO " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding GruposCombo}"
-                                      DisplayMemberPath="DisplayText"
-                                      SelectedItem="{Binding DetalleGrupoSeleccionado, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="PERSONA " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding PersonasCombo}"
-                                      DisplayMemberPath="DisplayText"
-                                      SelectedItem="{Binding DetallePersonaSeleccionada, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Text="ROL / TIPO " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding RolesDetalleOpciones}"
-                                      SelectedItem="{Binding DetalleTipo, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="6">
-                            <TextBlock Text="ESTADO *" Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding EstadosDetalleOpciones}"
-                                      SelectedItem="{Binding DetalleEstado, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="8"
-                                VerticalAlignment="Bottom"
-                                Content="{Binding BotonDetalleTexto}"
-                                Style="{StaticResource BtnCreate}"
-                                Command="{Binding GuardarDetalleCommand}"/>
-
-                        <Button Grid.Column="10"
-                                VerticalAlignment="Bottom"
-                                Content="Limpiar"
-                                Style="{StaticResource BtnClean}"
-                                Command="{Binding LimpiarDetalleCommand}"/>
-                    </Grid>
-
-                    <!-- DataGrid GrupoDetalle -->
-                    <DataGrid ItemsSource="{Binding GruposDetalle}"
-                              Style="{StaticResource DarkGridStyle}"
-                              MaxHeight="240">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="DETALLE ID" Binding="{Binding GrupoDetalleId}" Width="0.7*"/>
-                            <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="0.6*"/>
-                            <DataGridTextColumn Header="PERSONA" Binding="{Binding NombrePersona}" Width="1.8*"/>
-                            <DataGridTextColumn Header="CI" Binding="{Binding CiPersona}" Width="0.9*"/>
-                            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="0.9*"/>
-                            <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha, StringFormat=yyyy-MM-dd}" Width="0.9*"/>
-
-                            <!-- ESTADO BADGE FINO (Habilitado / Suspendido) -->
-                            <DataGridTemplateColumn Header="ESTADO" Width="0.95*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Border CornerRadius="8" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="0.6">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#102D21"/>
-                                                    <Setter Property="BorderBrush" Value="#1E6B47"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding EsHabilitado}" Value="False">
-                                                            <Setter Property="Background" Value="#2E1319"/>
-                                                            <Setter Property="BorderBrush" Value="#7A2433"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock Text="{Binding EstadoTexto}" FontSize="10.5" FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#1ED760"/>
+                        <!-- TABLA 2: GRUPO DETALLE -->
+                        <DataGrid Visibility="{Binding EsSeccionDetalle, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding GruposDetalle}"
+                                  Style="{StaticResource GDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding GrupoDetalleId}" Width="60"/>
+                                <DataGridTextColumn Header="GRUPO" Binding="{Binding GrupoId}" Width="65"/>
+                                <DataGridTextColumn Header="PERSONA" Binding="{Binding NombrePersona}" Width="1.8*"/>
+                                <DataGridTextColumn Header="CI" Binding="{Binding CiPersona}" Width="95"/>
+                                <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="95"/>
+                                <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha, StringFormat=yyyy-MM-dd}" Width="95"/>
+                                <DataGridTemplateColumn Header="ESTADO" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="6" Padding="10,4" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#102D21"/>
+                                                        <Setter Property="BorderBrush" Value="#1E6B47"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding EsHabilitado}" Value="False">
-                                                                <Setter Property="Foreground" Value="#FF5C70"/>
+                                                                <Setter Property="Background" Value="#2E1319"/>
+                                                                <Setter Property="BorderBrush" Value="#7A2433"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding EstadoTexto}" FontSize="11" FontWeight="Bold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#1ED760"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EsHabilitado}" Value="False">
+                                                                    <Setter Property="Foreground" Value="#FF5C70"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ACCIONES" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar integrante"
+                                                        Command="{Binding DataContext.EditarDetalleCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="⊘" Style="{StaticResource GActionBtn}" Foreground="#F5B942" Margin="4,0,0,0" ToolTip="Habilitar / Suspender"
+                                                        Command="{Binding DataContext.ToggleEstadoDetalleCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="4,0,0,0" ToolTip="Quitar del grupo"
+                                                        Command="{Binding DataContext.EliminarDetalleCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
 
-                            <!-- ACCIONES -->
-                            <DataGridTemplateColumn Header="ACCIONES" Width="120">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="✎" ToolTip="Editar integrante"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#00DCE5" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EditarDetalleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="⊘" ToolTip="Habilitar / Suspender"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#F5B942" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.ToggleEstadoDetalleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="🗑" ToolTip="Quitar del grupo"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#FF5C70" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EliminarDetalleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
+                        <!-- TABLA 3: ACADÉMICO -->
+                        <DataGrid Visibility="{Binding EsSeccionAcademico, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding Academicos}"
+                                  Style="{StaticResource GDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="85"/>
+                                <DataGridTextColumn Header="NOMBRE GRUPO" Binding="{Binding NombreGrupo}" Width="1.2*"/>
+                                <DataGridTextColumn Header="MATERIA ASIGNADA" Binding="{Binding MateriaDescripcion}" Width="2.1*"/>
+                                <DataGridTemplateColumn Header="ACCIONES" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar asignación académica"
+                                                        Command="{Binding DataContext.EditarAcademicoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="6,0,0,0" ToolTip="Eliminar asignación académica"
+                                                        Command="{Binding DataContext.EliminarAcademicoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- TABLA 4: EXTERNO -->
+                        <DataGrid Visibility="{Binding EsSeccionExterno, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding Externos}"
+                                  Style="{StaticResource GDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="85"/>
+                                <DataGridTextColumn Header="NOMBRE EXTERNO" Binding="{Binding NombreExterno}" Width="2.6*"/>
+                                <DataGridTemplateColumn Header="ACCIONES" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar grupo externo"
+                                                        Command="{Binding DataContext.EditarExternoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="6,0,0,0" ToolTip="Eliminar grupo externo"
+                                                        Command="{Binding DataContext.EliminarExternoCommand, ElementName=RootGrid}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                    </Grid>
+
+                    <!-- PIE DE TABLA CON PAGINACIÓN Y ESTADO -->
+                    <Border Grid.Row="2"
+                            Background="#161E2B"
+                            BorderBrush="#29394D"
+                            BorderThickness="0,1,0,0"
+                            Padding="13,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Foreground="#8498B2"
+                                       FontSize="10"
+                                       VerticalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="◀ Anterior"
+                                        Style="{StaticResource GPagerBtn}"
+                                        IsEnabled="{Binding PuedeRetrocederPagina}"
+                                        Command="{Binding PaginaAnteriorCommand}"/>
+
+                                <TextBlock Text="{Binding TextoPaginacionActual}"
+                                           Foreground="#E1EAF5"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0"/>
+
+                                <Button Content="Siguiente ▶"
+                                        Style="{StaticResource GPagerBtn}"
+                                        IsEnabled="{Binding PuedeAvanzarPagina}"
+                                        Command="{Binding PaginaSiguienteCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+
             </Border>
 
-            <!-- ========================================================= -->
-            <!-- 3. TABLA ACADÉMICO (dbo.TblAcademico)                     -->
-            <!-- ========================================================= -->
-            <Border Style="{StaticResource CardPanel}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="3. Académico" Foreground="#F4F7FB" FontSize="17" FontWeight="Bold"/>
-                            
-                        </StackPanel>
-                        <Border Style="{StaticResource CountBadge}" HorizontalAlignment="Right">
-                            <TextBlock Text="{Binding ConteoAcademico}" Foreground="#9BB0C9" FontSize="10.5" FontWeight="SemiBold"/>
-                        </Border>
-                    </Grid>
+        </Grid>
 
-                    <!-- Formulario Crear / Editar Académico -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.3*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1.5*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="GRUPO *" Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding GruposCombo}"
-                                      DisplayMemberPath="DisplayText"
-                                      SelectedItem="{Binding AcademicoGrupoSeleccionado, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="MATERIA " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding MateriasCombo}"
-                                      DisplayMemberPath="DisplayText"
-                                      SelectedItem="{Binding AcademicoMateriaSeleccionada, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Text="NOMBRE GRUPO ACADÉMICO " Style="{StaticResource FieldCaption}"/>
-                            <TextBox Style="{StaticResource FormInput}"
-                                     Text="{Binding AcademicoNombreGrupo, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="6"
-                                VerticalAlignment="Bottom"
-                                Content="{Binding BotonAcademicoTexto}"
-                                Style="{StaticResource BtnCreate}"
-                                Command="{Binding GuardarAcademicoCommand}"/>
-
-                        <Button Grid.Column="8"
-                                VerticalAlignment="Bottom"
-                                Content="Limpiar"
-                                Style="{StaticResource BtnClean}"
-                                Command="{Binding LimpiarAcademicoCommand}"/>
-                    </Grid>
-
-                    <!-- DataGrid Académico -->
-                    <DataGrid ItemsSource="{Binding Academicos}"
-                              Style="{StaticResource DarkGridStyle}"
-                              MaxHeight="220">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="0.7*"/>
-                            <DataGridTextColumn Header="NOMBRE GRUPO" Binding="{Binding NombreGrupo}" Width="1.2*"/>
-                            <DataGridTextColumn Header="MATERIA ASIGNADA" Binding="{Binding MateriaDescripcion}" Width="2.2*"/>
-
-                            <!-- ACCIONES -->
-                            <DataGridTemplateColumn Header="ACCIONES" Width="100">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="✎" ToolTip="Editar asignación académica"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#00DCE5" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EditarAcademicoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="🗑" ToolTip="Eliminar asignación académica"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#FF5C70" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EliminarAcademicoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
-            </Border>
-
-            <!-- ========================================================= -->
-            <!-- 4. TABLA EXTERNO (dbo.TblExterno)                         -->
-            <!-- ========================================================= -->
-            <Border Style="{StaticResource CardPanel}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="4. Externo" Foreground="#F4F7FB" FontSize="17" FontWeight="Bold"/>
-                            
-                        </StackPanel>
-                        <Border Style="{StaticResource CountBadge}" HorizontalAlignment="Right">
-                            <TextBlock Text="{Binding ConteoExterno}" Foreground="#9BB0C9" FontSize="10.5" FontWeight="SemiBold"/>
-                        </Border>
-                    </Grid>
-
-                    <!-- Formulario Crear / Editar Externo -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.4*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="2.2*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="GRUPO " Style="{StaticResource FieldCaption}"/>
-                            <ComboBox Style="{StaticResource FormCombo}"
-                                      ItemsSource="{Binding GruposCombo}"
-                                      DisplayMemberPath="DisplayText"
-                                      SelectedItem="{Binding ExternoGrupoSeleccionado, Mode=TwoWay}"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="NOMBRE DE ACTIVIDAD " Style="{StaticResource FieldCaption}"/>
-                            <TextBox Style="{StaticResource FormInput}"
-                                     Text="{Binding ExternoNombre, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="4"
-                                VerticalAlignment="Bottom"
-                                Content="{Binding BotonExternoTexto}"
-                                Style="{StaticResource BtnCreate}"
-                                Command="{Binding GuardarExternoCommand}"/>
-
-                        <Button Grid.Column="6"
-                                VerticalAlignment="Bottom"
-                                Content="Limpiar"
-                                Style="{StaticResource BtnClean}"
-                                Command="{Binding LimpiarExternoCommand}"/>
-                    </Grid>
-
-                    <!-- DataGrid Externo -->
-                    <DataGrid ItemsSource="{Binding Externos}"
-                              Style="{StaticResource DarkGridStyle}"
-                              MaxHeight="210">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="0.7*"/>
-                            <DataGridTextColumn Header="NOMBRE EXTERNO" Binding="{Binding NombreExterno}" Width="3*"/>
-
-                            <!-- ACCIONES -->
-                            <DataGridTemplateColumn Header="ACCIONES" Width="100">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="✎" ToolTip="Editar grupo externo"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#00DCE5" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EditarExternoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="🗑" ToolTip="Eliminar grupo externo"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    Foreground="#FF5C70" FontSize="14" Cursor="Hand" Padding="6,2"
-                                                    Command="{Binding DataContext.EliminarExternoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
-            </Border>
-
-            <!-- MENSAJE DE ESTADO DEL MÓDULO -->
-            <TextBlock Text="{Binding StatusMessage}"
-                       Foreground="#00DCE5"
-                       FontSize="11.5"
-                       Margin="4,2,0,0"/>
-
-        </StackPanel>
-    </ScrollViewer>
+    </Grid>
 
 </UserControl>
