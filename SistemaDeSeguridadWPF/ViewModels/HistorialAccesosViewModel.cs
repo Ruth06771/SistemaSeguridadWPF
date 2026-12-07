@@ -24,6 +24,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private readonly ILectoresDao _lectoresDao;
         private readonly IAreaDao _areaDao;
         private readonly IEdificioDao _edificioDao;
+        private readonly ITiposAccesoDao _tiposAccesoDao;
 
         private List<HistorialAccesoGridItem> _todosLosRegistros = new();
         private List<HistorialAccesoGridItem> _registrosFiltrados = new();
@@ -34,12 +35,19 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
         public ObservableCollection<string> ListaEdificios { get; } = new();
         public ObservableCollection<string> ListaUbicaciones { get; } = new();
+
         public ObservableCollection<string> ListaEstados { get; } =
             new()
             {
                 "Todos",
                 "Permitido",
-                "Denegado (Todos)",
+                "Denegado"
+            };
+
+        public ObservableCollection<string> ListaMotivosRechazo { get; } =
+            new()
+            {
+                "Todos",
                 "BLOQUEADO",
                 "NO PERMITIDO",
                 "SUSPENDIDO"
@@ -94,6 +102,32 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 if (SetProperty(ref _estadoSeleccionado, value))
                 {
+                    if (value == "Permitido" && _motivoRechazoSeleccionado != "Todos")
+                    {
+                        _motivoRechazoSeleccionado = "Todos";
+                        OnPropertyChanged(nameof(MotivoRechazoSeleccionado));
+                    }
+
+                    _paginaActual = 1;
+                    AplicarFiltrosYPaginacion();
+                }
+            }
+        }
+
+        private string _motivoRechazoSeleccionado = "Todos";
+        public string MotivoRechazoSeleccionado
+        {
+            get => _motivoRechazoSeleccionado;
+            set
+            {
+                if (SetProperty(ref _motivoRechazoSeleccionado, value))
+                {
+                    if (!string.IsNullOrWhiteSpace(value) && value != "Todos" && _estadoSeleccionado != "Denegado")
+                    {
+                        _estadoSeleccionado = "Denegado";
+                        OnPropertyChanged(nameof(EstadoSeleccionado));
+                    }
+
                     _paginaActual = 1;
                     AplicarFiltrosYPaginacion();
                 }
@@ -169,7 +203,8 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 new PersonasApiDao(),
                 new LectoresApiDao(),
                 new AreaApiDao(),
-                new EdificioApiDao())
+                new EdificioApiDao(),
+                new TiposAccesoApiDao())
         {
         }
 
@@ -178,13 +213,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
             IPersonasDao personasDao,
             ILectoresDao lectoresDao,
             IAreaDao areaDao,
-            IEdificioDao edificioDao)
+            IEdificioDao edificioDao,
+            ITiposAccesoDao? tiposAccesoDao = null)
         {
             _registroAccesoDao = registroAccesoDao ?? throw new ArgumentNullException(nameof(registroAccesoDao));
             _personasDao = personasDao ?? throw new ArgumentNullException(nameof(personasDao));
             _lectoresDao = lectoresDao ?? throw new ArgumentNullException(nameof(lectoresDao));
             _areaDao = areaDao ?? throw new ArgumentNullException(nameof(areaDao));
             _edificioDao = edificioDao ?? throw new ArgumentNullException(nameof(edificioDao));
+            _tiposAccesoDao = tiposAccesoDao ?? new TiposAccesoApiDao();
 
             FiltrarCommand = new RelayCommand(_ =>
             {
@@ -244,24 +281,25 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 var lectoresTask = _lectoresDao.ObtenerTodos();
                 var areasTask = _areaDao.ObtenerTodos();
                 var edificiosTask = _edificioDao.ObtenerTodos();
+                var tiposAccesoTask = _tiposAccesoDao.ObtenerTodos();
 
-                await Task.WhenAll(registrosTask, personasTask, lectoresTask, areasTask, edificiosTask);
+                await Task.WhenAll(registrosTask, personasTask, lectoresTask, areasTask, edificiosTask, tiposAccesoTask);
 
                 var registros = registrosTask.Result ?? new List<RegistroAcceso>();
                 var personas = personasTask.Result ?? new List<Persona>();
                 var lectores = lectoresTask.Result ?? new List<Lector>();
                 _areasCache = areasTask.Result ?? new List<Area>();
                 _edificiosCache = edificiosTask.Result ?? new List<Edificio>();
+                var tiposAcceso = tiposAccesoTask.Result ?? new List<TiposAcceso>();
 
                 var mapaPersonas = personas.ToDictionary(p => p.PersonaId, p => p);
                 var mapaLectores = lectores.ToDictionary(l => l.LectorId, l => l);
                 var mapaAreas = _areasCache.ToDictionary(a => a.AreaId, a => a);
                 var mapaEdificios = _edificiosCache.ToDictionary(e => e.EdificioId, e => e);
+                var mapaTiposAcceso = tiposAcceso.ToDictionary(t => t.TipoRegistroId, t => t.Nombre);
 
-                // Si existe CredencialesApiDao en el ensamblado CD, lo cargamos opcionalmente para mostrar el UID real
                 var mapaUidPorPersona = await IntentarCargarUidsCredencialesAsync();
 
-                // Poblar ComboBox Edificios
                 ListaEdificios.Clear();
                 ListaEdificios.Add("Todos los Edificios");
                 foreach (var ed in _edificiosCache.OrderBy(e => e.Nombre))
@@ -271,7 +309,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 OnPropertyChanged(nameof(EdificioSeleccionado));
                 ActualizarComboUbicacionesPorEdificio();
 
-                // Construir grilla cruzando TblRegistroAccesos -> Personas + Lectores -> Area -> Edificio
                 _todosLosRegistros = registros
                     .OrderByDescending(r => r.FechaHora)
                     .Select(r =>
@@ -291,12 +328,31 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                         string labUbicacion = $"Lector #{r.LectorId}";
                         string nombreEdificio = "Sin Edificio";
-                        string tipoRegistro = "Entrada / RFID";
+                        string tipoAccesoTexto = "Tarjeta RFID";
+                        string tipoRegistro = "Entrada";
 
                         if (mapaLectores.TryGetValue(r.LectorId, out var lec))
                         {
                             if (!string.IsNullOrWhiteSpace(lec.TipoAcceso))
                                 tipoRegistro = lec.TipoAcceso;
+
+                            // Resolver Tipo de Acceso desde la tabla TiposAcceso (por FK en Lector/Registro o coincidencia)
+                            int? tipoAccesoId = ObtenerTipoAccesoId(r) ?? ObtenerTipoAccesoId(lec);
+                            if (tipoAccesoId.HasValue && mapaTiposAcceso.TryGetValue(tipoAccesoId.Value, out var nombreTipoApi) && !string.IsNullOrWhiteSpace(nombreTipoApi))
+                            {
+                                tipoAccesoTexto = nombreTipoApi;
+                            }
+                            else
+                            {
+                                var coincidencia = tiposAcceso.FirstOrDefault(t =>
+                                    !string.IsNullOrWhiteSpace(lec.TipoAcceso) &&
+                                    string.Equals(t.Nombre.Trim(), lec.TipoAcceso.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                                if (coincidencia != null)
+                                    tipoAccesoTexto = coincidencia.Nombre;
+                                else if (tiposAcceso.Count > 0)
+                                    tipoAccesoTexto = tiposAcceso.FirstOrDefault(t => t.Estado)?.Nombre ?? tiposAcceso[0].Nombre;
+                            }
 
                             if (mapaAreas.TryGetValue(lec.AreaId, out var area))
                             {
@@ -325,6 +381,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
                             UidTarjeta = uidTarjeta,
                             NombreEdificio = nombreEdificio,
                             LabUbicacion = labUbicacion,
+                            TipoAcceso = tipoAccesoTexto,
                             TipoRegistro = tipoRegistro,
                             EsPermitido = r.Autorizado,
                             MotivoRechazo = r.Autorizado ? "-" : motivoNormalizado
@@ -339,6 +396,19 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 MessageBox.Show($"Error al cargar Historial de Accesos: {ex.Message}",
                     "Historial de Accesos", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private static int? ObtenerTipoAccesoId(object entidad)
+        {
+            var t = entidad.GetType();
+            var prop = t.GetProperty("TipoRegistroId", BindingFlags.Public | BindingFlags.Instance)
+                       ?? t.GetProperty("TipoAccesoId", BindingFlags.Public | BindingFlags.Instance)
+                       ?? t.GetProperty("lTRegistro_id", BindingFlags.Public | BindingFlags.Instance);
+
+            if (prop?.GetValue(entidad) is int id && id > 0)
+                return id;
+
+            return null;
         }
 
         private static string NormalizarMotivoRechazo(bool autorizado, string? motivo)
@@ -414,46 +484,39 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
             _registrosFiltrados = _todosLosRegistros.Where(r =>
             {
-                // 1. Rango de fechas
                 if (fechaInicio.HasValue && r.FechaHora < fechaInicio.Value) return false;
                 if (fechaFin.HasValue && r.FechaHora > fechaFin.Value) return false;
 
-                // 2. Edificio
                 if (!string.IsNullOrWhiteSpace(EdificioSeleccionado) &&
                     EdificioSeleccionado != "Todos los Edificios" &&
                     !string.Equals(r.NombreEdificio, EdificioSeleccionado, StringComparison.OrdinalIgnoreCase))
                     return false;
 
-                // 3. Laboratorio o Aula
                 if (!string.IsNullOrWhiteSpace(UbicacionSeleccionada) &&
                     UbicacionSeleccionada != "Todas las Ubicaciones" &&
                     !string.Equals(r.LabUbicacion, UbicacionSeleccionada, StringComparison.OrdinalIgnoreCase))
                     return false;
 
-                // 4. Estado / Motivo de Denegación (Permitido, BLOQUEADO, NO PERMITIDO, SUSPENDIDO)
                 if (!string.IsNullOrWhiteSpace(EstadoSeleccionado) && EstadoSeleccionado != "Todos")
                 {
                     if (EstadoSeleccionado == "Permitido" && !r.EsPermitido) return false;
-                    if (EstadoSeleccionado == "Denegado (Todos)" && r.EsPermitido) return false;
-                    if (EstadoSeleccionado == "BLOQUEADO" &&
-                        (r.EsPermitido || !r.MotivoRechazo.Contains("BLOQUEADO", StringComparison.OrdinalIgnoreCase)))
-                        return false;
-                    if (EstadoSeleccionado == "NO PERMITIDO" &&
-                        (r.EsPermitido || !r.MotivoRechazo.Contains("NO PERMITIDO", StringComparison.OrdinalIgnoreCase)))
-                        return false;
-                    if (EstadoSeleccionado == "SUSPENDIDO" &&
-                        (r.EsPermitido || !r.MotivoRechazo.Contains("SUSPENDIDO", StringComparison.OrdinalIgnoreCase)))
+                    if (EstadoSeleccionado == "Denegado" && r.EsPermitido) return false;
+                }
+
+                if (!string.IsNullOrWhiteSpace(MotivoRechazoSeleccionado) && MotivoRechazoSeleccionado != "Todos")
+                {
+                    if (r.EsPermitido || !string.Equals(r.MotivoRechazo, MotivoRechazoSeleccionado, StringComparison.OrdinalIgnoreCase))
                         return false;
                 }
 
-                // 5. Búsqueda libre por Persona, Carnet o UID
                 if (!string.IsNullOrEmpty(q))
                 {
                     bool coincide =
                         r.NombrePersona.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                         r.CarnetCodigo.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                         r.UidTarjeta.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                        r.LabUbicacion.Contains(q, StringComparison.OrdinalIgnoreCase);
+                        r.LabUbicacion.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                        r.TipoAcceso.Contains(q, StringComparison.OrdinalIgnoreCase);
 
                     if (!coincide) return false;
                 }
@@ -496,10 +559,10 @@ namespace SistemaDeSeguridadWPF.ViewModels
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("Fecha y Hora;Usuario / Persona;Carnet / Codigo;UID Tarjeta;Lab / Ubicacion;Tipo Registro;Estado;Motivo Rechazo");
+                sb.AppendLine("Fecha y Hora;Usuario / Persona;Carnet / Codigo;UID Tarjeta;Lab / Ubicacion;Tipo Acceso;Tipo Registro;Estado;Motivo Rechazo");
                 foreach (var r in _registrosFiltrados)
                 {
-                    sb.AppendLine($"{r.FechaHoraFormateada};{r.NombrePersona};{r.CarnetCodigo};{r.UidTarjeta};{r.LabUbicacion};{r.TipoRegistro};{(r.EsPermitido ? "Permitido" : "Denegado")};{r.MotivoRechazo}");
+                    sb.AppendLine($"{r.FechaHoraFormateada};{r.NombrePersona};{r.CarnetCodigo};{r.UidTarjeta};{r.LabUbicacion};{r.TipoAcceso};{r.TipoRegistro};{(r.EsPermitido ? "Permitido" : "Denegado")};{r.MotivoRechazo}");
                 }
 
                 File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
@@ -574,6 +637,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public string UidTarjeta { get; set; } = string.Empty;
         public string NombreEdificio { get; set; } = string.Empty;
         public string LabUbicacion { get; set; } = string.Empty;
+        public string TipoAcceso { get; set; } = string.Empty;
         public string TipoRegistro { get; set; } = string.Empty;
         public bool EsPermitido { get; set; }
         public string MotivoRechazo { get; set; } = "-";

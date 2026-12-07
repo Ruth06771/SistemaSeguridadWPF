@@ -123,7 +123,7 @@
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="14,13"/>
+            <Setter Property="Padding" Value="12,13"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
         </Style>
@@ -147,7 +147,7 @@
         <Style x:Key="AccesosGridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Padding" Value="12,6"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -232,18 +232,19 @@
                                  Content="Historial de Accesos"
                                  Tag="📋"
                                  IsChecked="True"
+                                 Click="BtnHistorialAccesos_Click"
                                  Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
                     <RadioButton GroupName="ReportesSubMenu"
                                  Content="Asistencia por Clase"
                                  Tag="🎓"
-                                 Command="{Binding NavegarAsistenciaClaseCommand}"
+                                 Click="BtnAsistenciaClase_Click"
                                  Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
                     <RadioButton GroupName="ReportesSubMenu"
                                  Content="Reservas Especiales"
                                  Tag="📅"
-                                 Command="{Binding NavegarReservasEspecialesCommand}"
+                                 Click="BtnReservasEspeciales_Click"
                                  Style="{StaticResource ReportTabRadioButtonStyle}"/>
                 </StackPanel>
             </Border>
@@ -265,7 +266,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- FILA SUPERIOR: RANGO DE FECHA, EDIFICIO, LABORATORIO, ESTADO -->
+                    <!-- FILA SUPERIOR -->
                     <StackPanel Grid.Row="0" Orientation="Horizontal">
                         <!-- Rango de Fecha -->
                         <StackPanel Width="195" Margin="0,0,14,0">
@@ -274,7 +275,7 @@
                                        FontSize="10.5"
                                        FontWeight="Bold"
                                        Margin="0,0,0,6"/>
-                            <TextBox Text="{Binding RangoFechaTexto, FallbackValue='24/10/2026 - 25/10/2026', UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding RangoFechaTexto, UpdateSourceTrigger=PropertyChanged}"
                                      Uid="📅"
                                      Tag="dd/mm/aaaa - dd/mm/aaaa"
                                      Style="{StaticResource ReportFilterTextBoxStyle}"/>
@@ -309,7 +310,7 @@
                         </StackPanel>
 
                         <!-- Estado -->
-                        <StackPanel Width="170">
+                        <StackPanel Width="155" Margin="0,0,14,0">
                             <TextBlock Text="Estado"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        FontSize="10.5"
@@ -321,9 +322,23 @@
                                       Height="36"
                                       FontSize="11"/>
                         </StackPanel>
+
+                        <!-- Motivo de Rechazo -->
+                        <StackPanel Width="175">
+                            <TextBlock Text="Motivo de Rechazo"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding ListaMotivosRechazo}"
+                                      SelectedItem="{Binding MotivoRechazoSeleccionado, Mode=TwoWay}"
+                                      Style="{StaticResource DarkComboBox}"
+                                      Height="36"
+                                      FontSize="11"/>
+                        </StackPanel>
                     </StackPanel>
 
-                    <!-- FILA INFERIOR: BUSCAR + BOTÓN FILTRAR | EXPORTAR PDF + EXPORTAR EXCEL -->
+                    <!-- FILA INFERIOR -->
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -374,7 +389,6 @@
                         <StackPanel Grid.Column="2"
                                     Orientation="Horizontal"
                                     VerticalAlignment="Bottom">
-                            <!-- Exportar a PDF -->
                             <Button Height="36"
                                     Padding="16,0"
                                     Margin="0,0,12,0"
@@ -398,7 +412,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Exportar a Excel (.xlsx) -->
                             <Button Height="36"
                                     Padding="18,0"
                                     Background="#133824"
@@ -463,7 +476,7 @@
 
                         <DataGrid.Columns>
                             <!-- 1. FECHA Y HORA -->
-                            <DataGridTemplateColumn Header="Fecha y Hora" Width="170">
+                            <DataGridTemplateColumn Header="Fecha y Hora" Width="155">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding FechaHoraFormateada}"
@@ -474,16 +487,18 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 2. USUARIO / PERSONA (Con badge rojo si es UID Desconocido) -->
-                            <DataGridTemplateColumn Header="Usuario / Persona" Width="1.25*">
+                            <!-- 2. USUARIO / PERSONA -->
+                            <DataGridTemplateColumn Header="Usuario / Persona" Width="1.45*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Grid>
                                             <TextBlock x:Name="TxtPersona"
                                                        Text="{Binding NombrePersona}"
+                                                       ToolTip="{Binding NombrePersona}"
                                                        Foreground="{StaticResource PrimaryTextBrush}"
                                                        FontSize="12"
-                                                       FontWeight="Bold"/>
+                                                       FontWeight="Bold"
+                                                       TextTrimming="CharacterEllipsis"/>
 
                                             <Border x:Name="BadgeDesconocido"
                                                     Visibility="Collapsed"
@@ -511,7 +526,7 @@
                             </DataGridTemplateColumn>
 
                             <!-- 3. CARNET / CÓDIGO -->
-                            <DataGridTemplateColumn Header="Carnet / Código" Width="120">
+                            <DataGridTemplateColumn Header="Carnet / Código" Width="110">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock x:Name="TxtCarnet"
@@ -530,7 +545,7 @@
                             </DataGridTemplateColumn>
 
                             <!-- 4. UID TARJETA -->
-                            <DataGridTemplateColumn Header="UID Tarjeta" Width="125">
+                            <DataGridTemplateColumn Header="UID Tarjeta" Width="110">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock x:Name="TxtUid"
@@ -549,10 +564,11 @@
                             </DataGridTemplateColumn>
 
                             <!-- 5. LAB / UBICACIÓN -->
-                            <DataGridTemplateColumn Header="Lab / Ubicación" Width="1.1*">
+                            <DataGridTemplateColumn Header="Lab / Ubicación" Width="1.35*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding LabUbicacion}"
+                                                   ToolTip="{Binding LabUbicacion}"
                                                    Foreground="{StaticResource PrimaryTextBrush}"
                                                    FontSize="11.5"
                                                    FontWeight="SemiBold"
@@ -561,8 +577,21 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 6. TIPO REGISTRO -->
-                            <DataGridTemplateColumn Header="Tipo Registro" Width="130">
+                            <!-- 6. TIPO ACCESO (Desde tabla TiposAcceso: RFID / etc.) -->
+                            <DataGridTemplateColumn Header="Tipo Acceso" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TipoAcceso}"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 7. TIPO REGISTRO (Entrada / Salida) -->
+                            <DataGridTemplateColumn Header="Tipo Registro" Width="105">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding TipoRegistro}"
@@ -572,8 +601,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 7. ESTADO (Permitido / Denegado) -->
-                            <DataGridTemplateColumn Header="Estado" Width="125">
+                            <!-- 8. ESTADO (Permitido / Denegado) -->
+                            <DataGridTemplateColumn Header="Estado" Width="120">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border x:Name="EstadoBadge"
@@ -610,8 +639,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 8. MOTIVO RECHAZO -->
-                            <DataGridTemplateColumn Header="Motivo Rechazo" Width="145">
+                            <!-- 9. MOTIVO RECHAZO -->
+                            <DataGridTemplateColumn Header="Motivo Rechazo" Width="135">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock x:Name="TxtMotivo"
@@ -639,29 +668,7 @@
                             BorderThickness="0,1,0,0"
                             Padding="18,12">
                         <Grid>
-                            <!-- Selector Mostrar N registros -->
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Mostrar "
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="11"
-                                           VerticalAlignment="Center"/>
-
-                                <ComboBox ItemsSource="{Binding OpcionesFilasPorPagina}"
-                                          SelectedItem="{Binding FilasPorPagina, Mode=TwoWay}"
-                                          Style="{StaticResource DarkComboBox}"
-                                          Width="62"
-                                          Height="28"
-                                          Margin="4,0"
-                                          FontFamily="Consolas"
-                                          FontSize="11"/>
-
-                                <TextBlock Text=" registros"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="11"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
+                         
 
                             <!-- Navegación de Páginas derecha -->
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

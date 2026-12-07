@@ -6,23 +6,23 @@
              xmlns:local="clr-namespace:SistemaDeSeguridadWPF.Views.Pages"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
-             d:DesignHeight="820" 
+             d:DesignHeight="1180" 
              d:DesignWidth="1320"
              Background="{StaticResource BackgroundBrush}"
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
 
-        <!-- ESTILO SUB-PESTAÑAS CON LÍNEA INFERIOR CIAN -->
-        <Style x:Key="SubNavUnderlineRadioButton" TargetType="RadioButton">
+        <!-- ESTILO PARA PESTAÑAS DE REPORTES (UNIFICADO CON HISTORIAL Y ASISTENCIA) -->
+        <Style x:Key="ReportTabRadioButtonStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0,0,0,2.5"/>
-            <Setter Property="Padding" Value="4,10"/>
-            <Setter Property="Margin" Value="0,0,24,0"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
             <Setter Property="FontFamily" Value="Consolas"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -33,10 +33,17 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}"
+                                           FontSize="12"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#102A36"/>
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                             </Trigger>
@@ -109,14 +116,14 @@
             </Setter>
         </Style>
 
-        <!-- ESTILOS DATAGRID HISTORIAL DE RESERVAS -->
+        <!-- ESTILOS DATAGRID -->
         <Style x:Key="ReservasGridHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#141C28"/>
             <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="18,13"/>
+            <Setter Property="Padding" Value="16,13"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}"/>
             <Setter Property="BorderThickness" Value="0,1,0,1"/>
         </Style>
@@ -124,7 +131,7 @@
         <Style x:Key="ReservasGridRow" TargetType="DataGridRow">
             <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="MinHeight" Value="52"/>
+            <Setter Property="MinHeight" Value="50"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Style.Triggers>
@@ -140,7 +147,7 @@
         <Style x:Key="ReservasGridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="18,6"/>
+            <Setter Property="Padding" Value="16,6"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -186,106 +193,104 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid>
+        <Grid Margin="28,22,28,28">
             <Grid.RowDefinitions>
-                <!-- 0: SUB-BARRA DE NAVEGACIÓN -->
+                <!-- 0: ENCABEZADO DEL CENTRO DE REPORTES -->
                 <RowDefinition Height="Auto"/>
-                <!-- 1: BARRA DE FILTROS Y EXPORTACIÓN -->
+                <!-- 1: PESTAÑAS DE REPORTES -->
                 <RowDefinition Height="Auto"/>
-                <!-- 2: 4 TARJETAS KPI -->
+                <!-- 2: SECCIÓN 1 - REPORTES DE GRUPOS EXTERNOS -->
                 <RowDefinition Height="Auto"/>
-                <!-- 3: TABLA HISTORIAL Y CONTROL DE RESERVAS -->
-                <RowDefinition Height="*"/>
+                <!-- 3: SECCIÓN 2 - HISTORIAL DE PASES ESPECIALES -->
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- ========================================================== -->
-            <!-- 1. SUB-BARRA DE PESTAÑAS DE REPORTES                       -->
+            <!-- 1. TÍTULO Y DESCRIPCIÓN UNIFICADOS                         -->
             <!-- ========================================================== -->
-            <Border Grid.Row="0"
-                    Background="#0D131D"
+            <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <TextBlock Text="Centro de Reportes y Gestión Académica"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="22"
+                           FontWeight="Bold"/>
+                <TextBlock Text="Genere y exporte informes consolidados del sistema de control de accesos e infraestructura académica."
+                           Foreground="{StaticResource MutedTextBrush}"
+                           FontSize="12"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <!-- ========================================================== -->
+            <!-- 2. PESTAÑAS DE NAVEGACIÓN DE REPORTES                      -->
+            <!-- ========================================================== -->
+            <Border Grid.Row="1"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="0,0,0,1"
-                    Padding="28,4,28,0">
+                    Margin="0,0,0,22">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="ReportesReservasNav"
-                                 Content="Resumen de Accesos"
-                                 Command="{Binding NavegarResumenAccesosCommand}"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                    <RadioButton GroupName="ReportesSubMenu"
+                                 Content="Historial de Accesos"
+                                 Tag="📋"
+                                 Click="BtnHistorialAccesos_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
-                    <RadioButton GroupName="ReportesReservasNav"
+                    <RadioButton GroupName="ReportesSubMenu"
                                  Content="Asistencia por Clase"
-                                 Command="{Binding NavegarAsistenciaClaseCommand}"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                                 Tag="🎓"
+                                 Click="BtnAsistenciaClase_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
-                    <RadioButton GroupName="ReportesReservasNav"
+                    <RadioButton GroupName="ReportesSubMenu"
                                  Content="Reservas Especiales"
+                                 Tag="📅"
                                  IsChecked="True"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                                 Click="BtnReservasEspeciales_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
                 </StackPanel>
             </Border>
 
             <!-- ========================================================== -->
-            <!-- 2. BARRA SUPERIOR DE FILTROS Y BOTONES .XLSX / PDF         -->
+            <!-- SECCIÓN 1: REPORTE DE ENTRADAS Y SALIDAS - GRUPOS EXTERNOS -->
             <!-- ========================================================== -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
                     Background="{StaticResource PanelBrush}"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="1"
                     CornerRadius="10"
-                    Padding="16"
-                    Margin="28,20,28,16">
+                    Margin="0,0,0,26"
+                    ClipToBounds="True">
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="210"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="175"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="155"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="230"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <!-- Rango de Fechas -->
-                    <TextBox Grid.Column="0"
-                             Text="{Binding RangoFechasTexto, FallbackValue='01/08/2026 - 31/08/2026', UpdateSourceTrigger=PropertyChanged}"
-                             Uid="📅"
-                             Tag="dd/mm/aaaa - dd/mm/aaaa"
-                             Style="{StaticResource FilterInputBoxStyle}"/>
+                    <!-- Cabecera Sección 1 -->
+                    <Grid Grid.Row="0" Margin="18,16,18,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#102A36"
+                                    BorderBrush="{StaticResource AccentBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    Padding="8,3"
+                                    Margin="0,0,10,0">
+                                <TextBlock Text="SECCIÓN 01"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="10"
+                                           FontWeight="Bold"/>
+                            </Border>
+                            <TextBlock Text="Entradas y Salidas — Grupos de Tipo Externo"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
 
-                    <!-- Selector Laboratorio -->
-                    <ComboBox Grid.Column="2"
-                              ItemsSource="{Binding ListaLaboratoriosFiltro}"
-                              SelectedItem="{Binding LaboratorioFiltroSeleccionado, Mode=TwoWay}"
-                              Style="{StaticResource DarkComboBox}"
-                              Height="36"
-                              FontFamily="Consolas"
-                              FontSize="11"/>
-
-                    <!-- Selector Estado -->
-                    <ComboBox Grid.Column="4"
-                              ItemsSource="{Binding ListaEstadosFiltro}"
-                              SelectedItem="{Binding EstadoFiltroSeleccionado, Mode=TwoWay}"
-                              Style="{StaticResource DarkComboBox}"
-                              Height="36"
-                              FontFamily="Consolas"
-                              FontSize="11"/>
-
-                    <!-- Buscador por Responsable o Carnet -->
-                    <TextBox Grid.Column="6"
-                             Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
-                             Uid="🔍"
-                             Tag="Buscar por Responsable o Carnet"
-                             Style="{StaticResource FilterInputBoxStyle}"/>
-
-                    <!-- Botones Exportar .XLSX y PDF Oficial -->
-                    <StackPanel Grid.Column="8"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-                        <Button Height="36"
-                                Padding="16,0"
-                                Margin="0,0,10,0"
+                        <Button HorizontalAlignment="Right"
+                                Height="34"
+                                Padding="14,0"
                                 Background="#133824"
                                 Foreground="{StaticResource SuccessBrush}"
                                 BorderBrush="#256E45"
@@ -294,7 +299,7 @@
                                 FontSize="11"
                                 FontWeight="Bold"
                                 Cursor="Hand"
-                                Command="{Binding ExportarExcelCommand}">
+                                Command="{Binding ExportarExternosExcelCommand}">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="6"/>
@@ -302,218 +307,71 @@
                             </Button.Resources>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⤓  " VerticalAlignment="Center"/>
-                                <TextBlock Text=".XLSX" VerticalAlignment="Center"/>
+                                <TextBlock Text="Exportar Externos (.xlsx)" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                    </Grid>
 
-                        <Button Height="36"
+                    <!-- Barra de Filtros Sección 1 -->
+                    <Grid Grid.Row="1" Margin="18,0,18,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="240"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="240"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox Grid.Column="0"
+                                  ItemsSource="{Binding ListaGruposExternos}"
+                                  SelectedItem="{Binding GrupoExternoSeleccionado, Mode=TwoWay}"
+                                  Style="{StaticResource DarkComboBox}"
+                                  Height="36"
+                                  FontSize="11"/>
+
+                        <TextBox Grid.Column="2"
+                                 Text="{Binding FechaExternosTexto, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="📅"
+                                 Tag="dd/mm/aaaa"
+                                 Style="{StaticResource FilterInputBoxStyle}"/>
+
+                        <TextBox Grid.Column="4"
+                                 Text="{Binding BusquedaExternosTexto, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="🔍"
+                                 Tag="Buscar persona, carnet o grupo..."
+                                 Style="{StaticResource FilterInputBoxStyle}"/>
+
+                        <Button Grid.Column="6"
+                                Height="36"
                                 Padding="16,0"
-                                Background="#361B22"
-                                Foreground="#FF7B89"
-                                BorderBrush="#6E2D3B"
+                                Background="#222C3A"
+                                Foreground="{StaticResource PrimaryTextBrush}"
+                                BorderBrush="#324154"
                                 BorderThickness="1"
                                 FontFamily="Consolas"
                                 FontSize="11"
                                 FontWeight="Bold"
                                 Cursor="Hand"
-                                Command="{Binding ExportarPdfOficialCommand}">
+                                Command="{Binding FiltrarExternosCommand}">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="6"/>
                                 </Style>
                             </Button.Resources>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📄  " VerticalAlignment="Center"/>
-                                <TextBlock Text="PDF Oficial" VerticalAlignment="Center"/>
+                                <TextBlock Text="▼  " FontSize="9" VerticalAlignment="Center"/>
+                                <TextBlock Text="Filtrar" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ========================================================== -->
-            <!-- 3. CUADRÍCULA DE 4 TARJETAS KPI DE RESERVAS                -->
-            <!-- ========================================================== -->
-            <UniformGrid Grid.Row="2" Columns="4" Margin="28,0,28,18">
-                <!-- KPI 1: TOTAL RESERVAS -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="18,16"
-                        Margin="0,0,12,0">
-                    <Grid>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="TOTAL RESERVAS"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontFamily="Consolas"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding TotalReservasCount, FallbackValue='24'}"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="26"
-                                       FontWeight="Bold"/>
-                        </StackPanel>
-
-                        <TextBlock Text="📅"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontSize="16"
-                                   Opacity="0.6"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top"/>
-                    </Grid>
-                </Border>
-
-                <!-- KPI 2: HRS EXTRAORDINARIAS -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="18,16"
-                        Margin="6,0,6,0">
-                    <Grid>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="HRS EXTRAORDINARIAS"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontFamily="Consolas"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,8"/>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                <TextBlock Text="{Binding HorasExtraordinariasCount, FallbackValue='58'}"
-                                           Foreground="{StaticResource AccentBrush}"
-                                           FontSize="26"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text=" hrs"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontFamily="Consolas"
-                                           FontSize="12"
-                                           Margin="2,0,0,4"
-                                           VerticalAlignment="Bottom"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <TextBlock Text="🕒"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontSize="16"
-                                   Opacity="0.6"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top"/>
-                    </Grid>
-                </Border>
-
-                <!-- KPI 3: LAB MÁS SOLICITADO -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="18,16"
-                        Margin="6,0,6,0">
-                    <Grid>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="LAB MÁS SOLICITADO"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontFamily="Consolas"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,10"/>
-                            <TextBlock Text="{Binding LabMasSolicitado, FallbackValue='Lab Ciberseguridad'}"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="16.5"
-                                       FontWeight="Bold"
-                                       TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-
-                        <TextBlock Text="🗄"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontSize="16"
-                                   Opacity="0.6"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top"/>
-                    </Grid>
-                </Border>
-
-                <!-- KPI 4: TASA CUMPLIMIENTO -->
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderBrushDark}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="18,16"
-                        Margin="12,0,0,0">
-                    <Grid>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="TASA CUMPLIMIENTO"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       FontFamily="Consolas"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding TasaCumplimientoTexto, FallbackValue='92%'}"
-                                       Foreground="{StaticResource SuccessBrush}"
-                                       FontSize="26"
-                                       FontWeight="Bold"/>
-                        </StackPanel>
-
-                        <TextBlock Text="☑"
-                                   Foreground="{StaticResource MutedTextBrush}"
-                                   FontSize="16"
-                                   Opacity="0.6"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top"/>
-                    </Grid>
-                </Border>
-            </UniformGrid>
-
-            <!-- ========================================================== -->
-            <!-- 4. HISTORIAL Y CONTROL DE RESERVAS (DATAGRID)              -->
-            <!-- ========================================================== -->
-            <Border Grid.Row="3"
-                    Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrushDark}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Margin="28,0,28,24"
-                    ClipToBounds="True">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Cabecera de tarjeta -->
-                    <Grid Grid.Row="0" Margin="18,15">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="📋 "
-                                       Foreground="{StaticResource AccentBrush}"
-                                       FontSize="15"
-                                       VerticalAlignment="Center"/>
-                            <TextBlock Text="Historial y Control de Reservas"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="16"
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                        </StackPanel>
-
-                        <Button HorizontalAlignment="Right"
-                                Content="☰"
-                                Width="30"
-                                Height="30"
-                                Foreground="{StaticResource AccentBrush}"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                FontSize="14"
-                                Cursor="Hand"
-                                ToolTip="Opciones de filtrado avanzado"
-                                Command="{Binding OpcionesTablaCommand}"/>
                     </Grid>
 
-                    <!-- DATAGRID -->
-                    <DataGrid Grid.Row="1"
-                              ItemsSource="{Binding HistorialReservasPaginado}"
-                              SelectedItem="{Binding ReservaSeleccionada, Mode=TwoWay}"
+                    <!-- DataGrid Sección 1: Entradas y Salidas de Grupos Externos -->
+                    <DataGrid Grid.Row="2"
+                              ItemsSource="{Binding AccesosExternosPaginado}"
+                              SelectedItem="{Binding ExternoSeleccionado, Mode=TwoWay}"
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               CanUserAddRows="False"
@@ -524,118 +382,106 @@
                               SelectionUnit="FullRow"
                               HeadersVisibility="Column"
                               GridLinesVisibility="None"
+                              MinHeight="170"
+                              MaxHeight="340"
                               Background="{StaticResource PanelBrush}"
                               BorderThickness="0"
                               RowHeaderWidth="0"
                               ColumnHeaderStyle="{StaticResource ReservasGridHeader}"
                               RowStyle="{StaticResource ReservasGridRow}"
                               CellStyle="{StaticResource ReservasGridCell}">
-
                         <DataGrid.Columns>
-                            <!-- 1. FECHA -->
-                            <DataGridTemplateColumn Header="Fecha" Width="135">
+                            <DataGridTemplateColumn Header="Fecha y Hora" Width="165">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding FechaFormateada}"
+                                        <TextBlock Text="{Binding FechaHoraFormateada}"
                                                    Foreground="{StaticResource SecondaryTextBrush}"
-                                                   FontFamily="Consolas"
-                                                   FontSize="11.5"
-                                                   FontWeight="Bold"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!-- 2. LABORATORIO -->
-                            <DataGridTemplateColumn Header="Laboratorio" Width="1.2*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding LaboratorioNombre}"
-                                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                                   FontSize="12"
-                                                   FontWeight="Bold"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!-- 3. EVENTO / MOTIVO -->
-                            <DataGridTemplateColumn Header="Evento / Motivo" Width="1.35*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding EventoMotivo}"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                                   FontSize="11.5"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!-- 4. RESPONSABLE -->
-                            <DataGridTemplateColumn Header="Responsable" Width="1.15*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding ResponsableNombre}"
-                                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                                   FontSize="11.5"
-                                                   FontWeight="SemiBold"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
-                            <!-- 5. HORARIO -->
-                            <DataGridTemplateColumn Header="Horario" Width="140">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding HorarioRango}"
-                                                   Foreground="{StaticResource MutedTextBrush}"
                                                    FontFamily="Consolas"
                                                    FontSize="11"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 6. ESTADO (En Curso / Programado / Concluido / Cancelado) -->
-                            <DataGridTemplateColumn Header="Estado" Width="145">
+                            <DataGridTemplateColumn Header="Grupo Externo" Width="1.35*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border x:Name="EstadoBadge"
-                                                Background="#182742"
-                                                BorderBrush="#2C4A7A"
+                                        <TextBlock Text="{Binding GrupoExternoNombre}"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontSize="11.5"
+                                                   FontWeight="Bold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Carnet" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Carnet}"
+                                                   Foreground="#4EA8FF"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Persona / Visitante" Width="1.4*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding NombrePersona}"
+                                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                                   FontSize="11.5"
+                                                   FontWeight="Bold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Ubicación / Punto" Width="1.25*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Ubicacion}"
+                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   FontSize="11.5"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Tipo Registro" Width="125">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TipoRegistro}"
+                                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Estado" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="BadgeExt"
+                                                Background="#123021"
+                                                BorderBrush="#225E3D"
                                                 BorderThickness="1"
-                                                CornerRadius="11"
-                                                Padding="11,4"
+                                                CornerRadius="6"
+                                                Padding="9,3"
                                                 HorizontalAlignment="Left">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Ellipse x:Name="EstadoDot"
-                                                         Width="5"
-                                                         Height="5"
-                                                         Fill="#60A5FA"
-                                                         Margin="0,0,6,0"
-                                                         VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="EstadoText"
-                                                           Text="{Binding EstadoReserva}"
-                                                           Foreground="#60A5FA"
-                                                           FontFamily="Consolas"
-                                                           FontSize="10.5"
-                                                           FontWeight="Bold"/>
-                                            </StackPanel>
+                                            <TextBlock x:Name="TxtExt"
+                                                       Text="Permitido"
+                                                       Foreground="{StaticResource SuccessBrush}"
+                                                       FontSize="10.5"
+                                                       FontWeight="Bold"/>
                                         </Border>
                                         <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding EstadoReserva}" Value="Programado">
-                                                <Setter TargetName="EstadoBadge" Property="Background" Value="#123021"/>
-                                                <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#225E3D"/>
-                                                <Setter TargetName="EstadoDot" Property="Fill" Value="{StaticResource SuccessBrush}"/>
-                                                <Setter TargetName="EstadoText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding EstadoReserva}" Value="Concluido">
-                                                <Setter TargetName="EstadoBadge" Property="Background" Value="#1E2532"/>
-                                                <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#344054"/>
-                                                <Setter TargetName="EstadoDot" Property="Fill" Value="{StaticResource MutedTextBrush}"/>
-                                                <Setter TargetName="EstadoText" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding EstadoReserva}" Value="Cancelado">
-                                                <Setter TargetName="EstadoBadge" Property="Background" Value="#331820"/>
-                                                <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#692938"/>
-                                                <Setter TargetName="EstadoDot" Property="Fill" Value="#FF7B89"/>
-                                                <Setter TargetName="EstadoText" Property="Foreground" Value="#FF7B89"/>
+                                            <DataTrigger Binding="{Binding EsPermitido}" Value="False">
+                                                <Setter TargetName="BadgeExt" Property="Background" Value="#331820"/>
+                                                <Setter TargetName="BadgeExt" Property="BorderBrush" Value="#692938"/>
+                                                <Setter TargetName="TxtExt" Property="Text" Value="Denegado"/>
+                                                <Setter TargetName="TxtExt" Property="Foreground" Value="#FF7B89"/>
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
@@ -644,35 +490,497 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- FOOTER DE TABLA -->
-                    <Border Grid.Row="2"
+                    <!-- Footer Sección 1 -->
+                    <Border Grid.Row="3"
                             Background="#0F1620"
                             BorderBrush="{StaticResource BorderBrushDark}"
                             BorderThickness="0,1,0,0"
-                            Padding="18,12">
+                            Padding="18,10">
                         <Grid>
                             <TextBlock VerticalAlignment="Center"
                                        Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="11.5">
+                                       FontSize="11">
                                 <Run Text="Mostrando "/>
-                                <Run Text="{Binding RegistrosVisiblesCount, FallbackValue='4'}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
+                                <Run Text="{Binding ExternosVisiblesCount}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
                                 <Run Text=" de "/>
-                                <Run Text="{Binding TotalRegistrosCount, FallbackValue='24'}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
-                                <Run Text=" registros"/>
+                                <Run Text="{Binding TotalExternosCount}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
+                                <Run Text=" marcaciones externas"/>
                             </TextBlock>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="‹"
-                                        Command="{Binding PaginaAnteriorCommand}"
+                                        Command="{Binding PaginaAnteriorExternosCommand}"
                                         Style="{StaticResource PaginationArrowButtonStyle}"/>
                                 <Button Content="›"
-                                        Command="{Binding PaginaSiguienteCommand}"
+                                        Command="{Binding PaginaSiguienteExternosCommand}"
                                         Style="{StaticResource PaginationArrowButtonStyle}"/>
                             </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>
             </Border>
+
+            <!-- ========================================================== -->
+            <!-- SECCIÓN 2: HISTORIAL Y CONTROL DE PASES ESPECIALES         -->
+            <!-- ========================================================== -->
+            <StackPanel Grid.Row="3">
+
+                <!-- Encabezado Sección 2 -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                    <Border Background="#102A36"
+                            BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="8,3"
+                            Margin="0,0,10,0">
+                        <TextBlock Text="SECCIÓN 02"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   FontWeight="Bold"/>
+                    </Border>
+                    <TextBlock Text="Historial y Control de Pases Especiales"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Barra de Filtros Sección 2 + Exportar .XLSX y PDF Oficial -->
+                <Border Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="175"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="155"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="215"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Rango de Fechas -->
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding RangoFechasTexto, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="📅"
+                                 Tag="dd/mm/aaaa - dd/mm/aaaa"
+                                 Style="{StaticResource FilterInputBoxStyle}"/>
+
+                        <!-- Selector Laboratorio -->
+                        <ComboBox Grid.Column="2"
+                                  ItemsSource="{Binding ListaLaboratoriosFiltro}"
+                                  SelectedItem="{Binding LaboratorioFiltroSeleccionado, Mode=TwoWay}"
+                                  Style="{StaticResource DarkComboBox}"
+                                  Height="36"
+                                  FontFamily="Consolas"
+                                  FontSize="11"/>
+
+                        <!-- Selector Estado -->
+                        <ComboBox Grid.Column="4"
+                                  ItemsSource="{Binding ListaEstadosFiltro}"
+                                  SelectedItem="{Binding EstadoFiltroSeleccionado, Mode=TwoWay}"
+                                  Style="{StaticResource DarkComboBox}"
+                                  Height="36"
+                                  FontFamily="Consolas"
+                                  FontSize="11"/>
+
+                        <!-- Buscador por Responsable o Carnet -->
+                        <TextBox Grid.Column="6"
+                                 Text="{Binding TextoBusquedaPases, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="🔍"
+                                 Tag="Responsable, carnet o motivo..."
+                                 Style="{StaticResource FilterInputBoxStyle}"/>
+
+                        <!-- Botón Filtrar -->
+                        <Button Grid.Column="8"
+                                Height="36"
+                                Padding="14,0"
+                                Background="#222C3A"
+                                Foreground="{StaticResource PrimaryTextBrush}"
+                                BorderBrush="#324154"
+                                BorderThickness="1"
+                                FontFamily="Consolas"
+                                FontSize="11"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Command="{Binding FiltrarPasesCommand}">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </Button.Resources>
+                            <TextBlock Text="Filtrar"/>
+                        </Button>
+
+                        <!-- Botones Exportar .XLSX y PDF Oficial -->
+                        <StackPanel Grid.Column="10"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button Height="36"
+                                    Padding="16,0"
+                                    Margin="0,0,10,0"
+                                    Background="#133824"
+                                    Foreground="{StaticResource SuccessBrush}"
+                                    BorderBrush="#256E45"
+                                    BorderThickness="1"
+                                    FontFamily="Consolas"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Cursor="Hand"
+                                    Command="{Binding ExportarExcelCommand}">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="6"/>
+                                    </Style>
+                                </Button.Resources>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⤓  " VerticalAlignment="Center"/>
+                                    <TextBlock Text=".XLSX" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Height="36"
+                                    Padding="16,0"
+                                    Background="#361B22"
+                                    Foreground="#FF7B89"
+                                    BorderBrush="#6E2D3B"
+                                    BorderThickness="1"
+                                    FontFamily="Consolas"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Cursor="Hand"
+                                    Command="{Binding ExportarPdfOficialCommand}">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="6"/>
+                                    </Style>
+                                </Button.Resources>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📄  " VerticalAlignment="Center"/>
+                                    <TextBlock Text="PDF Oficial" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 4 Tarjetas KPI de Pases Especiales -->
+                <UniformGrid Columns="4" Margin="0,0,0,16">
+                    <Border Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="18,16"
+                            Margin="0,0,12,0">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="TOTAL PASES ESPECIALES"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding TotalReservasCount}"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="26"
+                                           FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock Text="📅"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="16"
+                                       Opacity="0.6"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="18,16"
+                            Margin="6,0,6,0">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="HRS EXTRAORDINARIAS"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                    <TextBlock Text="{Binding HorasExtraordinariasCount}"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               FontSize="26"
+                                               FontWeight="Bold"/>
+                                    <TextBlock Text=" hrs"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               FontFamily="Consolas"
+                                               FontSize="12"
+                                               Margin="2,0,0,4"
+                                               VerticalAlignment="Bottom"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Text="🕒"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="16"
+                                       Opacity="0.6"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="18,16"
+                            Margin="6,0,6,0">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="LAB MÁS SOLICITADO"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding LabMasSolicitado}"
+                                           ToolTip="{Binding LabMasSolicitado}"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <TextBlock Text="🗄"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="16"
+                                       Opacity="0.6"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="18,16"
+                            Margin="12,0,0,0">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="TASA CUMPLIMIENTO"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding TasaCumplimientoTexto}"
+                                           Foreground="{StaticResource SuccessBrush}"
+                                           FontSize="26"
+                                           FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock Text="☑"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="16"
+                                       Opacity="0.6"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"/>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Tabla Historial de Pases Especiales -->
+                <Border Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="18,15">
+                            <TextBlock Text="📋 "
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontSize="15"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="Detalle de Pases Especiales Registrados"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="15.5"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding PasesEspecialesPaginado}"
+                                  SelectedItem="{Binding PaseSeleccionado, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  CanUserReorderColumns="False"
+                                  CanUserResizeRows="False"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="None"
+                                  MinHeight="190"
+                                  Background="{StaticResource PanelBrush}"
+                                  BorderThickness="0"
+                                  RowHeaderWidth="0"
+                                  ColumnHeaderStyle="{StaticResource ReservasGridHeader}"
+                                  RowStyle="{StaticResource ReservasGridRow}"
+                                  CellStyle="{StaticResource ReservasGridCell}">
+
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Fecha" Width="155">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FechaFormateada}"
+                                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Laboratorio / Área" Width="1.25*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding LaboratorioNombre}"
+                                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Evento / Motivo" Width="1.4*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding EventoMotivo}"
+                                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                                       FontSize="11.5"
+                                                       TextWrapping="Wrap"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Responsable" Width="1.2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ResponsableNombre}"
+                                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Horario" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding HorarioRango}"
+                                                       Foreground="{StaticResource MutedTextBrush}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="11"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Estado" Width="145">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="EstadoBadge"
+                                                    Background="#182742"
+                                                    BorderBrush="#2C4A7A"
+                                                    BorderThickness="1"
+                                                    CornerRadius="11"
+                                                    Padding="11,4"
+                                                    HorizontalAlignment="Left">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse x:Name="EstadoDot"
+                                                             Width="5"
+                                                             Height="5"
+                                                             Fill="#60A5FA"
+                                                             Margin="0,0,6,0"
+                                                             VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="EstadoText"
+                                                               Text="{Binding EstadoReserva}"
+                                                               Foreground="#60A5FA"
+                                                               FontFamily="Consolas"
+                                                               FontSize="10.5"
+                                                               FontWeight="Bold"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding EstadoReserva}" Value="Programado">
+                                                    <Setter TargetName="EstadoBadge" Property="Background" Value="#123021"/>
+                                                    <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#225E3D"/>
+                                                    <Setter TargetName="EstadoDot" Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                                                    <Setter TargetName="EstadoText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding EstadoReserva}" Value="Concluido">
+                                                    <Setter TargetName="EstadoBadge" Property="Background" Value="#1E2532"/>
+                                                    <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#344054"/>
+                                                    <Setter TargetName="EstadoDot" Property="Fill" Value="{StaticResource MutedTextBrush}"/>
+                                                    <Setter TargetName="EstadoText" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding EstadoReserva}" Value="Inactivo">
+                                                    <Setter TargetName="EstadoBadge" Property="Background" Value="#331820"/>
+                                                    <Setter TargetName="EstadoBadge" Property="BorderBrush" Value="#692938"/>
+                                                    <Setter TargetName="EstadoDot" Property="Fill" Value="#FF7B89"/>
+                                                    <Setter TargetName="EstadoText" Property="Foreground" Value="#FF7B89"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Row="2"
+                                Background="#0F1620"
+                                BorderBrush="{StaticResource BorderBrushDark}"
+                                BorderThickness="0,1,0,0"
+                                Padding="18,12">
+                            <Grid>
+                                <TextBlock VerticalAlignment="Center"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="11.5">
+                                    <Run Text="Mostrando "/>
+                                    <Run Text="{Binding RegistrosVisiblesCount}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
+                                    <Run Text=" de "/>
+                                    <Run Text="{Binding TotalRegistrosCount}" Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"/>
+                                    <Run Text=" pases especiales"/>
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="‹"
+                                            Command="{Binding PaginaAnteriorCommand}"
+                                            Style="{StaticResource PaginationArrowButtonStyle}"/>
+                                    <Button Content="›"
+                                            Command="{Binding PaginaSiguienteCommand}"
+                                            Style="{StaticResource PaginationArrowButtonStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </StackPanel>
         </Grid>
     </ScrollViewer>
 </UserControl>

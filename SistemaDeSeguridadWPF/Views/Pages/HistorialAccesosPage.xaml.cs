@@ -2,6 +2,7 @@
 using SistemaDeSeguridadWPF.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace SistemaDeSeguridadWPF.Views.Pages
 {
@@ -38,12 +39,52 @@ namespace SistemaDeSeguridadWPF.Views.Pages
         }
 
         private void BtnHistorialAccesos_Click(object sender, RoutedEventArgs e)
-            => NavegarHistorialAccesos?.Invoke(this, e);
+        {
+            NavegarHistorialAccesos?.Invoke(this, e);
+        }
 
         private void BtnAsistenciaClase_Click(object sender, RoutedEventArgs e)
-            => NavegarAsistenciaClase?.Invoke(this, e);
+        {
+            if (NavegarAsistenciaClase != null)
+            {
+                NavegarAsistenciaClase.Invoke(this, e);
+                return;
+            }
+
+            // Ajusta el nombre si tu UserControl se llama AsistenciaPorClasePage
+            NavegarDirecto(new AsistenciaPorClasePage());
+        }
 
         private void BtnReservasEspeciales_Click(object sender, RoutedEventArgs e)
-            => NavegarReservasEspeciales?.Invoke(this, e);
+        {
+            if (NavegarReservasEspeciales != null)
+            {
+                NavegarReservasEspeciales.Invoke(this, e);
+                return;
+            }
+
+            NavegarDirecto(new ReservasEspecialesPage());
+        }
+
+        private void NavegarDirecto(UserControl destino)
+        {
+            DependencyObject? actual = VisualTreeHelper.GetParent(this);
+            while (actual != null)
+            {
+                if (actual is Frame frame)
+                {
+                    frame.Navigate(destino);
+                    return;
+                }
+
+                if (actual is ContentControl contentControl && actual is not UserControl)
+                {
+                    contentControl.Content = destino;
+                    return;
+                }
+
+                actual = VisualTreeHelper.GetParent(actual);
+            }
+        }
     }
 }

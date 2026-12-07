@@ -6,23 +6,23 @@
              xmlns:local="clr-namespace:SistemaDeSeguridadWPF.Views.Pages"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
-             d:DesignHeight="820" 
+             d:DesignHeight="860" 
              d:DesignWidth="1320"
              Background="{StaticResource BackgroundBrush}"
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
 
-        <!-- ESTILO SUB-PESTAÑAS CON LÍNEA INFERIOR CIAN -->
-        <Style x:Key="SubNavUnderlineRadioButton" TargetType="RadioButton">
+        <!-- ESTILO PARA PESTAÑAS DE REPORTES -->
+        <Style x:Key="ReportTabRadioButtonStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0,0,0,2.5"/>
-            <Setter Property="Padding" Value="4,10"/>
-            <Setter Property="Margin" Value="0,0,24,0"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
             <Setter Property="FontFamily" Value="Consolas"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -33,10 +33,17 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}"
+                                           FontSize="12"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#102A36"/>
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                             </Trigger>
@@ -51,11 +58,12 @@
 
         <!-- ESTILO TEXTBOX DE BÚSQUEDA CON PLACEHOLDER -->
         <Style x:Key="SearchStudentTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Background" Value="#18212E"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
             <Setter Property="BorderBrush" Value="#2A384D"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
@@ -73,7 +81,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="🔍"
+                                <TextBlock Text="{TemplateBinding Uid}"
                                            Foreground="{StaticResource MutedTextBrush}"
                                            FontSize="11"
                                            VerticalAlignment="Center"
@@ -147,7 +155,7 @@
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="18,13"/>
+            <Setter Property="Padding" Value="16,13"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}"/>
             <Setter Property="BorderThickness" Value="0,1,0,1"/>
         </Style>
@@ -171,7 +179,7 @@
         <Style x:Key="PlanillaGridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="18,6"/>
+            <Setter Property="Padding" Value="16,6"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -187,98 +195,132 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid>
+        <Grid Margin="28,22,28,24">
             <Grid.RowDefinitions>
-                <!-- 0: SUB-BARRA DE NAVEGACIÓN -->
+                <!-- 0: ENCABEZADO DEL CENTRO DE REPORTES -->
                 <RowDefinition Height="Auto"/>
-                <!-- 1: TARJETA SUPERIOR DE PARÁMETROS DE SESIÓN Y EXPORTACIÓN -->
+                <!-- 1: PESTAÑAS DE REPORTES -->
                 <RowDefinition Height="Auto"/>
-                <!-- 2: 4 TARJETAS KPI DE ASISTENCIA -->
+                <!-- 2: BARRA DE BÚSQUEDA POR GRUPO ACADÉMICO Y EXPORTACIÓN -->
                 <RowDefinition Height="Auto"/>
-                <!-- 3: PLANILLA DE ASISTENCIA DETALLADA -->
+                <!-- 3: 4 TARJETAS KPI DE ASISTENCIA -->
+                <RowDefinition Height="Auto"/>
+                <!-- 4: PLANILLA DE ASISTENCIA DETALLADA -->
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- ========================================================== -->
-            <!-- 1. SUB-BARRA DE PESTAÑAS DE REPORTES                       -->
+            <!-- 1. TÍTULO Y DESCRIPCIÓN                                    -->
             <!-- ========================================================== -->
-            <Border Grid.Row="0"
-                    Background="#0D131D"
+            <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <TextBlock Text="Centro de Reportes y Gestión Académica"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="22"
+                           FontWeight="Bold"/>
+                <TextBlock Text="Genere y exporte informes consolidados del sistema de control de accesos e infraestructura académica."
+                           Foreground="{StaticResource MutedTextBrush}"
+                           FontSize="12"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <!-- ========================================================== -->
+            <!-- 2. PESTAÑAS DE NAVEGACIÓN DE REPORTES                      -->
+            <!-- ========================================================== -->
+            <Border Grid.Row="1"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="0,0,0,1"
-                    Padding="28,4,28,0">
+                    Margin="0,0,0,18">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="ReportesSubNav"
-                                 Content="Resumen de Accesos"
-                                 Command="{Binding NavegarResumenAccesosCommand}"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                    <RadioButton GroupName="ReportesSubMenu"
+                                 Content="Historial de Accesos"
+                                 Tag="📋"
+                                 Click="BtnHistorialAccesos_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
-                    <RadioButton GroupName="ReportesSubNav"
+                    <RadioButton GroupName="ReportesSubMenu"
                                  Content="Asistencia por Clase"
+                                 Tag="🎓"
                                  IsChecked="True"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                                 Click="BtnAsistenciaClase_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
 
-                    <RadioButton GroupName="ReportesSubNav"
+                    <RadioButton GroupName="ReportesSubMenu"
                                  Content="Reservas Especiales"
-                                 Command="{Binding NavegarReservasEspecialesCommand}"
-                                 Style="{StaticResource SubNavUnderlineRadioButton}"/>
+                                 Tag="📅"
+                                 Click="BtnReservasEspeciales_Click"
+                                 Style="{StaticResource ReportTabRadioButtonStyle}"/>
                 </StackPanel>
             </Border>
 
             <!-- ========================================================== -->
-            <!-- 2. BARRA DE FILTROS DE CLASE Y BOTONES DE EXPORTACIÓN      -->
+            <!-- 3. BARRA DE BÚSQUEDA (SOLO GRUPOS ACADÉMICOS)              -->
             <!-- ========================================================== -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
                     Background="{StaticResource PanelBrush}"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="1"
                     CornerRadius="10"
                     Padding="18"
-                    Margin="28,20,28,16">
+                    Margin="0,0,0,18">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.15*"/>
                         <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="0.95*"/>
+                        <ColumnDefinition Width="1.25*"/>
                         <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="1.05*"/>
+                        <ColumnDefinition Width="165"/>
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="1.1*"/>
-                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="18"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Materia -->
+                    <!-- Buscar Grupo Académico -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
-                        <TextBlock Text="Materia"
+                        <TextBlock Text="Buscar Grupo Académico"
                                    Foreground="{StaticResource SecondaryTextBrush}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
                                    Margin="0,0,0,6"/>
-                        <ComboBox ItemsSource="{Binding ListaMaterias}"
-                                  SelectedItem="{Binding MateriaSeleccionada, Mode=TwoWay}"
-                                  Style="{StaticResource DarkComboBox}"
-                                  Height="36"
-                                  FontSize="11.5"/>
+                        <TextBox Text="{Binding TextoBusquedaGrupo, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="🔍"
+                                 Tag="Ej. Redes, Cálculo, Lab..."
+                                 Style="{StaticResource SearchStudentTextBoxStyle}"/>
                     </StackPanel>
 
-                    <!-- Grupo -->
+                    <!-- Selector de Grupo (Filtrado solo Tipo Académico) -->
                     <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
-                        <TextBlock Text="Grupo"
+                        <TextBlock Text="Grupo Académico"
                                    Foreground="{StaticResource SecondaryTextBrush}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
                                    Margin="0,0,0,6"/>
-                        <ComboBox ItemsSource="{Binding ListaGrupos}"
+                        <ComboBox ItemsSource="{Binding GruposAcademicosFiltrados}"
                                   SelectedItem="{Binding GrupoSeleccionado, Mode=TwoWay}"
+                                  DisplayMemberPath="Descripcion"
                                   Style="{StaticResource DarkComboBox}"
                                   Height="36"
                                   FontSize="11.5"/>
                     </StackPanel>
 
-                    <!-- Docente a Cargo (Solo lectura / informativo) -->
+                    <!-- Fecha de Sesión -->
                     <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
-                        <TextBlock Text="Docente a Cargo"
+                        <TextBlock Text="Fecha de Clase"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding FechaSesionTexto, UpdateSourceTrigger=PropertyChanged}"
+                                 Uid="📅"
+                                 Tag="dd/mm/aaaa"
+                                 Style="{StaticResource SearchStudentTextBoxStyle}"/>
+                    </StackPanel>
+
+                    <!-- Horario del Grupo (Informativo desde Backend) -->
+                    <StackPanel Grid.Column="6" VerticalAlignment="Bottom">
+                        <TextBlock Text="Horario de Entrada del Grupo"
                                    Foreground="{StaticResource SecondaryTextBrush}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
@@ -289,32 +331,44 @@
                                 CornerRadius="6"
                                 Height="36"
                                 Padding="12,0">
-                            <TextBlock Text="{Binding DocenteACargo, FallbackValue='Ing. M. Torres'}"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="11.5"
-                                       FontWeight="SemiBold"
+                            <TextBlock Text="{Binding HorarioClaseTexto}"
+                                       ToolTip="{Binding HorarioClaseTexto}"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center"/>
                         </Border>
                     </StackPanel>
 
-                    <!-- Fecha y Horario de la Sesión -->
-                    <StackPanel Grid.Column="6" VerticalAlignment="Bottom">
-                        <TextBlock Text="Fecha y Horario de la Sesión"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   FontSize="10.5"
-                                   FontWeight="Bold"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,6"/>
-                        <ComboBox ItemsSource="{Binding ListaSesiones}"
-                                  SelectedItem="{Binding SesionSeleccionada, Mode=TwoWay}"
-                                  Style="{StaticResource DarkComboBox}"
-                                  Height="36"
-                                  FontFamily="Consolas"
-                                  FontSize="11"/>
-                    </StackPanel>
+                    <!-- Botón Buscar / Consultar -->
+                    <Button Grid.Column="8"
+                            Height="36"
+                            Padding="16,0"
+                            VerticalAlignment="Bottom"
+                            Background="#102A36"
+                            Foreground="{StaticResource AccentBrush}"
+                            BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1"
+                            FontFamily="Consolas"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Command="{Binding BuscarAsistenciaCommand}">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔎  " VerticalAlignment="Center"/>
+                            <TextBlock Text="Buscar" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
 
                     <!-- Botones Exportar PDF y Exportar Excel -->
-                    <StackPanel Grid.Column="8"
+                    <StackPanel Grid.Column="10"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Bottom">
                         <Button Height="36"
@@ -366,9 +420,9 @@
             </Border>
 
             <!-- ========================================================== -->
-            <!-- 3. CUADRÍCULA DE 4 TARJETAS KPI DE ASISTENCIA              -->
+            <!-- 4. CUADRÍCULA DE 4 TARJETAS KPI DE ASISTENCIA              -->
             <!-- ========================================================== -->
-            <UniformGrid Grid.Row="2" Columns="4" Margin="28,0,28,18">
+            <UniformGrid Grid.Row="3" Columns="4" Margin="0,0,0,18">
                 <!-- KPI 1: Inscriptos Totales -->
                 <Border Background="{StaticResource PanelBrush}"
                         BorderBrush="{StaticResource BorderBrushDark}"
@@ -383,7 +437,7 @@
                                        FontFamily="Consolas"
                                        FontSize="11.5"
                                        Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding InscriptosTotalesCount, FallbackValue='35'}"
+                            <TextBlock Text="{Binding InscriptosTotalesCount}"
                                        Foreground="{StaticResource PrimaryTextBrush}"
                                        FontSize="26"
                                        FontWeight="Bold"/>
@@ -411,7 +465,7 @@
                                        FontFamily="Consolas"
                                        FontSize="11.5"
                                        Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding PresentesCount, FallbackValue='28'}"
+                            <TextBlock Text="{Binding PresentesCount}"
                                        Foreground="{StaticResource SuccessBrush}"
                                        FontSize="26"
                                        FontWeight="Bold"/>
@@ -448,7 +502,7 @@
                                        FontFamily="Consolas"
                                        FontSize="11.5"
                                        Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding AtrasosCount, FallbackValue='4'}"
+                            <TextBlock Text="{Binding AtrasosCount}"
                                        Foreground="{StaticResource WarningBrush}"
                                        FontSize="26"
                                        FontWeight="Bold"/>
@@ -484,7 +538,7 @@
                                        FontFamily="Consolas"
                                        FontSize="11.5"
                                        Margin="0,0,0,8"/>
-                            <TextBlock Text="{Binding AusentesCount, FallbackValue='3'}"
+                            <TextBlock Text="{Binding AusentesCount}"
                                        Foreground="{StaticResource DangerBrush}"
                                        FontSize="26"
                                        FontWeight="Bold"/>
@@ -509,14 +563,13 @@
             </UniformGrid>
 
             <!-- ========================================================== -->
-            <!-- 4. PLANILLA DE ASISTENCIA DETALLADA                        -->
+            <!-- 5. PLANILLA DE ASISTENCIA DETALLADA                        -->
             <!-- ========================================================== -->
-            <Border Grid.Row="3"
+            <Border Grid.Row="4"
                     Background="{StaticResource PanelBrush}"
                     BorderBrush="{StaticResource BorderBrushDark}"
                     BorderThickness="1"
                     CornerRadius="10"
-                    Margin="28,0,28,24"
                     ClipToBounds="True">
 
                 <Grid>
@@ -544,6 +597,7 @@
                         <!-- Buscador alumno o carnet -->
                         <TextBox Grid.Column="1"
                                  Width="220"
+                                 Uid="🔍"
                                  Text="{Binding TextoBusquedaAlumno, UpdateSourceTrigger=PropertyChanged}"
                                  Tag="Buscar alumno o carnet..."
                                  Style="{StaticResource SearchStudentTextBoxStyle}"/>
@@ -599,11 +653,11 @@
 
                         <DataGrid.Columns>
                             <!-- 1. CARNET / RU -->
-                            <DataGridTemplateColumn Header="Carnet / RU" Width="155">
+                            <DataGridTemplateColumn Header="Carnet / RU" Width="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding CarnetRU}"
-                                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                                   Foreground="#4EA8FF"
                                                    FontFamily="Consolas"
                                                    FontSize="11.5"
                                                    FontWeight="Bold"/>
@@ -611,38 +665,57 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 2. NOMBRE DEL ESTUDIANTE -->
-                            <DataGridTemplateColumn Header="Nombre del Estudiante" Width="1.6*">
+                            <!-- 2. NOMBRE -->
+                            <DataGridTemplateColumn Header="Nombre" Width="1.5*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding NombreEstudiante}"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   ToolTip="{Binding NombreEstudiante}"
+                                                   Foreground="{StaticResource PrimaryTextBrush}"
                                                    FontSize="12"
-                                                   FontWeight="SemiBold"/>
+                                                   FontWeight="Bold"
+                                                   TextTrimming="CharacterEllipsis"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 3. HORA DE INGRESO -->
-                            <DataGridTemplateColumn Header="Hora de Ingreso" Width="165">
+                            <!-- 3. FECHA Y HORA -->
+                            <DataGridTemplateColumn Header="Fecha y Hora" Width="170">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock x:Name="TxtHoraIngreso"
-                                                   Text="{Binding HoraIngresoFormateada, FallbackValue='--:--:--'}"
+                                        <TextBlock x:Name="TxtFechaHora"
+                                                   Text="{Binding FechaHoraFormateada}"
                                                    Foreground="{StaticResource SecondaryTextBrush}"
                                                    FontFamily="Consolas"
-                                                   FontSize="11.5"/>
+                                                   FontSize="11"/>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding EstadoAsistencia}" Value="Falta">
-                                                <Setter TargetName="TxtHoraIngreso" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                                                <Setter TargetName="TxtFechaHora" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 4. ESTADO DE ASISTENCIA (Presente / Atraso / Falta) -->
-                            <DataGridTemplateColumn Header="Estado de Asistencia" Width="180">
+                            <!-- 4. TIPO DE REGISTRO (Entrada / Salida) -->
+                            <DataGridTemplateColumn Header="Tipo Registro" Width="155">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock x:Name="TxtTipoRegistro"
+                                                   Text="{Binding TipoRegistro}"
+                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   FontSize="11.5"/>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding EstadoAsistencia}" Value="Falta">
+                                                <Setter TargetName="TxtTipoRegistro" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 5. ESTADO DE ASISTENCIA (Presente / Atraso / Falta) -->
+                            <DataGridTemplateColumn Header="Estado de Asistencia" Width="165">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border x:Name="BadgeAsistencia"
@@ -674,14 +747,15 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- 5. MÉTODO DE ACCESO -->
-                            <DataGridTemplateColumn Header="Método de Acceso" Width="1.1*">
+                            <!-- 6. MÉTODO DE ACCESO (Tarjeta RFID / etc.) -->
+                            <DataGridTemplateColumn Header="Método de Acceso" Width="1.2*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock x:Name="TxtMetodo"
-                                                   Text="{Binding MetodoAcceso, FallbackValue='Sin registro'}"
+                                                   Text="{Binding MetodoAcceso}"
                                                    Foreground="{StaticResource SecondaryTextBrush}"
-                                                   FontSize="11.5"/>
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"/>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding EstadoAsistencia}" Value="Falta">
                                                 <Setter TargetName="TxtMetodo" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
