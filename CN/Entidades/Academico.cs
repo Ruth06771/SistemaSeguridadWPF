@@ -21,7 +21,7 @@ namespace CN.Entidades
 
             GrupoId = grupoId;
             MateriaId = materiaId;
-            NombreGrupo = nombreGrupo.Trim();
+            NombreGrupo = nombreGrupo.Trim(); //.Trim(): Elimina cualquier espacio en blanco innecesario al principio y al final del texto
         }
     }
 }

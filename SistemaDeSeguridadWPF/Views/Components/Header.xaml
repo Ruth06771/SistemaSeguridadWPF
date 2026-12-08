@@ -47,7 +47,6 @@
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
 
-                
                 <!-- PERFIL -->
                 <StackPanel Orientation="Horizontal"
                             VerticalAlignment="Center"
@@ -86,12 +85,14 @@
 
                 <!-- CERRAR SESIÓN -->
                 <Button Content="Salir"
+                        Click="BtnSalir_Click"
                         Style="{StaticResource DangerButton}"
                         MinWidth="65"
                         Height="32"
                         FontSize="11"
                         Padding="10,4"
-                        Margin="12,0,0,0"/>
+                        Margin="12,0,0,0"
+                        Cursor="Hand"/>
 
             </StackPanel>
 

@@ -22,19 +22,15 @@ namespace CN.Entidades
             bool permitirCapacidadCero = false)
         {
             if (pisoId <= 0)
-                throw new ArgumentException(
-                    "Debe seleccionar un piso válido.", nameof(pisoId));
+                throw new ArgumentException("Debe seleccionar un piso válido.", nameof(pisoId));
 
             if (string.IsNullOrWhiteSpace(nombre))
-                throw new ArgumentException(
-                    "El nombre del área es obligatorio.", nameof(nombre));
+                throw new ArgumentException("El nombre del área es obligatorio.", nameof(nombre));
 
             // Solo permitimos cero cuando recuperamos datos antiguos.
             if (capacidadMaxima < 0 ||
                 (capacidadMaxima == 0 && !permitirCapacidadCero))
-                throw new ArgumentException(
-                    "La capacidad máxima debe ser mayor a cero.",
-                    nameof(capacidadMaxima));
+                throw new ArgumentException("La capacidad máxima debe ser mayor a cero.",nameof(capacidadMaxima));
 
             AreaId = areaId;
             PisoId = pisoId;
