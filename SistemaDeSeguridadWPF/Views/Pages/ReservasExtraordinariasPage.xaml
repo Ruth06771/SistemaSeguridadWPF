@@ -646,10 +646,7 @@
                                            Foreground="{StaticResource PrimaryTextBrush}"
                                            FontSize="16"
                                            FontWeight="Bold"/>
-                                <TextBlock Text="dbo.TblPasesEspeciales • Control de acceso extraordinario"
-                                           Foreground="{StaticResource MutedTextBrush}"
-                                           FontSize="11"
-                                           Margin="0,2,0,0"/>
+                              
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">

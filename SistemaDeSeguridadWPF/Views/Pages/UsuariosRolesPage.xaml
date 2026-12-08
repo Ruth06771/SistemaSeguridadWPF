@@ -420,16 +420,7 @@
                                      Style="{StaticResource SubNavPillRadioButton}"/>
                     </StackPanel>
 
-                    <!-- Badge de Sincronización de Tablas -->
-                    <Border Grid.Column="1"
-                            Background="#0F1722"
-                            BorderBrush="{StaticResource BorderBrushDark}"
-                            BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="12,5"
-                            VerticalAlignment="Center">
-
-                    </Border>
+                   
                 </Grid>
             </Border>
 
@@ -483,15 +474,7 @@
                                        Margin="0,3,0,0"/>
                         </StackPanel>
 
-                        <Border Grid.Column="1"
-                                Background="#102A36"
-                                BorderBrush="#1E4B5C"
-                                BorderThickness="1"
-                                CornerRadius="6"
-                                Padding="10,4"
-                                VerticalAlignment="Top">
-
-                        </Border>
+                     
                     </Grid>
 
                     <!-- Campos del formulario en cuadrícula superior -->
@@ -893,6 +876,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
+                         
+
                             <!-- ROL ASIGNADO -->
                             <DataGridTemplateColumn Header="ROL ASIGNADO" Width="165">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -952,20 +937,7 @@
                                                     Command="{Binding DataContext.EditarUsuarioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}"/>
 
-                                            <Button Content="🔑"
-                                                    Width="32"
-                                                    Height="32"
-                                                    FontSize="14"
-                                                    Padding="0"
-                                                    Foreground="#FFB74D"
-                                                    Background="Transparent"
-                                                    BorderThickness="0"
-                                                    Cursor="Hand"
-                                                    Margin="2,0"
-                                                    ToolTip="Restablecer contraseña"
-                                                    Command="{Binding DataContext.ResetearPasswordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-
+                                          
                                             <Button Content="🗑"
                                                     Width="32"
                                                     Height="32"
@@ -1019,3 +991,6 @@
         </Grid>
     </ScrollViewer>
 </UserControl>
+    
+    
+    

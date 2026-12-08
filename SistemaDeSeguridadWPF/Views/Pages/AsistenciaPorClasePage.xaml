@@ -298,11 +298,19 @@
                                    FontWeight="Bold"
                                    Margin="0,0,0,6"/>
                         <ComboBox ItemsSource="{Binding GruposAcademicosFiltrados}"
-                                  SelectedItem="{Binding GrupoSeleccionado, Mode=TwoWay}"
-                                  DisplayMemberPath="Descripcion"
-                                  Style="{StaticResource DarkComboBox}"
-                                  Height="36"
-                                  FontSize="11.5"/>
+          SelectedItem="{Binding GrupoSeleccionado, Mode=TwoWay}"
+          Foreground="{StaticResource PrimaryTextBrush}"
+          Style="{StaticResource DarkComboBox}"
+          Height="36"
+          FontSize="11.5">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Descripcion}"
+                       Foreground="{StaticResource PrimaryTextBrush}"
+                       VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
 
                     <!-- Fecha de Sesión -->

@@ -252,7 +252,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public string BotonGrupoTexto => _grupoIdEdicion == 0 ? "+ Crear Grupo" : "✓ Actualizar Grupo";
 
         // =========================================================
-        // FORMULARIO 2: dbo.TblGruposDetalle
+        // FORMULARIO 2: dbo.TblGruposDetalle (CON SELECCIÓN MÚLTIPLE)
         // =========================================================
         private string _textoBusquedaDetGrupo = string.Empty;
         public string TextoBusquedaDetGrupo
@@ -310,7 +310,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
                 if (SetProperty(ref _textoBusquedaDetPersona, value) && !_syncDetPersona)
                 {
                     DetallePersonasView.Refresh();
-                    if (!IsDropDownDetPersonaOpen) IsDropDownDetPersonaOpen = true;
                 }
             }
         }
@@ -319,17 +318,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public bool IsDropDownDetPersonaOpen
         {
             get => _isDropDownDetPersonaOpen;
-            set
-            {
-                if (SetProperty(ref _isDropDownDetPersonaOpen, value) && value &&
-                    DetallePersonaSeleccionada != null && TextoBusquedaDetPersona == DetallePersonaSeleccionada.DisplayText)
-                {
-                    _syncDetPersona = true;
-                    TextoBusquedaDetPersona = string.Empty;
-                    _syncDetPersona = false;
-                    DetallePersonasView.Refresh();
-                }
-            }
+            set => SetProperty(ref _isDropDownDetPersonaOpen, value);
         }
 
         private PersonaComboItem? _detallePersonaSeleccionada;
@@ -369,7 +358,26 @@ namespace SistemaDeSeguridadWPF.ViewModels
             set => SetProperty(ref _detalleFecha, value);
         }
 
-        public string BotonDetalleTexto => _grupoDetalleIdEdicion == 0 ? "+ Agregar Integrante" : "✓ Actualizar Integrante";
+        public bool EsCreacionDetalle => _grupoDetalleIdEdicion == 0;
+
+        public string CantidadPersonasSeleccionadasTexto
+        {
+            get
+            {
+                int count = PersonasCombo.Count(p => p.IsSelected);
+                return count == 0 ? "0 seleccionadas" : $"{count} seleccionada(s)";
+            }
+        }
+
+        public string BotonDetalleTexto
+        {
+            get
+            {
+                if (_grupoDetalleIdEdicion != 0) return "✓ Actualizar Integrante";
+                int count = PersonasCombo.Count(p => p.IsSelected);
+                return count > 1 ? $"+ Agregar ({count})" : "+ Agregar Integrante";
+            }
+        }
 
         // =========================================================
         // FORMULARIO 3: dbo.TblAcademico
@@ -554,6 +562,8 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public ICommand EditarDetalleCommand { get; }
         public ICommand ToggleEstadoDetalleCommand { get; }
         public ICommand EliminarDetalleCommand { get; }
+        public ICommand SeleccionarTodasPersonasDetalleCommand { get; }
+        public ICommand DeseleccionarTodasPersonasDetalleCommand { get; }
 
         public ICommand GuardarAcademicoCommand { get; }
         public ICommand LimpiarAcademicoCommand { get; }
@@ -623,6 +633,16 @@ namespace SistemaDeSeguridadWPF.ViewModels
             EditarDetalleCommand = new RelayCommand(p => CargarDetalleParaEdicion(p as GrupoDetalleRowItem));
             ToggleEstadoDetalleCommand = new AsyncRelayCommand(p => AlternarEstadoDetalleAsync(p as GrupoDetalleRowItem));
             EliminarDetalleCommand = new AsyncRelayCommand(p => EliminarDetalleAsync(p as GrupoDetalleRowItem));
+            SeleccionarTodasPersonasDetalleCommand = new RelayCommand(_ =>
+            {
+                foreach (PersonaComboItem item in DetallePersonasView)
+                    item.IsSelected = true;
+            });
+            DeseleccionarTodasPersonasDetalleCommand = new RelayCommand(_ =>
+            {
+                foreach (var item in PersonasCombo)
+                    item.IsSelected = false;
+            });
 
             // Comandos Academico
             GuardarAcademicoCommand = new AsyncRelayCommand(_ => GuardarAcademicoAsync());
@@ -687,7 +707,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
             if (obj is not PersonaComboItem item) return false;
             string q = filtro?.Trim() ?? string.Empty;
             if (string.IsNullOrEmpty(q)) return true;
-            if (seleccionado != null && q.Equals(seleccionado.DisplayText, StringComparison.OrdinalIgnoreCase)) return true;
 
             return item.PersonaId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
                    item.DisplayText.Contains(q, StringComparison.OrdinalIgnoreCase);
@@ -726,7 +745,20 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
                 PersonasCombo.Clear();
                 foreach (var p in _personasCache)
-                    PersonasCombo.Add(new PersonaComboItem(p.PersonaId, $"{p.NombreCompleto()} ({p.NumeroCarnet})"));
+                {
+                    var item = new PersonaComboItem(p.PersonaId, $"{p.NombreCompleto()} ({p.NumeroCarnet})");
+                    item.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(PersonaComboItem.IsSelected))
+                        {
+                            OnPropertyChanged(nameof(CantidadPersonasSeleccionadasTexto));
+                            OnPropertyChanged(nameof(BotonDetalleTexto));
+                        }
+                    };
+                    PersonasCombo.Add(item);
+                }
+                OnPropertyChanged(nameof(CantidadPersonasSeleccionadasTexto));
+                OnPropertyChanged(nameof(BotonDetalleTexto));
 
                 MateriasCombo.Clear();
                 foreach (var m in _materiasCache)
@@ -921,15 +953,15 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // CRUD 2: dbo.TblGruposDetalle
+        // CRUD 2: dbo.TblGruposDetalle (CREACIÓN MASIVA Y EDICIÓN)
         // =========================================================
         private async Task GuardarDetalleAsync()
         {
             try
             {
-                if (DetalleGrupoSeleccionado == null || DetallePersonaSeleccionada == null)
+                if (DetalleGrupoSeleccionado == null)
                 {
-                    StatusMessage = "Seleccione el Grupo y la Persona para agregar al detalle.";
+                    StatusMessage = "Seleccione primero el Grupo.";
                     return;
                 }
 
@@ -938,22 +970,71 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     ? "Habilitado"
                     : "Suspendido";
 
-                var entidad = new GrupoDetalle(
-                    _grupoDetalleIdEdicion,
-                    DetallePersonaSeleccionada.PersonaId,
-                    DetalleGrupoSeleccionado.GrupoId,
-                    fecha,
-                    DetalleTipo,
-                    estadoValor);
+                // MODO EDICIÓN (1 fila desde el lápiz de la tabla)
+                if (_grupoDetalleIdEdicion != 0)
+                {
+                    if (DetallePersonaSeleccionada == null)
+                    {
+                        StatusMessage = "Seleccione la persona a actualizar.";
+                        return;
+                    }
 
-                if (_grupoDetalleIdEdicion == 0)
-                    await _grupoDetalleDao.Crear(entidad);
-                else
-                    await _grupoDetalleDao.Actualizar(entidad);
+                    var entidadEdit = new GrupoDetalle(
+                        _grupoDetalleIdEdicion,
+                        DetallePersonaSeleccionada.PersonaId,
+                        DetalleGrupoSeleccionado.GrupoId,
+                        fecha,
+                        DetalleTipo,
+                        estadoValor);
+
+                    await _grupoDetalleDao.Actualizar(entidadEdit);
+                    LimpiarDetalle();
+                    await CargarTodoAsync();
+                    StatusMessage = "Integrante actualizado en dbo.TblGruposDetalle.";
+                    return;
+                }
+
+                // MODO CREACIÓN MASIVA (varias personas marcadas con CheckBox)
+                var seleccionadas = PersonasCombo.Where(p => p.IsSelected).ToList();
+                if (seleccionadas.Count == 0)
+                {
+                    StatusMessage = "Marque al menos una persona de la lista.";
+                    return;
+                }
+
+                int agregados = 0;
+                int duplicados = 0;
+
+                foreach (var per in seleccionadas)
+                {
+                    bool yaExiste = _detallesCache.Any(d =>
+                        d.GrupoId == DetalleGrupoSeleccionado.GrupoId &&
+                        d.PersonaId == per.PersonaId);
+
+                    if (yaExiste)
+                    {
+                        duplicados++;
+                        continue;
+                    }
+
+                    var nuevo = new GrupoDetalle(
+                        0,
+                        per.PersonaId,
+                        DetalleGrupoSeleccionado.GrupoId,
+                        fecha,
+                        DetalleTipo,
+                        estadoValor);
+
+                    await _grupoDetalleDao.Crear(nuevo);
+                    agregados++;
+                }
 
                 LimpiarDetalle();
                 await CargarTodoAsync();
-                StatusMessage = "Integrante guardado en dbo.TblGruposDetalle.";
+
+                StatusMessage = duplicados > 0
+                    ? $"Se agregaron {agregados} integrante(s) ({duplicados} ya pertenecían al grupo)."
+                    : $"Se agregaron {agregados} integrante(s) al grupo.";
             }
             catch (Exception ex)
             {
@@ -971,6 +1052,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             DetalleTipo = item.Tipo;
             DetalleEstado = item.EsHabilitado ? "Habilitado" : "Suspendido";
             DetalleFecha = item.Fecha;
+            OnPropertyChanged(nameof(EsCreacionDetalle));
             OnPropertyChanged(nameof(BotonDetalleTexto));
             StatusMessage = $"Editando Detalle #{item.GrupoDetalleId}...";
         }
@@ -1027,11 +1109,17 @@ namespace SistemaDeSeguridadWPF.ViewModels
             DetallePersonaSeleccionada = null;
             TextoBusquedaDetPersona = string.Empty;
             _syncDetPersona = false;
+
+            foreach (var p in PersonasCombo)
+                p.IsSelected = false;
+
             DetallePersonasView.Refresh();
 
             DetalleTipo = "Estudiante";
             DetalleEstado = "Habilitado";
             DetalleFecha = DateTime.Today;
+            OnPropertyChanged(nameof(EsCreacionDetalle));
+            OnPropertyChanged(nameof(CantidadPersonasSeleccionadasTexto));
             OnPropertyChanged(nameof(BotonDetalleTexto));
         }
 
@@ -1212,8 +1300,24 @@ namespace SistemaDeSeguridadWPF.ViewModels
         public override string ToString() => DisplayText;
     }
 
-    public sealed record PersonaComboItem(int PersonaId, string DisplayText)
+    public sealed class PersonaComboItem : ViewModelBase
     {
+        public int PersonaId { get; }
+        public string DisplayText { get; }
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => SetProperty(ref _isSelected, value);
+        }
+
+        public PersonaComboItem(int personaId, string displayText)
+        {
+            PersonaId = personaId;
+            DisplayText = displayText;
+        }
+
         public override string ToString() => DisplayText;
     }
 

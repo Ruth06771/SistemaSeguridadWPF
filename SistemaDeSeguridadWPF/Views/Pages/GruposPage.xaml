@@ -5,7 +5,7 @@
              MinWidth="950"
              FontFamily="Segoe UI">
 
-    <UserControl.Resources> 
+    <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <!-- ETIQUETAS -->
@@ -669,54 +669,109 @@
                             </Popup>
                         </Grid>
 
-                        <!-- Buscador Persona -->
-                        <TextBlock Text="Persona" Style="{StaticResource GLabel}"/>
-                        <Grid Margin="0,0,0,14">
-                            <Border x:Name="BorderBuscadorDetPersona" Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0">
+                        <!-- Buscador y Selección Múltiple de Personas -->
+                        <Grid Margin="0,0,0,5">
+                            <TextBlock Text="Personas (marque una o varias)" Style="{StaticResource GLabel}" Margin="0"/>
+                            <TextBlock Text="{Binding CantidadPersonasSeleccionadasTexto}"
+                                       Foreground="#00DCE5"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Right"
+                                       Visibility="{Binding EsCreacionDetalle, Converter={StaticResource BoolToVis}}"/>
+                        </Grid>
+
+                        <!-- MODO CREACIÓN: Buscador + Lista con CheckBox -->
+                        <StackPanel Margin="0,0,0,12" Visibility="{Binding EsCreacionDetalle, Converter={StaticResource BoolToVis}}">
+                            <Border Height="34" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0" Margin="0,0,0,6">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Grid.Column="1" Text="Buscar persona por nombre o CI..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock Text="🔍" Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="Filtrar por nombre o CI..." Foreground="#8498B2" FontSize="11" VerticalAlignment="Center" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtDetPersona}" Value="">
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtFiltroMultiPersona}" Value="">
                                                         <Setter Property="Visibility" Value="Visible"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBox x:Name="TxtDetPersona" Grid.Column="1" Style="{x:Null}" Text="{Binding TextoBusquedaDetPersona, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" CaretBrush="#00DCE5" FontSize="11.5" VerticalContentAlignment="Center">
+                                    <TextBox x:Name="TxtFiltroMultiPersona"
+                                             Grid.Column="1"
+                                             Style="{x:Null}"
+                                             Text="{Binding TextoBusquedaDetPersona, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Foreground="#E1EAF5"
+                                             CaretBrush="#00DCE5"
+                                             FontSize="11.5"
+                                             VerticalContentAlignment="Center">
                                         <TextBox.Template>
                                             <ControlTemplate TargetType="TextBox">
                                                 <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
                                             </ControlTemplate>
                                         </TextBox.Template>
                                     </TextBox>
-                                    <ToggleButton Grid.Column="2" Width="24" Background="Transparent" BorderThickness="0" Cursor="Hand" IsChecked="{Binding IsDropDownDetPersonaOpen, Mode=TwoWay}">
-                                        <ToggleButton.Template>
-                                            <ControlTemplate TargetType="ToggleButton">
-                                                <Border Background="Transparent">
-                                                    <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#00DCE5" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </ToggleButton.Template>
-                                    </ToggleButton>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Todos"
+                                                Command="{Binding SeleccionarTodasPersonasDetalleCommand}"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Foreground="#00DCE5"
+                                                FontSize="10"
+                                                Cursor="Hand"
+                                                Margin="4,0"/>
+                                        <TextBlock Text="·" Foreground="#475569" VerticalAlignment="Center"/>
+                                        <Button Content="Ninguno"
+                                                Command="{Binding DeseleccionarTodasPersonasDetalleCommand}"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Foreground="#94A3B8"
+                                                FontSize="10"
+                                                Cursor="Hand"
+                                                Margin="4,0,0,0"/>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
-                            <Popup PlacementTarget="{Binding ElementName=BorderBuscadorDetPersona}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsDropDownDetPersonaOpen, Mode=TwoWay}">
-                                <Border Background="#1A2332" BorderBrush="#354254" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Width="{Binding ActualWidth, ElementName=BorderBuscadorDetPersona}">
-                                    <ListBox ItemsSource="{Binding DetallePersonasView}" SelectedItem="{Binding DetallePersonaSeleccionada, Mode=TwoWay}" ItemContainerStyle="{StaticResource GSearchListItem}" MaxHeight="190" Background="Transparent" BorderThickness="0" Foreground="#E1EAF5" FontSize="11.5"/>
-                                </Border>
-                            </Popup>
-                        </Grid>
+
+                            <Border Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Height="125" Padding="4">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding DetallePersonasView}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          Content="{Binding DisplayText}"
+                                                          Foreground="#E1EAF5"
+                                                          FontSize="11.5"
+                                                          Margin="6,4"
+                                                          Cursor="Hand"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- MODO EDICIÓN: Persona fija que se está editando -->
+                        <Border Height="36" Background="#0B1018" BorderBrush="#29394D" BorderThickness="1" CornerRadius="7" Padding="10,0" Margin="0,0,0,14">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EsCreacionDetalle}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding DetallePersonaSeleccionada.DisplayText}" Foreground="#00DCE5" FontSize="11.5" VerticalAlignment="Center"/>
+                        </Border>
 
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
@@ -1014,7 +1069,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Fila 0: Título + Conteo + Badge PostgreSQL -->
+                            <!-- Fila 0: Título + Conteo -->
                             <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -1040,19 +1095,6 @@
                                                    FontWeight="SemiBold"/>
                                     </Border>
                                 </StackPanel>
-
-                                <Border Grid.Column="1"
-                                        Background="#182B28"
-                                        BorderBrush="#285C45"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="8,4"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="● POSTGRESQL"
-                                               Foreground="#62D99A"
-                                               FontSize="9"
-                                               FontWeight="Bold"/>
-                                </Border>
                             </Grid>
 
                             <!-- Fila 2: Buscador específico de la tabla activa -->
@@ -1257,7 +1299,7 @@
                                                 <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar asignación académica"
                                                         Command="{Binding DataContext.EditarAcademicoCommand, ElementName=RootGrid}"
                                                         CommandParameter="{Binding}"/>
-                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="6,0,0,0" ToolTip="Eliminar asignación académica"
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="4,0,0,0" ToolTip="Eliminar asignación"
                                                         Command="{Binding DataContext.EliminarAcademicoCommand, ElementName=RootGrid}"
                                                         CommandParameter="{Binding}"/>
                                             </StackPanel>
@@ -1272,16 +1314,16 @@
                                   ItemsSource="{Binding Externos}"
                                   Style="{StaticResource GDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="85"/>
-                                <DataGridTextColumn Header="NOMBRE EXTERNO" Binding="{Binding NombreExterno}" Width="2.6*"/>
+                                <DataGridTextColumn Header="GRUPO ID" Binding="{Binding GrupoId}" Width="100"/>
+                                <DataGridTextColumn Header="NOMBRE DE ACTIVIDAD EXTERNA" Binding="{Binding NombreExterno}" Width="*"/>
                                 <DataGridTemplateColumn Header="ACCIONES" Width="105">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar grupo externo"
+                                                <Button Content="✎" Style="{StaticResource GActionBtn}" Foreground="#00DCE5" ToolTip="Editar externo"
                                                         Command="{Binding DataContext.EditarExternoCommand, ElementName=RootGrid}"
                                                         CommandParameter="{Binding}"/>
-                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="6,0,0,0" ToolTip="Eliminar grupo externo"
+                                                <Button Content="🗑" Style="{StaticResource GActionBtn}" Foreground="#FF6B7D" Margin="4,0,0,0" ToolTip="Eliminar externo"
                                                         Command="{Binding DataContext.EliminarExternoCommand, ElementName=RootGrid}"
                                                         CommandParameter="{Binding}"/>
                                             </StackPanel>
@@ -1293,12 +1335,12 @@
 
                     </Grid>
 
-                    <!-- PIE DE TABLA CON PAGINACIÓN Y ESTADO -->
+                    <!-- PIE DE PÁGINA: ESTADO + PAGINACIÓN -->
                     <Border Grid.Row="2"
                             Background="#161E2B"
                             BorderBrush="#29394D"
                             BorderThickness="0,1,0,0"
-                            Padding="13,10">
+                            Padding="15,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -1307,14 +1349,14 @@
 
                             <TextBlock Text="{Binding StatusMessage}"
                                        Foreground="#8498B2"
-                                       FontSize="10"
+                                       FontSize="10.5"
                                        VerticalAlignment="Center"/>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button Content="◀ Anterior"
                                         Style="{StaticResource GPagerBtn}"
-                                        IsEnabled="{Binding PuedeRetrocederPagina}"
-                                        Command="{Binding PaginaAnteriorCommand}"/>
+                                        Command="{Binding PaginaAnteriorCommand}"
+                                        IsEnabled="{Binding PuedeRetrocederPagina}"/>
 
                                 <TextBlock Text="{Binding TextoPaginacionActual}"
                                            Foreground="#E1EAF5"
@@ -1325,14 +1367,13 @@
 
                                 <Button Content="Siguiente ▶"
                                         Style="{StaticResource GPagerBtn}"
-                                        IsEnabled="{Binding PuedeAvanzarPagina}"
-                                        Command="{Binding PaginaSiguienteCommand}"/>
+                                        Command="{Binding PaginaSiguienteCommand}"
+                                        IsEnabled="{Binding PuedeAvanzarPagina}"/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
                 </Grid>
-
             </Border>
 
         </Grid>

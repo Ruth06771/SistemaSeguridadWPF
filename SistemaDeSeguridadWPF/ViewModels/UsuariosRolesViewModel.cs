@@ -526,6 +526,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
             try
             {
                 var u = item.Entidad;
+                //bool nuevoEstado = !item.EsActivo; // <--- ESTA LÍNEA INVIERTE EL ESTADO AL PRESIONAR EL BOTÓN
                 var actualizado = new Usuarios(
                     u.UsuarioId,
                     u.PersonaId,

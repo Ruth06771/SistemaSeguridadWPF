@@ -1,4 +1,5 @@
 ﻿using SistemaDeSeguridadWPF.ViewModels;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,6 +9,7 @@ namespace SistemaDeSeguridadWPF.Views.Pages
     public partial class AsistenciaPorClasePage : UserControl
     {
         private readonly AsistenciaPorClaseViewModel _viewModel;
+        private bool _cargaInicialEjecutada;
 
         public event RoutedEventHandler? NavegarHistorialAccesos;
         public event RoutedEventHandler? NavegarAsistenciaClase;
@@ -20,15 +22,32 @@ namespace SistemaDeSeguridadWPF.Views.Pages
             DataContext = _viewModel;
 
             Loaded += AsistenciaPorClasePage_Loaded;
+            IsVisibleChanged += AsistenciaPorClasePage_IsVisibleChanged;
         }
 
         private async void AsistenciaPorClasePage_Loaded(object sender, RoutedEventArgs e)
         {
+            await AsegurarDatosInicialesAsync();
+        }
+
+        private async void AsistenciaPorClasePage_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.NewValue is true)
+            {
+                await AsegurarDatosInicialesAsync();
+            }
+        }
+
+        public async Task AsegurarDatosInicialesAsync()
+        {
             if (!ReferenceEquals(DataContext, _viewModel))
                 DataContext = _viewModel;
 
-            // Solo carga la lista de grupos académicos disponibles; la tabla espera a que el usuario busque
-            await _viewModel.CargarGruposAcademicosAsync();
+            if (!_cargaInicialEjecutada || _viewModel.GruposAcademicosFiltrados.Count == 0)
+            {
+                _cargaInicialEjecutada = true;
+                await _viewModel.CargarGruposAcademicosAsync();
+            }
         }
 
         private void BtnHistorialAccesos_Click(object sender, RoutedEventArgs e)

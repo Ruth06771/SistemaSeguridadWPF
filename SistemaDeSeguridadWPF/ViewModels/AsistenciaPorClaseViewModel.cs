@@ -27,7 +27,7 @@ namespace SistemaDeSeguridadWPF.ViewModels
         private readonly ILectoresDao _lectoresDao;
         private readonly IAreaDao _areaDao;
 
-        private List<Grupo> _todosGruposAcademicos = new();
+        private List<GrupoOpcionItem> _todosGruposAcademicos = new();
         private List<AsistenciaClaseGridItem> _registrosSesionActual = new();
 
         public ObservableCollection<GrupoOpcionItem> GruposAcademicosFiltrados { get; } = new();
@@ -219,11 +219,40 @@ namespace SistemaDeSeguridadWPF.ViewModels
             {
                 var grupos = await _grupoDao.ObtenerTodos() ?? new List<Grupo>();
 
-                _todosGruposAcademicos = grupos
-                    .Where(g => g.Estado && EsGrupoAcademico(g.TipoGrupo))
-                    .OrderBy(g => g.Descripcion)
+                // 1. Intento estricto: Estado activo y TipoGrupo académico
+                var academicos = grupos
+                    .Where(g => ObtenerEstadoGrupo(g) && EsGrupoAcademico(ObtenerTipoGrupo(g)))
+                    .Select(g => new GrupoOpcionItem
+                    {
+                        GrupoId = ObtenerIdGrupo(g),
+                        Descripcion = ObtenerDescripcionGrupo(g)
+                    })
+                    .Where(item => item.GrupoId > 0 && !string.IsNullOrWhiteSpace(item.Descripcion))
+                    .OrderBy(item => item.Descripcion)
                     .ToList();
 
+                // 2. Respaldo: si TipoGrupo o Estado vinieron sin mapear desde la API,
+                //    excluir únicamente los marcados explícitamente como "Externo"
+                if (academicos.Count == 0 && grupos.Count > 0)
+                {
+                    academicos = grupos
+                        .Where(g =>
+                        {
+                            string? tipo = ObtenerTipoGrupo(g);
+                            return string.IsNullOrWhiteSpace(tipo) ||
+                                   !tipo.Contains("Extern", StringComparison.OrdinalIgnoreCase);
+                        })
+                        .Select(g => new GrupoOpcionItem
+                        {
+                            GrupoId = ObtenerIdGrupo(g),
+                            Descripcion = ObtenerDescripcionGrupo(g)
+                        })
+                        .Where(item => item.GrupoId > 0 && !string.IsNullOrWhiteSpace(item.Descripcion))
+                        .OrderBy(item => item.Descripcion)
+                        .ToList();
+                }
+
+                _todosGruposAcademicos = academicos;
                 FiltrarComboGruposAcademicos();
             }
             catch (Exception ex)
@@ -538,8 +567,38 @@ namespace SistemaDeSeguridadWPF.ViewModels
         }
 
         // =========================================================
-        // HELPERS DE MAPEO FLEXIBLE SOBRE HORARIO Y DETALLE
+        // HELPERS DE MAPEO FLEXIBLE SOBRE GRUPO, HORARIO Y DETALLE
         // =========================================================
+        private static int ObtenerIdGrupo(Grupo g)
+        {
+            var prop = g.GetType().GetProperty("GrupoId", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("lGrupo_id", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
+            return prop?.GetValue(g) is int id ? id : 0;
+        }
+
+        private static string ObtenerDescripcionGrupo(Grupo g)
+        {
+            var prop = g.GetType().GetProperty("Descripcion", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("sGrupo_descripcion", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("Nombre", BindingFlags.Public | BindingFlags.Instance);
+            return prop?.GetValue(g)?.ToString()?.Trim() ?? string.Empty;
+        }
+
+        private static string? ObtenerTipoGrupo(Grupo g)
+        {
+            var prop = g.GetType().GetProperty("TipoGrupo", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("sGrupo_tipo_grupo", BindingFlags.Public | BindingFlags.Instance);
+            return prop?.GetValue(g)?.ToString();
+        }
+
+        private static bool ObtenerEstadoGrupo(Grupo g)
+        {
+            var prop = g.GetType().GetProperty("Estado", BindingFlags.Public | BindingFlags.Instance)
+                       ?? g.GetType().GetProperty("sGrupo_estado", BindingFlags.Public | BindingFlags.Instance);
+            return prop?.GetValue(g) is bool b && b;
+        }
+
         private static bool EsDetalleActivo(string? estado)
         {
             if (string.IsNullOrWhiteSpace(estado)) return true;
@@ -549,7 +608,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
 
         private static Horario? ObtenerHorarioDelGrupo(List<Horario> horarios, int grupoId, DateTime fechaSesion)
         {
-            // 1. Si Horario tiene propiedad GrupoId, filtrar por GrupoId
             var propGrupo = typeof(Horario).GetProperty("GrupoId", BindingFlags.Public | BindingFlags.Instance);
             IEnumerable<Horario> candidatos = horarios;
 
@@ -563,7 +621,6 @@ namespace SistemaDeSeguridadWPF.ViewModels
                     candidatos = porGrupo;
             }
 
-            // 2. Priorizar horario cuya FechaInicio coincida con la fecha o día de la semana de la sesión
             var exactoFecha = candidatos.FirstOrDefault(h => ObtenerFechaInicioHorario(h).Date == fechaSesion.Date);
             if (exactoFecha != null) return exactoFecha;
 
